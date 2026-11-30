@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getEngineVersion, type EngineVersion } from '../engine/version';
 import { canShareFiles } from '../history/files';
 import { ProblemReports } from '../problems/ProblemActions';
+import { updateStatusText, type UpdateStatus } from '../update/useAppUpdate';
 
 export type HomeTarget = 'Setup' | 'Run' | 'Results' | 'Library';
 
@@ -12,6 +13,8 @@ type Props = {
   onImportFile: (file: File) => void;
   backupMessage?: string;
   counts: { runs: number; teams: number };
+  /** App updates: whether a check found one, and a manual check. */
+  update: { status: UpdateStatus; check: () => void };
 };
 
 const STEPS: { screen: HomeTarget; title: string; text: string }[] = [
@@ -21,7 +24,7 @@ const STEPS: { screen: HomeTarget; title: string; text: string }[] = [
   { screen: 'Library', title: 'Look things up', text: 'Every character, weapon and artifact set: talents with their scaling at any level, passives, constellations, weapon passives at any refinement, set effects. Works offline.' },
 ];
 
-export default function HomeScreen({ onGo, onBackup, onImportFile, backupMessage, counts }: Props) {
+export default function HomeScreen({ onGo, onBackup, onImportFile, backupMessage, counts, update }: Props) {
   const sharing = canShareFiles();
   const [version, setVersion] = useState<EngineVersion | 'missing' | null>(null);
 
@@ -90,6 +93,18 @@ export default function HomeScreen({ onGo, onBackup, onImportFile, backupMessage
           </label>
         </div>
         {backupMessage && <p className="small muted">{backupMessage}</p>}
+      </section>
+
+      <section className="card">
+        <h2>App version</h2>
+        <p className="muted small">
+          This version: {typeof __APP_BUILD__ === 'string' ? __APP_BUILD__ : 'dev'}. The app checks for a new version every hour and
+          when you come back to it; you can also check now.
+        </p>
+        <button onClick={update.check} disabled={update.status === 'checking' || update.status === 'downloading'}>
+          Check for updates
+        </button>
+        {update.status !== 'idle' && <p className={`small ${update.status === 'error' ? 'warn' : 'muted'}`}>{updateStatusText(update.status)}</p>}
       </section>
 
       <section className="card">
