@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useAppUpdate } from './update/useAppUpdate';
 import { buildConfig, teamMembers, type BuildResult } from './config/build';
 import { cleanSettings, DEFAULT_SETTINGS } from './config/settings';
 import { useGameData } from './data/gameData';
@@ -362,12 +362,9 @@ export default function App() {
   useEffect(() => void getEngineVersion().then((v) => setGcsimTag(v ? `${v.gcsimTag}${v.patches?.length ? ` + ${v.patches.join(', ')}` : ''}` : undefined)), []);
   setProblemContext(() => ({ screen, gcsim: gcsimTag, setup: { team: stripBaselines(team), rotation, settings: cleanSettings(settings) } }));
 
-  // Shows a button when a new version of the app has been downloaded in the background.
-  const {
-    needRefresh: [needRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
-    updateServiceWorker,
-  } = useRegisterSW();
+  // Shows a button when a new version of the app has been downloaded in the background (and checks
+  // for one regularly, or when asked on the Home screen).
+  const { needRefresh, offlineReady, setOfflineReady, updateServiceWorker, status: updateStatus, check: checkForUpdates } = useAppUpdate();
 
   return (
     <div className="app">
@@ -414,6 +411,7 @@ export default function App() {
             onImportFile={openImport}
             backupMessage={backupMessage}
             counts={{ runs: history.runs.length, teams: savedTeams.length }}
+            update={{ status: updateStatus, check: checkForUpdates }}
           />
         )}
         {screen === 'Setup' && (
