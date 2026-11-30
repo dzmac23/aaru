@@ -29,14 +29,20 @@ export type Library = {
   scaling: Record<string, Record<string, TalentScaling>>;
   /** Every artifact set, including the low-rarity ones gcsim can't simulate. */
   sets: ArtifactSet[];
+  /** Hexerei and Stellar updates the game data doesn't have yet (data/library_updates.json), by character name. */
+  updates: Record<string, CharacterUpdate>;
 };
+
+/** A later Hexerei or Stellar update to a character, with its in-game text where the app has it. */
+export type CharacterUpdate = { mechanic: 'Hexerei' | 'Stellar'; texts: { name: string; unlock: string; text: string }[] };
 
 let loading: Promise<Library> | undefined;
 
 export function loadLibrary(): Promise<Library> {
-  loading ??= Promise.all([import('../../data/library.json'), import('../../data/artifact_sets.json')]).then(([l, s]) => ({
-    ...(l.default as unknown as Omit<Library, 'sets'>),
+  loading ??= Promise.all([import('../../data/library.json'), import('../../data/artifact_sets.json'), import('../../data/library_updates.json')]).then(([l, s, u]) => ({
+    ...(l.default as unknown as Omit<Library, 'sets' | 'updates'>),
     sets: (s.default as ArtifactSet[]).slice().sort((a, b) => a.name.localeCompare(b.name)),
+    updates: u.default.characters as Record<string, CharacterUpdate>,
   }));
   loading.catch(() => (loading = undefined));
   return loading;

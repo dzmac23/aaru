@@ -84,6 +84,8 @@ export function CharacterDetails({
       </div>
       )}
 
+      <UpdateNote character={character} data={data} lib={lib} />
+
       {special && !compact && (
         <div className="special-note">
           <p className="small">
@@ -198,6 +200,42 @@ export function CharacterDetails({
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * A Hexerei or Stellar update the game data doesn't have yet: its in-game text where the app has
+ * it, and whether gcsim simulates it.
+ */
+function UpdateNote({ character, data, lib }: { character: Character; data: GameData; lib: Library }) {
+  const update = lib.updates[character.name];
+  if (!update) return null;
+  const key = character.gcsim_key ?? '';
+  const mech = data.mechanics;
+  const simulated = update.mechanic === 'Hexerei' ? mech.hexerei.includes(key) : !mech.notSimulated.stellar.includes(key);
+  return (
+    <section className="details-section update-note">
+      <h3>{update.mechanic} update</h3>
+      <p className="small">
+        {character.name} got a <strong>{update.mechanic}</strong> update in a later game version.{' '}
+        {update.texts.length
+          ? 'The game data this app uses doesn\'t have it yet, so its in-game text is shown here.'
+          : 'The game data this app uses doesn\'t have its text yet, so the passives below are the older ones.'}
+      </p>
+      <p className={`small ${simulated ? 'ok-text' : 'warn'}`}>
+        {simulated
+          ? `✔ gcsim simulates it${character.gcsim_patch ? ' (experimental)' : ''}.`
+          : `✖ gcsim doesn't simulate it yet, so results with ${character.name} don't include it.`}
+      </p>
+      {update.texts.map((t) => (
+        <div key={t.name} className="passive">
+          <p>
+            <strong>{t.name}</strong> <span className="badge">{t.unlock}</span>
+          </p>
+          <RichText text={t.text} />
+        </div>
+      ))}
+    </section>
   );
 }
 

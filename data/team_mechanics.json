@@ -1,0 +1,89 @@
+{
+ "gcsimVersion": "v2.50.0",
+ "enablers": {
+  "stellar": [
+   "aethercryo",
+   "odette",
+   "sandrone"
+  ],
+  "lunar-charged": [
+   "columbina",
+   "flins",
+   "ineffa"
+  ],
+  "lunar-bloom": [
+   "columbina",
+   "lauma",
+   "nefer"
+  ],
+  "lunar-crystallize": [
+   "columbina",
+   "linnea",
+   "zibai"
+  ]
+ },
+ "hexerei": [
+  "durin",
+  "fischl",
+  "mona",
+  "nicole",
+  "prune",
+  "razor",
+  "sucrose",
+  "varka"
+ ],
+ "moonsign": [
+  "aino",
+  "columbina",
+  "flins",
+  "illuga",
+  "ineffa",
+  "jahoda",
+  "lauma",
+  "linnea",
+  "nefer",
+  "zibai"
+ ],
+ "needs": {
+  "alyosha": [
+   "stellar"
+  ],
+  "beidou": [
+   "stellar"
+  ],
+  "cyno": [
+   "stellar"
+  ],
+  "diona": [
+   "stellar"
+  ],
+  "yumemizukimizuki": [
+   "stellar"
+  ],
+  "qiqi": [
+   "stellar"
+  ],
+  "vodyanitsa": [
+   "stellar"
+  ],
+  "wriothesley": [
+   "stellar"
+  ],
+  "yaemiko": [
+   "stellar"
+  ],
+  "illuga": [
+   "lunar-crystallize"
+  ]
+ },
+ "notSimulated": {
+  "hexerei": [
+   "albedo",
+   "klee",
+   "venti"
+  ],
+  "stellar": [
+   "beidou"
+  ]
+ }
+}

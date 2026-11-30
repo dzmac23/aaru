@@ -559,3 +559,5 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 .problem-body { margin-top: 0.4rem; }
 .status .diagnosis { margin-top: 0.5rem; padding: 0.5rem 0.7rem; background: #5ec8f212; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; color: var(--text); }
 .status .diagnosis p { margin: 0; }
+.update-note { border-left: 3px solid var(--gold); padding-left: 0.7rem; }
+.ok-text { color: #5ed39a; }
