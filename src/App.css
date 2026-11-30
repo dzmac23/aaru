@@ -561,3 +561,7 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 .status .diagnosis p { margin: 0; }
 .update-note { border-left: 3px solid var(--gold); padding-left: 0.7rem; }
 .ok-text { color: #5ed39a; }
+
+/* The "quest done" switch under a character's constellation (team/quests.ts). */
+.quest-check { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.quest-check input { width: auto; margin: 0; }

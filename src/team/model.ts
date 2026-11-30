@@ -82,6 +82,11 @@ export type Slot = {
   totals?: Partial<Record<TotalKey, number>>;
   /** Saved working for totals: gcsim's stats without artifacts for this build. */
   baseline?: Baseline;
+  /**
+   * Whether the quest that updates this character is done (team/quests.ts: Witch's Homework,
+   * Witch's Revelation, Act VIII for the Traveler). Unset means done, as gcsim assumes.
+   */
+  questDone?: boolean;
 };
 
 export type Team = Slot[];
@@ -92,9 +97,12 @@ export type Team = Slot[];
  */
 export function baselineKey(slot: Slot): string {
   const { character, level, constellation, talents, weapon, weaponLevel, refinement, sets } = slot;
+  // A quest that isn't done can change stats (the Traveler's Act VIII bonuses); only then is it in
+  // the key, so baselines saved before the switch existed stay valid.
+  const quest = slot.questDone === false ? { questDone: false } : {};
   // `v` changes when the app changes how the baseline is worked out, so baselines saved on a device
   // are worked out again (2: Linnea's party buff left out, see NOT_ON_CHARACTER_SCREEN in baseline.ts).
-  return JSON.stringify({ v: 2, character, level, constellation, talents, weapon, weaponLevel, refinement, sets });
+  return JSON.stringify({ v: 2, character, level, constellation, talents, weapon, weaponLevel, refinement, sets, ...quest });
 }
 
 /** Totals mode with gcsim's stats without artifacts for this build. */

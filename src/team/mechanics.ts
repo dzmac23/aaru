@@ -9,6 +9,7 @@
 import type { GameData } from '../data/gameData';
 import type { Team } from './model';
 import type { TeamProblem } from './gcsim';
+import { questDone, questFor } from './quests';
 
 export type Reaction = 'stellar' | 'lunar-charged' | 'lunar-bloom' | 'lunar-crystallize';
 export type TeamMechanics = {
@@ -33,21 +34,26 @@ const anyOf = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${na
 const and = (names: string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
 export function mechanicsProblems(team: Team, data: GameData, mech: TeamMechanics): TeamProblem[] {
+  // A slot whose quest isn't done (team/quests.ts) plays the character without that update: not
+  // Hexerei, no Stellar bonuses, nothing experimental.
   const members = team
-    .map((slot, i) => ({ i, c: slot.character ? data.character.get(slot.character) : undefined }))
-    .filter((m): m is { i: number; c: NonNullable<typeof m.c> & { gcsim_key: string } } => !!m.c?.gcsim_key);
+    .map((slot, i) => ({ i, c: slot.character ? data.character.get(slot.character) : undefined, off: !questDone(slot) && !!questFor(slot.character ? data.character.get(slot.character)?.gcsim_key : undefined) }))
+    .filter((m): m is { i: number; c: NonNullable<typeof m.c> & { gcsim_key: string }; off: boolean } => !!m.c?.gcsim_key);
+  const isHexerei = (m: (typeof members)[number]) => mech.hexerei.includes(m.c.gcsim_key) && !(m.off && questFor(m.c.gcsim_key)?.kind === 'hexerei');
   const keys = new Set(members.map((m) => m.c.gcsim_key));
   // Names for gcsim keys, preferring one name per character (Travelers share one).
   const nameOf = (key: string) => data.characters.find((c) => c.gcsim_key === key)?.name ?? key;
   const problems: TeamProblem[] = [];
 
-  const hexereiInTeam = members.filter((m) => mech.hexerei.includes(m.c.gcsim_key));
+  const hexereiInTeam = members.filter(isHexerei);
   const uncountedHexerei = members.filter((m) => mech.notSimulated.hexerei.includes(m.c.gcsim_key));
   const moonsignInTeam = members.filter((m) => mech.moonsign.includes(m.c.gcsim_key));
 
-  for (const { i, c } of members) {
+  for (const m of members) {
+    const { i, c } = m;
     const key = c.gcsim_key;
     const name = c.name;
+    if (m.off && questFor(key)?.kind !== 'traveler') continue; // without the update, none of this applies
 
     const patch = mech.experimental[key];
     if (patch) {
@@ -79,7 +85,7 @@ export function mechanicsProblems(team: Team, data: GameData, mech: TeamMechanic
         blocking: false,
         message: `${name}'s Hexerei update isn't simulated by gcsim yet: those bonuses are missing, and gcsim doesn't count ${name} as Hexerei for teammates' Hexerei bonuses either. Results with ${name} are too low.`,
       });
-    } else if (mech.hexerei.includes(key) && hexereiInTeam.length < 2) {
+    } else if (isHexerei(m) && hexereiInTeam.length < 2) {
       const note = uncountedHexerei.length ? ` (${and(uncountedHexerei.map((m) => m.c.name))} ${uncountedHexerei.length === 1 ? 'is' : 'are'} Hexerei in the game, but gcsim doesn't count them yet)` : '';
       problems.push({ slot: i, blocking: false, message: `${name}'s Hexerei bonuses (Hexerei: Secret Rite) need 2 Hexerei characters in the team; gcsim counts only ${name}${note}.` });
     }
