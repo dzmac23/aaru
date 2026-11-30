@@ -132,6 +132,14 @@ describe('names', () => {
     expect(r.reactionTotals[0].by.map((b) => b.character)).toEqual(['Skirk', 'Furina']);
   });
 
+  it("warns when the team has a character whose update this app adds (experimental), like gcsim's incomplete characters", () => {
+    const r = summarize({ character_details: [{ name: 'venti' }, { name: 'furina' }, { name: 'beidou' }], statistics: { dps: { mean: 1, min: 1, max: 1, sd: 0 } } });
+    const w = r.warnings.find((x) => x.title === 'Some characters use experimental updates')!;
+    expect(w.advice).toMatch(/Venti's Hexerei update .*patches\/venti\.patch.* Beidou's Stellar update .*patches\/beidou\.patch/);
+    expect(w.advice).not.toMatch(/Furina/);
+    expect(summarize({ character_details: [{ name: 'furina' }], statistics: { dps: { mean: 1, min: 1, max: 1, sd: 0 } } }).warnings).toEqual([]);
+  });
+
   it('labels reaction damage sources but leaves in-game attack names alone', () => {
     expect(sourceName('swirl-hydro')).toBe('Swirl (Hydro)');
     expect(sourceName('Charged Attack: Equitable Judgment')).toBe('Charged Attack: Equitable Judgment');

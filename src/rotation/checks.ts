@@ -7,7 +7,11 @@
 // keeps acting, and ends when another character's turn swaps in. A conditional move (?, @, |) may or
 // may not happen, so after one the state is unknown and no rule guesses.
 
+import mechanics from '../../data/team_mechanics.json';
 import type { Move, Translation, Turn } from './notation';
+
+/** Characters gcsim counts as Hexerei (data/team_mechanics.json). */
+const HEXEREI = new Set(mechanics.hexerei);
 
 export type CheckLevel = 'stop' | 'wait' | 'tip';
 
@@ -31,6 +35,9 @@ const fresh = (): State => ({ attacks: 0, flags: new Map() });
 export function checkRotation(translation: Translation, team: CheckMember[], rules: Map<string, ChargeRule>): Check[] {
   const checks: Check[] = [];
   const hasXianyun = team.some((m) => m.key === 'xianyun');
+  // Albedo's C4 with Hexerei: Secret Rite (2 Hexerei characters): a jump off a Silver Isotoma can be
+  // followed by a plunge (patches/albedo.patch).
+  const silverJump = team.some((m) => m.key === 'albedo' && m.constellation >= 4) && team.filter((m) => HEXEREI.has(m.key)).length >= 2;
   const turns = translation.turns.filter((t) => !t.error);
   let current: { key: string; state: State } | undefined;
   // For "swapping while still in a state" warnings: the last turn of each character run.
@@ -67,7 +74,7 @@ export function checkRotation(translation: Translation, team: CheckMember[], rul
     }
     lastTurn = turn;
     const info = team.find((m) => m.key === member.key);
-    const ctx = { checks, turn, name: member.name, key: member.key, cons: info?.constellation ?? 0, rule: rules.get(member.key), hasXianyun };
+    const ctx = { checks, turn, name: member.name, key: member.key, cons: info?.constellation ?? 0, rule: rules.get(member.key), hasXianyun, silverJump };
     for (const move of turn.moves) {
       const times = move.action === 'attack' ? 1 : Math.max(1, move.count);
       for (let n = 0; n < times; n++) applyMove(ctx, current.state, move);
@@ -104,6 +111,7 @@ type Ctx = {
   cons: number;
   rule?: ChargeRule;
   hasXianyun: boolean;
+  silverJump: boolean;
 };
 
 /** Fill (or its older names L and M): a whole gcsim loop that fills the bar. */
@@ -165,7 +173,9 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
         (['ifa', 'chasca', 'wanderer'].includes(key) && a === 'low_plunge' && afterSkill) ||
         key === 'mavuika' ||
         key === 'nefer';
-      if (!ok) {
+      if (!ok && ctx.silverJump && prev?.action === 'jump') {
+        add('tip', `${name}'s jump uses one of Albedo's Silver Isotomas (his C4) for the plunge. One must be out: they come from his skill's hits for 20 s after he uses it. If none is out at that moment, gcsim stops the run.`);
+      } else if (!ok) {
         if (key === 'kaedeharakazuha' && a === 'low_plunge' && afterSkill) add('stop', `Kazuha's plunge after his skill must be a high plunge: use P, not lP (gcsim stops the run).`);
         else if (key === 'chiori' && a === 'low_plunge') add('stop', `Chiori can only low plunge right after a hold skill (hE lP); gcsim stops the run otherwise.`);
         else add('stop', `${name} can only plunge while airborne, which needs Xianyun's burst (then J P) — and there's no Xianyun in this team. gcsim stops the run.`);

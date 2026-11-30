@@ -23,14 +23,17 @@
   ]
  },
  "hexerei": [
+  "albedo",
   "durin",
   "fischl",
+  "klee",
   "mona",
   "nicole",
   "prune",
   "razor",
   "sucrose",
-  "varka"
+  "varka",
+  "venti"
  ],
  "moonsign": [
   "aino",
@@ -77,13 +80,13 @@
   ]
  },
  "notSimulated": {
-  "hexerei": [
-   "albedo",
-   "klee",
-   "venti"
-  ],
-  "stellar": [
-   "beidou"
-  ]
+  "hexerei": [],
+  "stellar": []
+ },
+ "experimental": {
+  "albedo": "albedo",
+  "beidou": "beidou",
+  "klee": "klee",
+  "venti": "venti"
  }
 }

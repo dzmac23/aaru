@@ -7,6 +7,15 @@
    "watch": [],
    "source": "traveler/common/geo/skill.go:61"
   },
+  "albedo": {
+   "special": "At C4 with Hexerei (2 Hexerei characters), anyone can jump off his Silver Isotomas and plunge (experimental, patches/albedo.patch).",
+   "howTo": "Albedo E > Noelle J P",
+   "watch": [
+    "A Silver Isotoma must be out when the J happens (they come from his skill's hits for 20 s after he uses it), or gcsim stops the run.",
+    "Only a J written straight before a plunge uses a Silver Isotoma; other jumps stay ordinary."
+   ],
+   "source": "albedo/hexerei.go (patches/albedo.patch)"
+  },
   "alhaitham": {
    "special": "Low plunge right after his hold skill; mirrors from his skill power his attacks.",
    "howTo": "hE lP",

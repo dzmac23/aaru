@@ -1,0 +1,408 @@
+Klee's Hexerei update for gcsim (Witch's Homework: Of Leaves That Spark), written by this project
+from the in-game text (gcsim has no version of it yet).
+
+What it simulates (see internal/characters/klee/hexerei.go for the details):
+  - Klee counts as Hexerei (hexerei=0 in her params turns it all off, as for gcsim's other
+    Hexerei characters).
+  - Hexerei: Secret Rite (2 Hexerei characters): Boom Badges (Normal Attack, skill and burst DMG
+    each give one, 20s) make Boom-Boom Strike deal 115%/130%/150%; during her burst the Normal
+    Attack combo doesn't reset; with an Explosive Spark, her third Normal Attack uses it for an
+    extra Boom-Boom Strike; C6: 50% chance to keep a used spark, and during her burst a 40% chance
+    on her first and second Normal Attacks for an extra Boom-Boom Strike.
+  - Enhanced A1 (up to 3 Explosive Sparks; her skill and burst each give one), C1 (ATK +60% for
+    12s after its sparks trigger), C2 (every skill hit lowers DEF, not only the mines) and C4 (the
+    explosion also when her burst ends, with 100% more DMG if she's on the field).
+Readings: the extra Boom-Boom Strikes count as Charged Attacks (so A4 can trigger) and don't give
+Boom Badges; Explosive Sparks still last 30s, as in gcsim.
+Checked: with hexerei=0 every result is identical to gcsim v2.50.0 (20 fixed fights, C0 and C6).
+
+This file is applied by scripts/build-gcsim.sh. When gcsim includes Klee's Hexerei update itself,
+the patch stops applying and the build says so; then delete this file.
+
+diff --git a/internal/characters/klee/asc.go b/internal/characters/klee/asc.go
+index c03d3c1..acb14be 100644
+--- a/internal/characters/klee/asc.go
++++ b/internal/characters/klee/asc.go
+@@ -24,9 +24,7 @@ func (c *char) makeA1CB() info.AttackCBFunc {
+ 		}
+ 		c.AddStatus(a1IcdKey, 60*5, true)
+ 
+-		if !c.StatusIsActive(a1SparkKey) {
+-			c.AddStatus(a1SparkKey, 60*30, true)
+-		}
++		c.gainSpark()
+ 	}
+ }
+ 
+diff --git a/internal/characters/klee/attack.go b/internal/characters/klee/attack.go
+index c542694..56489bb 100644
+--- a/internal/characters/klee/attack.go
++++ b/internal/characters/klee/attack.go
+@@ -98,6 +98,7 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
+ 		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
+ 	}
+ 
++	n := c.NormalCounter
+ 	done := false
+ 	tryPerformAttack := func() {
+ 		if done {
+@@ -116,6 +117,7 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
+ 			c.makeA1CB(),
+ 		)
+ 		c.c1(travel)
++		c.normalBoomBoom(n, travel)
+ 		done = true
+ 	}
+ 
+diff --git a/internal/characters/klee/burst.go b/internal/characters/klee/burst.go
+index 04c46b4..e4d7d37 100644
+--- a/internal/characters/klee/burst.go
++++ b/internal/characters/klee/burst.go
+@@ -44,6 +44,11 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	}
+ 	// lasts 10 seconds, starts after 2.2 seconds maybe?
+ 	c.Core.Status.Add("kleeq", 600+burstStart)
++	c.burstSrc = c.Core.F
++	c.Core.Tasks.Add(c.c4OnBurstEnd(c.Core.F), 600+burstStart)
++	if c.IsHexerei && c.Base.Ascension >= 1 {
++		c.gainSpark()
++	}
+ 
+ 	// every 1.8 second +on added shoots between 3 to 5, ignore the queue thing.. space it out .2 between each wave i guess
+ 
+@@ -129,23 +134,11 @@ func (c *char) onExitField() {
+ 			return
+ 		}
+ 		c.Core.Status.Delete("kleeq")
++		c.burstSrc = -1
+ 
+ 		if c.Base.Cons >= 4 {
+ 			// blow up
+-			ai := info.AttackInfo{
+-				ActorIndex:         c.Index(),
+-				Abil:               "Sparkly Explosion (C4)",
+-				AttackTag:          attacks.AttackTagNone,
+-				ICDTag:             attacks.ICDTagNone,
+-				ICDGroup:           attacks.ICDGroupDefault,
+-				StrikeType:         attacks.StrikeTypeDefault,
+-				Element:            attributes.Pyro,
+-				Durability:         50,
+-				Mult:               5.55,
+-				CanBeDefenseHalted: true,
+-				IsDeployable:       true,
+-			}
+-			c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), 0, 0)
++			c.c4Explosion(false)
+ 		}
+ 	}, "klee-exit")
+ }
+diff --git a/internal/characters/klee/charge.go b/internal/characters/klee/charge.go
+index 56381be..dd6a18b 100644
+--- a/internal/characters/klee/charge.go
++++ b/internal/characters/klee/charge.go
+@@ -59,9 +59,10 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
+ 	c.Core.Tasks.Add(func() {
+ 		// apply and clear spark
+ 		snap := c.Snapshot(&ai)
+-		if c.StatusIsActive(a1SparkKey) {
++		if c.hasSpark() {
+ 			snap.Stats[attributes.DmgP] += .50
+-			c.DeleteStatus(a1SparkKey)
++			ai.Mult *= c.badgeMult() // Boom Badges (Hexerei)
++			c.useSpark()
+ 		}
+ 
+ 		c.Core.QueueAttackWithSnap(
+diff --git a/internal/characters/klee/cons.go b/internal/characters/klee/cons.go
+index 6f92e7b..6b17ab8 100644
+--- a/internal/characters/klee/cons.go
++++ b/internal/characters/klee/cons.go
+@@ -20,6 +20,7 @@ func (c *char) c1(delay int) {
+ 		return
+ 	}
+ 	c.c1Chance = 0.1
++	c.c1Hexerei()
+ 
+ 	ai := info.AttackInfo{
+ 		ActorIndex:         c.Index(),
+diff --git a/internal/characters/klee/klee.go b/internal/characters/klee/klee.go
+index 4d76e87..e8afed5 100644
+--- a/internal/characters/klee/klee.go
++++ b/internal/characters/klee/klee.go
+@@ -11,9 +11,11 @@ import (
+ type char struct {
+ 	*tmpl.Character
+ 	c1Chance float64
++	sparks   int // Explosive Sparks held
++	burstSrc int
+ }
+ 
+-func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+ 	c := char{}
+ 	c.Character = tmpl.NewWithWrapper(s, w)
+ 
+@@ -24,6 +26,13 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 
+ 	c.SetNumCharges(action.ActionSkill, 2)
+ 
++	hex, ok := p.Params["hexerei"]
++	if !ok {
++		// default hexerei is enabled
++		hex = 1
++	}
++	c.IsHexerei = (hex != 0)
++
+ 	w.Character = &c
+ 
+ 	return nil
+@@ -31,12 +40,13 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 
+ func (c *char) Init() error {
+ 	c.onExitField()
++	c.hexInit()
+ 	return nil
+ }
+ 
+ func (c *char) ActionStam(a action.Action, p map[string]int) float64 {
+ 	if a == action.ActionCharge {
+-		if c.StatusIsActive(a1SparkKey) {
++		if c.hasSpark() {
+ 			return 0
+ 		}
+ 		return 50
+diff --git a/internal/characters/klee/skill.go b/internal/characters/klee/skill.go
+index 195a26c..0302f85 100644
+--- a/internal/characters/klee/skill.go
++++ b/internal/characters/klee/skill.go
+@@ -134,6 +134,7 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 				bounceHitmarks[i]-cooldownDelay,
+ 				c.makeA1CB(),
+ 				particleCB,
++				c.c2Hexerei,
+ 			)
+ 		}
+ 		for i := range mineAttacks {
+@@ -146,6 +147,9 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 			)
+ 		}
+ 		c.c1(bounceHitmarks[0] - cooldownDelay)
++		if c.IsHexerei && c.Base.Ascension >= 1 {
++			c.gainSpark()
++		}
+ 		c.SetCD(action.ActionSkill, 1200)
+ 	}, cooldownDelay)
+ 	return actionInfo, nil
+diff --git a/internal/characters/klee/hexerei.go b/internal/characters/klee/hexerei.go
+new file mode 100644
+index 0000000..1096fbc
+--- /dev/null
++++ b/internal/characters/klee/hexerei.go
+@@ -0,0 +1,207 @@
++package klee
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++// Klee's Hexerei update (Witch's Homework: Of Leaves That Spark), from the in-game text.
++//
++// Hexerei: Secret Rite (needs 2 Hexerei characters):
++//   - Klee gains a Boom Badge (20s, each with its own timer) when she deals DMG with Normal
++//     Attacks, her skill or her burst, at most one per type. With 1/2/3 badges, Boom-Boom Strike
++//     (her Charged Attack with an Explosive Spark) deals 115%/130%/150% of its DMG.
++//   - A1: during her burst, her Normal Attack combo doesn't reset. With an Explosive Spark, her
++//     third Normal Attack uses one for an extra attack equivalent to Boom-Boom Strike.
++//   - C6: an Explosive Spark has a 50% chance not to be used up; during her burst, her first and
++//     second Normal Attacks have a 40% chance to use one for an extra Boom-Boom Strike.
++// Enhanced once Klee is Hexerei:
++//   - A1: she can hold up to 3 Explosive Sparks (was 1), and using her skill or burst gives one.
++//   - C1: for 12s after its sparks trigger, ATK +60%.
++//   - C2: every hit of her skill lowers DEF (was only its mines).
++//   - C4: the explosion also happens when her burst ends, with 100% more DMG if she's on the field.
++
++const (
++	badgeNormalKey = "klee-boom-badge-normal"
++	badgeSkillKey  = "klee-boom-badge-skill"
++	badgeBurstKey  = "klee-boom-badge-burst"
++	c1AtkKey       = "klee-c1-atk"
++	burstKey       = "kleeq"
++)
++
++// Hexerei: Secret Rite is active.
++func (c *char) secretRite() bool {
++	return c.IsHexerei && c.Core.Player.GetHexereiCount() >= 2
++}
++
++func (c *char) hasSpark() bool {
++	return c.StatusIsActive(a1SparkKey) && c.sparks > 0
++}
++
++// Gains an Explosive Spark (30s, as gcsim had it). Not Hexerei: one at most, as before.
++func (c *char) gainSpark() {
++	if !c.StatusIsActive(a1SparkKey) {
++		c.sparks = 0
++	}
++	if !c.IsHexerei {
++		if c.sparks == 0 {
++			c.sparks = 1
++			c.AddStatus(a1SparkKey, 60*30, true)
++		}
++		return
++	}
++	if c.sparks < 3 {
++		c.sparks++
++	}
++	c.AddStatus(a1SparkKey, 60*30, true)
++}
++
++// Uses an Explosive Spark (with Secret Rite and C6, a 50% chance to keep it).
++func (c *char) useSpark() {
++	if c.secretRite() && c.Base.Cons >= 6 && c.Core.Rand.Float64() < 0.5 {
++		c.Core.Log.NewEvent("klee c6 hexerei: spark kept", glog.LogCharacterEvent, c.Index())
++		return
++	}
++	c.sparks--
++	if c.sparks <= 0 {
++		c.sparks = 0
++		c.DeleteStatus(a1SparkKey)
++	}
++}
++
++// Boom-Boom Strike's DMG with Boom Badges: 115%/130%/150% with 1/2/3 badges.
++func (c *char) badgeMult() float64 {
++	if !c.secretRite() {
++		return 1
++	}
++	n := 0
++	for _, k := range []string{badgeNormalKey, badgeSkillKey, badgeBurstKey} {
++		if c.StatusIsActive(k) {
++			n++
++		}
++	}
++	return []float64{1, 1.15, 1.30, 1.50}[n]
++}
++
++func (c *char) hexInit() {
++	if !c.IsHexerei {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex != c.Index() || !c.secretRite() {
++			return
++		}
++		switch atk.Info.AttackTag {
++		case attacks.AttackTagNormal:
++			c.AddStatus(badgeNormalKey, 20*60, true)
++		case attacks.AttackTagElementalArt:
++			c.AddStatus(badgeSkillKey, 20*60, true)
++		case attacks.AttackTagElementalBurst:
++			c.AddStatus(badgeBurstKey, 20*60, true)
++		}
++	}, "klee-boom-badges")
++}
++
++// During her burst (Secret Rite), the Normal Attack combo doesn't reset.
++func (c *char) ResetNormalCounter() {
++	if c.secretRite() && c.Core.Status.Duration(burstKey) > 0 && c.Core.Player.Active() == c.Index() {
++		return
++	}
++	c.Character.ResetNormalCounter()
++}
++
++// After a Normal Attack hit (n: 0 = first): the extra Boom-Boom Strikes of Secret Rite.
++func (c *char) normalBoomBoom(n, travel int) {
++	if !c.secretRite() || !c.hasSpark() {
++		return
++	}
++	switch {
++	case n == 2:
++	case n < 2 && c.Base.Cons >= 6 && c.Core.Status.Duration(burstKey) > 0 && c.Core.Rand.Float64() < 0.4:
++	default:
++		return
++	}
++	c.useSpark()
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       "Boom-Boom Strike (Hexerei)",
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		PoiseDMG:   180,
++		Element:    attributes.Pyro,
++		Durability: 25,
++		Mult:       charge[c.TalentLvlAttack()] * c.badgeMult(),
++	}
++	snap := c.Snapshot(&ai)
++	snap.Stats[attributes.DmgP] += .50
++	c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), nil, 3), travel, c.makeA4CB())
++}
++
++// C1 (enhanced): ATK +60% for 12s after its sparks trigger.
++func (c *char) c1Hexerei() {
++	if !c.IsHexerei {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.ATKP] = 0.6
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBaseWithHitlag(c1AtkKey, 12*60),
++		AffectedStat: attributes.ATKP,
++		Amount: func() []float64 {
++			return m
++		},
++	})
++}
++
++// C2 (enhanced): every skill hit lowers DEF.
++func (c *char) c2Hexerei(a info.AttackCB) {
++	if c.IsHexerei {
++		c.c2(a)
++	}
++}
++
++// C4: the Sparkly Explosion (onField: 100% more DMG, Hexerei only).
++func (c *char) c4Explosion(onField bool) {
++	ai := info.AttackInfo{
++		ActorIndex:         c.Index(),
++		Abil:               "Sparkly Explosion (C4)",
++		AttackTag:          attacks.AttackTagNone,
++		ICDTag:             attacks.ICDTagNone,
++		ICDGroup:           attacks.ICDGroupDefault,
++		StrikeType:         attacks.StrikeTypeDefault,
++		Element:            attributes.Pyro,
++		Durability:         50,
++		Mult:               5.55,
++		CanBeDefenseHalted: true,
++		IsDeployable:       true,
++	}
++	if !onField {
++		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), 0, 0)
++		return
++	}
++	snap := c.Snapshot(&ai)
++	snap.Stats[attributes.DmgP] += 1
++	c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5), 0)
++}
++
++// C4 (enhanced): the explosion when her burst ends (she's on the field, or it would have ended).
++func (c *char) c4OnBurstEnd(src int) func() {
++	return func() {
++		if c.burstSrc != src {
++			return
++		}
++		c.burstSrc = -1
++		if c.IsHexerei && c.Base.Cons >= 4 {
++			c.c4Explosion(c.Core.Player.Active() == c.Index())
++		}
++	}
++}

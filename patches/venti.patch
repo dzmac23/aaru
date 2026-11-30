@@ -1,0 +1,438 @@
+Venti's Hexerei update for gcsim (Witch's Homework: Of the Waking of Wind), written by this project
+from the in-game text, using an unmerged gcsim pull request as a starting point.
+
+Starting point: https://github.com/genshinsim/gcsim/pull/2715 by Matoba004 (commits 47c42ea7 and
+        24d27534). Not reviewed or accepted by gcsim. Rewritten here because it had mistakes when
+        checked against the in-game text:
+  - no limit on Stormeye extensions (the game: up to 2 per burst, so at most 10s);
+  - the Stormeye's 135% DMG after a Swirl never reached the current burst (its DMG was fixed at
+    cast), and Stellar Swirl didn't count;
+  - C2's Wherever a Breeze Blows (300% pressed skill DMG) did nothing (it changed a copy of the
+    attack), and its 25% chance on Windsunder Arrow hits was missing;
+  - C1's Windsunder tracking arrows dealt 1/15 of the arrow's DMG instead of 20%;
+  - C4 couldn't be refreshed while active; the last Stormeye tick moved 1 tick later;
+  - Windsunder Arrows dealt the plain Normal Attack DMG instead of 160% (talent 1) to 300%
+    (talent 15) of it, as the in-game Skill Attributes show.
+
+What it simulates (see internal/characters/venti/hexerei.go for the in-game text):
+  - Venti counts as Hexerei (hexerei=0 in his params turns it all off, as for gcsim's other
+    Hexerei characters).
+  - Hexerei: Secret Rite (2 Hexerei characters): the Swirl bonus (50% DMG for the active
+    character, 135% Stormeye DMG, 4s) and Windsunder Arrows during the Stormeye (Anemo, piercing;
+    hits extend the Stormeye by 1s and its CD by 0.5s, once every 0.1s, twice per burst).
+  - Enhanced C1, C2, C4 and C6.
+Checked: with hexerei=0 every result is identical to gcsim v2.50.0 (20 fixed fights, C0 and C6);
+a fight log shows 2 extensions per burst (Stormeye ticks 2s longer, burst CD 1s longer).
+Not simulated: "nearby" (every character counts as nearby, as elsewhere in gcsim).
+
+This file is applied by scripts/build-gcsim.sh. When gcsim includes Venti's Hexerei update
+itself, the patch stops applying and the build says so; then delete this file.
+
+diff --git a/internal/characters/venti/attack.go b/internal/characters/venti/attack.go
+index 9a79c45..627b759 100644
+--- a/internal/characters/venti/attack.go
++++ b/internal/characters/venti/attack.go
+@@ -48,6 +48,10 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
+ 
+ 	for i, mult := range attack[c.NormalCounter] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
++		if c.secretRite() && c.StatusIsActive(burstKey) {
++			c.windsunderArrow(ai, attackHitmarks[c.NormalCounter][i], travel)
++			continue
++		}
+ 		c.Core.QueueAttack(
+ 			ai,
+ 			combat.NewBoxHit(
+diff --git a/internal/characters/venti/burst.go b/internal/characters/venti/burst.go
+index a52d6da..3c6e845 100644
+--- a/internal/characters/venti/burst.go
++++ b/internal/characters/venti/burst.go
+@@ -45,6 +45,13 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	c.aiAbsorb.Mult = burstAbsorbDot[c.TalentLvlBurst()]
+ 	c.aiAbsorb.Element = attributes.NoElement
+ 
++	c.qSrc = c.Core.F
++	c.qExt = 0
++	c.qExtCount = 0
++	c.AddStatus(burstKey, stormeyeFrames, true)
++	c.c2OnBurst()
++	c.c4Hexerei()
++
+ 	// snapshot is around cd frame and 1st tick?
+ 	var snap info.Snapshot
+ 	c.Core.Tasks.Add(func() {
+@@ -57,12 +64,10 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		cb = c.c6(attributes.Anemo)
+ 	}
+ 
+-	// starts at 106 with 24f interval between ticks. 20 total
+-	for i := range 20 {
+-		c.Core.Tasks.Add(func() {
+-			c.Core.QueueAttackWithSnap(ai, snap, ap, 0, cb)
+-		}, 106+24*i)
+-	}
++	// starts at 106 with 24f interval between ticks. 20 total (more if Windsunder Arrows extend it)
++	c.queueStormeyeTicks(106, 20, func() {
++		c.stormeyeHit(ai, snap, ap, cb)
++	})
+ 	// Infusion usually occurs after 4 ticks of anemo according to KQM library
+ 	c.Core.Tasks.Add(c.absorbCheckQ(c.Core.F, 0, int((480-24*4)/18)), 106+24*3)
+ 
+@@ -88,10 +93,10 @@ func (c *char) burstAbsorbedTicks() {
+ 	}
+ 
+ 	ap := combat.NewCircleHitOnTarget(c.qPos, nil, 6)
+-	// ticks at 24f. 15 total
+-	for i := range 15 {
+-		c.Core.QueueAttackWithSnap(c.aiAbsorb, c.snapAbsorb, ap, i*24, cb)
+-	}
++	// ticks at 24f. 15 total (more if Windsunder Arrows extend the Stormeye)
++	c.queueStormeyeTicks(0, 15, func() {
++		c.stormeyeHit(c.aiAbsorb, c.snapAbsorb, ap, cb)
++	})
+ }
+ 
+ func (c *char) absorbCheckQ(src, count, maxcount int) func() {
+diff --git a/internal/characters/venti/cons.go b/internal/characters/venti/cons.go
+index 5f260de..d707476 100644
+--- a/internal/characters/venti/cons.go
++++ b/internal/characters/venti/cons.go
+@@ -44,23 +44,26 @@ func (c *char) c2(a info.AttackCB) {
+ 		return
+ 	}
+ 
++	// As a Hexerei character: 24% (and no airborne part).
++	v := -0.12
++	if c.IsHexerei {
++		v = -0.24
++	}
+ 	e.AddResistMod(info.ResistMod{
+ 		Base:  modifier.NewBaseWithHitlag("venti-c2-anemo", 600),
+ 		Ele:   attributes.Anemo,
+-		Value: -0.12,
++		Value: v,
+ 	})
+ 	e.AddResistMod(info.ResistMod{
+ 		Base:  modifier.NewBaseWithHitlag("venti-c2-phys", 600),
+ 		Ele:   attributes.Physical,
+-		Value: -0.12,
++		Value: v,
+ 	})
+ }
+ 
+ // C4:
+ // When Venti picks up an Elemental Orb or Particle, he receives a 25% Anemo DMG Bonus for 10s.
+ func (c *char) c4() {
+-	c.c4bonus = make([]float64, attributes.EndStatType)
+-	c.c4bonus[attributes.AnemoP] = 0.25
+ 	c.Core.Events.Subscribe(event.OnParticleReceived, func(args ...any) {
+ 		// only trigger if Venti catches the particle
+ 		if c.Core.Player.Active() != c.Index() {
+diff --git a/internal/characters/venti/skill.go b/internal/characters/venti/skill.go
+index 2fb9421..c97bd71 100644
+--- a/internal/characters/venti/skill.go
++++ b/internal/characters/venti/skill.go
+@@ -72,6 +72,11 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 		}
+ 	}
+ 
++	if p["hold"] == 0 {
++		c.c2OnPress(&ai)
++	}
++	c.c4Hexerei()
++
+ 	c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(trg, nil, radius), 0, hitmark, c.c2, c.makeParticleCB(count))
+ 
+ 	c.SetCDWithDelay(action.ActionSkill, cd, cdstart)
+diff --git a/internal/characters/venti/venti.go b/internal/characters/venti/venti.go
+index 1154d34..80e8fa3 100644
+--- a/internal/characters/venti/venti.go
++++ b/internal/characters/venti/venti.go
+@@ -16,9 +16,12 @@ type char struct {
+ 	aiAbsorb            info.AttackInfo
+ 	snapAbsorb          info.Snapshot
+ 	c4bonus             []float64
++	qSrc                int // frame of the last burst
++	qExt                int // frames the Stormeye was extended by Windsunder Arrows
++	qExtCount           int
+ }
+ 
+-func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+ 	c := char{}
+ 	c.Character = tmpl.NewWithWrapper(s, w)
+ 
+@@ -27,6 +30,13 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 	c.BurstCon = 3
+ 	c.SkillCon = 5
+ 
++	hex, ok := p.Params["hexerei"]
++	if !ok {
++		// default hexerei is enabled
++		hex = 1
++	}
++	c.IsHexerei = (hex != 0)
++
+ 	w.Character = &c
+ 
+ 	return nil
+@@ -35,9 +45,16 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ func (c *char) Init() error {
+ 	// C4:
+ 	// When Venti picks up an Elemental Orb or Particle, he receives a 25% Anemo DMG Bonus for 10s.
++	// (As a Hexerei character: after his skill or burst instead, see c4Hexerei.)
+ 	if c.Base.Cons >= 4 {
+-		c.c4()
++		c.c4bonus = make([]float64, attributes.EndStatType)
++		c.c4bonus[attributes.AnemoP] = 0.25
++		if !c.IsHexerei {
++			c.c4()
++		}
+ 	}
++	c.c6HexereiInit()
++	c.hexInit()
+ 	return nil
+ }
+ 
+diff --git a/internal/characters/venti/hexerei.go b/internal/characters/venti/hexerei.go
+new file mode 100644
+index 0000000..5622b55
+--- /dev/null
++++ b/internal/characters/venti/hexerei.go
+@@ -0,0 +1,236 @@
++package venti
++
++import (
++	"github.com/genshinsim/gcsim/pkg/core/action"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/enemy"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++// Venti's Hexerei update (Witch's Homework: Of the Waking of Wind), from the in-game text.
++//
++// Hexerei: Secret Rite (needs 2 Hexerei characters):
++//   - While the Stormeye is active, for 4s after a nearby active character triggers a Swirl or
++//     Stellar Swirl reaction, that character's DMG is increased by 50%, and the Stormeye deals
++//     135% of its original DMG.
++//   - While the Stormeye is active, Normal Attacks become enemy-piercing Windsunder Arrows that
++//     deal more Anemo DMG. When they hit, the Stormeye lasts 1s longer and its CD is 0.5s longer
++//     (once every 0.1s, up to 2 times per burst).
++//
++// Constellations, enhanced once Venti is Hexerei (the quest, not the 2-character Secret Rite):
++//   - C1: 2 tracking arrows per Windsunder Arrow, each 20% of its DMG (once every 0.25s).
++//   - C2: Anemo and Physical RES -24% (was 12%, plus 12% while airborne). After the burst, Venti
++//     gets Wherever a Breeze Blows and his skill's CD resets; a Windsunder Arrow hit gives it with
++//     a 25% chance. Wherever a Breeze Blows: his next pressed skill deals 300% DMG (15s).
++//   - C4: after his skill or burst, Venti and the active character get 25% Anemo DMG Bonus for 10s
++//     (replaces the old "after picking up particles").
++//   - C6: CRIT DMG +100% for Venti's DMG to opponents with his C6 RES decrease.
++
++const (
++	burstKey          = "venti-stormeye"
++	hexSwirlKey       = "venti-hexerei-swirl"
++	hexExtendICDKey   = "venti-hexerei-extend-icd"
++	c1HexICDKey       = "venti-c1-hexerei-icd"
++	c2BreezeKey       = "venti-c2-breeze"
++	stormeyeFrames    = 106 + 24*19 // cast to last tick
++	stormeyeExtension = 60
++	maxExtensions     = 2
++)
++
++// Hexerei: Secret Rite is active.
++func (c *char) secretRite() bool {
++	return c.IsHexerei && c.Core.Player.GetHexereiCount() >= 2
++}
++
++// Windsunder Arrow DMG as a share of the Normal Attack's DMG: 160% at talent level 1, +10% per level.
++func windsunder(lvl int) float64 {
++	return 1.6 + 0.1*float64(lvl)
++}
++
++func (c *char) hexInit() {
++	if !c.IsHexerei {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.DmgP] = 0.5
++	onSwirl := func(args ...any) {
++		if !c.secretRite() || !c.StatusIsActive(burstKey) {
++			return
++		}
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex != c.Core.Player.Active() {
++			return
++		}
++		c.Core.Player.ByIndex(atk.Info.ActorIndex).AddAttackMod(character.AttackMod{
++			Base: modifier.NewBaseWithHitlag("venti-hexerei-dmg", 4*60),
++			Amount: func(_ *info.AttackEvent, _ info.Target) []float64 {
++				return m
++			},
++		})
++		c.AddStatus(hexSwirlKey, 4*60, true)
++	}
++	for _, e := range []event.Event{event.OnSwirlPyro, event.OnSwirlHydro, event.OnSwirlElectro, event.OnSwirlCryo, event.OnStellarSwirl} {
++		c.Core.Events.Subscribe(e, onSwirl, "venti-hexerei-swirl")
++	}
++}
++
++// Queues n Stormeye ticks every 24f from start, then (with Secret Rite) keeps ticking for as long
++// as Windsunder Arrows extended this burst.
++func (c *char) queueStormeyeTicks(start, n int, tick func()) {
++	for i := range n {
++		c.Core.Tasks.Add(tick, start+24*i)
++	}
++	src := c.qSrc
++	var extra func(k int)
++	extra = func(k int) {
++		if c.qSrc != src || 24*k > c.qExt {
++			return
++		}
++		tick()
++		c.Core.Tasks.Add(func() { extra(k + 1) }, 24)
++	}
++	c.Core.Tasks.Add(func() { extra(1) }, start+24*n)
++}
++
++// A Stormeye hit: 135% DMG for 4s after a Swirl (Secret Rite).
++func (c *char) stormeyeHit(ai info.AttackInfo, snap info.Snapshot, ap info.AttackPattern, cb info.AttackCBFunc) {
++	if c.StatusIsActive(hexSwirlKey) {
++		ai.Mult *= 1.35
++		ai.Abil += " (Hexerei)"
++	}
++	c.Core.QueueAttackWithSnap(ai, snap, ap, 0, cb)
++}
++
++// A Normal Attack arrow as a Windsunder Arrow.
++func (c *char) windsunderArrow(ai info.AttackInfo, hitmark, travel int) {
++	ai.Abil += " (Windsunder Arrow)"
++	ai.Element = attributes.Anemo
++	ai.ICDTag = attacks.ICDTagNormalAttack
++	ai.Mult *= windsunder(c.TalentLvlAttack())
++	player := c.Core.Combat.Player()
++	dist := player.Pos().Sub(c.Core.Combat.PrimaryTarget().Pos()).Magnitude()
++	c.Core.QueueAttack(
++		ai,
++		combat.NewBoxHit(player, c.Core.Combat.PrimaryTarget(), info.Point{Y: -dist}, 0.1, 15),
++		hitmark,
++		hitmark+travel,
++		c.windsunderCB(),
++	)
++	c.c1Hexerei(ai, hitmark, travel)
++}
++
++func (c *char) windsunderCB() info.AttackCBFunc {
++	done := false
++	return func(a info.AttackCB) {
++		if a.Target.Type() != info.TargettableEnemy {
++			return
++		}
++		if c.StatusIsActive(burstKey) && !c.StatusIsActive(hexExtendICDKey) && c.qExtCount < maxExtensions {
++			c.AddStatus(hexExtendICDKey, 6, true)
++			c.qExtCount++
++			c.qExt += stormeyeExtension
++			c.ExtendStatus(burstKey, stormeyeExtension)
++			c.ReduceActionCooldown(action.ActionBurst, -30) // CD 0.5s longer
++		}
++		if done {
++			return
++		}
++		done = true
++		if c.Base.Cons >= 2 && c.Core.Rand.Float64() < 0.25 {
++			c.AddStatus(c2BreezeKey, 15*60, true)
++		}
++	}
++}
++
++// C1 (enhanced): 2 tracking arrows per Windsunder Arrow, each 20% of its DMG, once every 0.25s.
++func (c *char) c1Hexerei(ai info.AttackInfo, hitmark, travel int) {
++	if c.Base.Cons < 1 || c.StatusIsActive(c1HexICDKey) {
++		return
++	}
++	c.AddStatus(c1HexICDKey, 15, true)
++	ai.Abil = "Windsunder Arrow (C1)"
++	ai.Mult *= 0.2
++	for range 2 {
++		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 0.5), hitmark, hitmark+travel)
++	}
++}
++
++// C2 (enhanced): after the burst, Wherever a Breeze Blows and the skill's CD resets.
++func (c *char) c2OnBurst() {
++	if c.Base.Cons < 2 || !c.IsHexerei {
++		return
++	}
++	c.AddStatus(c2BreezeKey, 15*60, true)
++	c.ResetActionCooldown(action.ActionSkill)
++}
++
++// C2 (enhanced): a pressed skill with Wherever a Breeze Blows deals 300% DMG and uses it up.
++func (c *char) c2OnPress(ai *info.AttackInfo) {
++	if c.Base.Cons < 2 || !c.IsHexerei || !c.StatusIsActive(c2BreezeKey) {
++		return
++	}
++	c.DeleteStatus(c2BreezeKey)
++	ai.Mult *= 3
++	ai.Abil += " (Wherever a Breeze Blows)"
++}
++
++// C4 (enhanced): after the skill or burst, 25% Anemo DMG Bonus for Venti and the active character for 10s.
++func (c *char) c4Hexerei() {
++	if c.Base.Cons < 4 || !c.IsHexerei {
++		return
++	}
++	c.AddStatMod(character.StatMod{
++		Base:         modifier.NewBaseWithHitlag("venti-c4", 10*60),
++		AffectedStat: attributes.AnemoP,
++		Amount: func() []float64 {
++			return c.c4bonus
++		},
++	})
++	for _, char := range c.Core.Player.Chars() {
++		if char.Index() == c.Index() {
++			continue
++		}
++		char.AddAttackMod(character.AttackMod{
++			Base: modifier.NewBaseWithHitlag("venti-c4", 10*60),
++			Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++				if atk.Info.ActorIndex != c.Core.Player.Active() {
++					return nil
++				}
++				return c.c4bonus
++			},
++		})
++	}
++}
++
++// C6 (enhanced): CRIT DMG +100% against opponents with Venti's C6 RES decrease.
++func (c *char) c6HexereiInit() {
++	if c.Base.Cons < 6 || !c.IsHexerei {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.CD] = 1
++	var keys []string
++	for _, ele := range []attributes.Element{attributes.Anemo, attributes.Pyro, attributes.Hydro, attributes.Electro, attributes.Cryo} {
++		keys = append(keys, "venti-c6-"+ele.String())
++	}
++	c.AddAttackMod(character.AttackMod{
++		Base: modifier.NewBase("venti-c6-hexerei", -1),
++		Amount: func(_ *info.AttackEvent, t info.Target) []float64 {
++			e, ok := t.(*enemy.Enemy)
++			if !ok {
++				return nil
++			}
++			for _, k := range keys {
++				if e.ResistModIsActive(k) {
++					return m
++				}
++			}
++			return nil
++		},
++	})
++}

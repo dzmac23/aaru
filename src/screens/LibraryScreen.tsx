@@ -2,6 +2,7 @@
 // Pick a kind, search or filter, then tap one to read it (Back returns to the list).
 
 import { useMemo, useState } from 'react';
+import { experimentalUpdate } from '../team/experimental';
 import { useGameData, type ArtifactSet, type Character, type Weapon } from '../data/gameData';
 import { CharacterDetails, SetDetails, WeaponDetails } from '../library/Details';
 import { useLibrary, type LibraryItem } from '../library/library';
@@ -154,7 +155,7 @@ function ItemSummary({ kind, item }: { kind: Kind; item: Character | Weapon | Ar
           <span className="rarity">{'★'.repeat(c.rarity)}</span> {c.element} · {c.weapon_type}
         </span>
         {!c.gcsim_key && <span className="badge warn-badge">Not in gcsim yet</span>}
-        {c.gcsim_patch && <span className="badge gold">Experimental</span>}
+        {(c.gcsim_patch || experimentalUpdate(c.gcsim_key)) && <span className="badge gold">Experimental</span>}
       </>
     );
   }

@@ -5,6 +5,7 @@
 // are averages over the iterations; times are in seconds.
 
 import gcsimKeys from '../../data/gcsim_keys.json';
+import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 
 export type Stat = { mean: number; min: number; max: number; sd: number };
 
@@ -333,6 +334,16 @@ export function summarize(result: GcsimResult): ResultsView {
       kind: 'incomplete',
       title: 'Some characters are still being finished in gcsim',
       advice: `${result.incomplete_characters.map(characterName).join(', ')} may not match the game exactly yet.`,
+      rows: [],
+    });
+  }
+  // Hexerei and Stellar updates this app adds to gcsim (Venti, Albedo, Klee, Beidou).
+  const updates = details.map((d) => ({ name: characterName(d.name), update: experimentalUpdate(d.name) })).filter((x) => x.update);
+  if (updates.length) {
+    warnings.push({
+      kind: 'incomplete',
+      title: 'Some characters use experimental updates',
+      advice: updates.map((x) => experimentalUpdateText(x.name, x.update!)).join(' '),
       rows: [],
     });
   }

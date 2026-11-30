@@ -14,6 +14,22 @@ in every result (gcsim has no such flag for weapons).
 | `starsealed.patch` | Starsealed Edict (5★ catalyst) | [genshinsim/gcsim#3279](https://github.com/genshinsim/gcsim/pull/3279) at 2b3320f (based on v2.50.0): only the weapon, without three unrelated gcsim fixes on that branch (see the top of the file). **Merged into gcsim main on 2026-11-20**: delete this patch when moving to the next gcsim release |
 | `vodyanitsa.patch` | Vodyanitsa | [genshinsim/gcsim#3274](https://github.com/genshinsim/gcsim/pull/3274) by a gcsim maintainer, at 5fb8aa6 (based on v2.50.0), applied after `nefer.patch`, plus: its Stellar Swirl timing change only in teams with her (other teams unchanged), marked incomplete (see the top of the file) |
 
+### Hexerei and Stellar updates
+
+Updates to characters gcsim already has, written by this project from the in-game text (gcsim
+doesn't have them yet). The app labels them like the patches above: "Experimental" in the character
+picker and the Library list, a note under the slot, on their Library page, in the Team check, and a
+warning with every result that includes them (`src/team/experimental.ts`). Each was checked to leave results unchanged when the update is turned off
+(`hexerei=0`, or `revelation=0` for Beidou), so only the update itself is new. They're listed with `gcsim_patch` in `data/library_updates.json`; the Team
+check and the Library say they're experimental.
+
+| Patch | Update | Source |
+| --- | --- | --- |
+| `albedo.patch` | Albedo's Hexerei update: Silver Isotomas, the party DMG bonuses, enhanced A1, C1, C2, C4 (a jump off a Silver Isotoma, then a plunge: `jump[silver=1]`, which the app writes for `J P`; also changes gcsim's shared jump code to allow it) and C6 | In-game text (see the top of the file) |
+| `beidou.patch` | Beidou's Stellar update: Polaris (stacks while holding her skill, CD and Energy refund, Radiance) and the updated C6; adds a `hold` skill param | In-game text (see the top of the file) |
+| `klee.patch` | Klee's Hexerei update: Boom Badges, extra Boom-Boom Strikes, up to 3 Explosive Sparks, enhanced C1, C2, C4, C6 | In-game text (see the top of the file) |
+| `venti.patch` | Venti's Hexerei update: Hexerei: Secret Rite and enhanced C1, C2, C4, C6 | In-game text; [genshinsim/gcsim#2715](https://github.com/genshinsim/gcsim/pull/2715) (unmerged) as a starting point, with its mistakes fixed (see the top of the file) |
+
 ### Engine additions
 
 | Patch | What it adds | Why |
