@@ -3,6 +3,7 @@
 // refinement) to start from and to highlight what applies.
 
 import { useState } from 'react';
+import { experimentalUpdate } from '../team/experimental';
 import RichText from '../components/RichText';
 import type { ArtifactSet, Character, GameData, Weapon } from '../data/gameData';
 import { interpolateStats } from '../team/level';
@@ -32,6 +33,9 @@ function LevelSelect({ levels, value, onChange, label }: { levels: string[]; val
 export function GcsimStatus({ item }: { item: { gcsim_key: string | null; gcsim_patch?: string } }) {
   if (!item.gcsim_key) return <span className="badge warn-badge">Not in gcsim yet</span>;
   if (item.gcsim_patch) return <span className="badge gold">Experimental in gcsim</span>;
+  // A character gcsim has, with an update this app adds (Venti, Albedo, Klee, Beidou).
+  const update = experimentalUpdate(item.gcsim_key);
+  if (update) return <span className="badge gold">In gcsim · {update.mechanic} update experimental</span>;
   return <span className="badge">In gcsim</span>;
 }
 

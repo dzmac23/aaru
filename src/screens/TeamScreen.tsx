@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 import { NumberField, Segmented } from '../components/Fields';
 import Picker, { type PickerOption } from '../components/Picker';
 import { CharacterDetails, SetDetails, WeaponDetails } from '../library/Details';
@@ -145,6 +146,7 @@ function SlotEditor({
   onOpenLibrary?: (item: LibraryItem) => void;
 }) {
   const character = slot.character ? data.character.get(slot.character) : undefined;
+  const update = experimentalUpdate(character?.gcsim_key);
   const weapon = slot.weapon ? data.weapon.get(slot.weapon) : undefined;
   const set = (patch: Partial<Slot>) => onChange({ ...slot, ...patch });
 
@@ -154,7 +156,7 @@ function SlotEditor({
         value: c.name,
         label: c.name,
         hint: `${c.rarity}★ ${c.element} ${c.weapon_type}`,
-        warning: c.gcsim_key ? (c.gcsim_patch ? 'Experimental' : undefined) : 'Not in gcsim yet',
+        warning: c.gcsim_key ? (c.gcsim_patch || experimentalUpdate(c.gcsim_key) ? 'Experimental' : undefined) : 'Not in gcsim yet',
       })),
     [data],
   );
@@ -217,6 +219,7 @@ function SlotEditor({
           may not match the game.
         </p>
       )}
+      {character && update && <p className="warn small">Experimental: {experimentalUpdateText(character.name, update)}</p>}
       {character && !character.gcsim_key && (
         <p className="warn small">{character.name} is not in gcsim yet. This slot will be skipped in simulations.</p>
       )}

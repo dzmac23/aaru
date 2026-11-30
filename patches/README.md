@@ -17,7 +17,9 @@ in every result (gcsim has no such flag for weapons).
 ### Hexerei and Stellar updates
 
 Updates to characters gcsim already has, written by this project from the in-game text (gcsim
-doesn't have them yet). Each was checked to leave results unchanged when the update is turned off
+doesn't have them yet). The app labels them like the patches above: "Experimental" in the character
+picker and the Library list, a note under the slot, on their Library page, in the Team check, and a
+warning with every result that includes them (`src/team/experimental.ts`). Each was checked to leave results unchanged when the update is turned off
 (`hexerei=0`, or `revelation=0` for Beidou), so only the update itself is new. They're listed with `gcsim_patch` in `data/library_updates.json`; the Team
 check and the Library say they're experimental.
 
