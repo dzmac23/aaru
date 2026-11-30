@@ -240,7 +240,7 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
 
   // Albedo's and Klee's Hexerei updates and Beidou's Stellar update (patches/albedo.patch,
   // klee.patch, beidou.patch): a sign of each in a fight log, only in a team that enables it.
-  const updateLog = (slot0: { character: string; weapon: string }, slot1: { character: string; weapon: string }, loop: string) => {
+  const updateLog = (slot0: { character: string; weapon: string; constellation?: number }, slot1: { character: string; weapon: string }, loop: string) => {
     const team = placeholderTeam(data);
     team[0] = { ...team[0], ...slot0 };
     team[1] = { ...team[1], ...slot1 };
@@ -262,6 +262,11 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     const albedo = { character: 'Albedo', weapon: w('cinnabarspindle') };
     expect(updateLog(albedo, { character: 'Mona', weapon: w('sacrificialjade') }, loop)).toContain('albedo-hexerei-silver');
     expect(updateLog(albedo, { character: 'Neuvillette', weapon: w('sacrificialjade') }, loop)).not.toContain('albedo-hexerei-silver');
+    // C4: a jump off a Silver Isotoma, then a plunge (J P is written jump[silver=1], high_plunge).
+    const c4 = { ...albedo, constellation: 4 };
+    const jump = updateLog(c4, { character: 'Mona', weapon: w('sacrificialjade') }, 'Albedo E N2 > Furina tE d Q > Xilonen E J P > Xilonen E N5 Q');
+    expect(jump).toContain('albedo-c4-silver-jump');
+    expect(jump).toContain('High Plunge');
   });
   it.skipIf(!enginePatches.includes('beidou'))("simulates Beidou's Stellar update (Polaris) from patches/beidou.patch, with her held skill", () => {
     const beidou = { character: 'Beidou', weapon: w('serpentspine') };

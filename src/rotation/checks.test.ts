@@ -85,6 +85,20 @@ describe('special characters', () => {
     expect(check('Xianyun Q > Raiden J P', ['Xianyun', 'Raiden Shogun', 'Bennett', 'Furina'])).toEqual([]);
   });
 
+  it("lets a jump off Albedo's Silver Isotoma (C4, 2 Hexerei characters) be followed by a plunge, with a tip", () => {
+    const team = ['Albedo', 'Mona', 'Noelle', 'Bennett'];
+    const tips = check('Albedo E > Noelle J P', team, { Albedo: 4 });
+    expect(levels(tips)).toEqual(['tip']);
+    expect(tips[0].message).toMatch(/Silver Isotomas.*gcsim stops the run/);
+    expect(levels(check('Albedo E > Noelle J P', team, { Albedo: 3 }))).toEqual(['stop']); // no C4
+    expect(levels(check('Albedo E > Noelle J P', ['Albedo', 'Neuvillette', 'Noelle', 'Bennett'], { Albedo: 4 }))).toEqual(['stop']); // 1 Hexerei
+    expect(levels(check('Albedo E > Noelle P', team, { Albedo: 4 }))).toEqual(['stop']); // no jump
+    // The jump is written jump[silver=1] for gcsim (only straight before a plunge, only with Albedo).
+    const members = team.map((n) => ({ name: n, key: data.character.get(n)!.gcsim_key }));
+    const statements = translateRotation({ opener: '', loop: 'Noelle J P > Noelle J N1' }, members, table).turns.flatMap((t) => t.statements ?? []);
+    expect(statements.join(' ')).toMatch(/noelle jump\[silver=1\], high_plunge;.*noelle jump, attack;/);
+  });
+
   it('warns when Chasca swaps out mid-ride (gcsim waits), not when she ends it first', () => {
     const team = ['Chasca', 'Bennett', 'Furina', 'Kaedehara Kazuha'];
     expect(levels(check('Chasca E Aim > Bennett E', team))).toEqual(['wait']);

@@ -13,8 +13,12 @@ What it simulates (see internal/characters/albedo/hexerei.go for the details):
     Blossoms of 300% DEF near the active character, plus A4's EM +125) and C6 (Moondrifts count;
     the burst destroys Silver Isotomas, counts as consuming 4 stacks, and Fatal Blossoms deal
     +250% of DEF for 20s).
-Not simulated: C4's higher jump near a Silver Isotoma (gcsim can't plunge from an ordinary jump),
-and where Silver Isotomas are (they count as next to the opponents). Readings of unclear text:
+C4's jump: jump[silver=1] while a Silver Isotoma is out destroys it and lifts the jump like
+Xianyun's (internal/template/character/stam.go checks a flag Albedo's code sets), so a plunge can
+follow, with +30% ground impact DMG for 3s. Only jumps with silver=1 (the app writes it for a J
+straight before a plunge), because gcsim makes a lifted jump end in a plunge; in the game any jump
+near one uses it up. Not simulated: where Silver Isotomas are (they count as next to the
+opponents). Readings of unclear text:
 destroying 1 or 2 Silver Isotomas with C6 both count as 4 stacks (C2's maximum); a third Silver
 Isotoma replaces the one ending first.
 Checked: with hexerei=0 every result is identical to gcsim v2.50.0 (20 fixed fights, C0 and C6).
@@ -162,23 +166,52 @@ index a24870d..0f9ecf8 100644
  		}
  	}, "albedo-skill")
  }
+diff --git a/internal/template/character/stam.go b/internal/template/character/stam.go
+index daad47c..e29a833 100644
+--- a/internal/template/character/stam.go
++++ b/internal/template/character/stam.go
+@@ -113,6 +113,9 @@ func (c *Character) DashToJumpLength() int {
+ 	}
+ }
+ 
++// Flags.Custom key: 1 while one of Albedo's Silver Isotomas can lift a jump (patches/albedo.patch).
++const SilverIsotomaJumpFlag = "albedo-silver-isotoma-jump"
++
+ func (c *Character) Jump(p map[string]int) (action.Info, error) {
+ 	animLength := 60 // Upperbound for jump for high/low plunge
+ 
+@@ -125,7 +128,10 @@ func (c *Character) Jump(p map[string]int) (action.Info, error) {
+ 		highPlunge = 9
+ 	}
+ 
+-	if c.StatusIsActive(player.XianyunAirborneBuff) {
++	// jump[silver=1] near one of Albedo's Silver Isotomas (his C4 with Hexerei: Secret Rite, from
++	// patches/albedo.patch) is a higher jump too, as with Xianyun; Albedo's code sets the flag.
++	// Only when asked, since a lifted jump must be followed by a plunge.
++	if c.StatusIsActive(player.XianyunAirborneBuff) || (p["silver"] > 0 && c.Core.Flags.Custom[SilverIsotomaJumpFlag] > 0) {
+ 		c.Core.Player.SetAirborne(player.AirborneXianyun)
+ 
+ 		return action.Info{
 diff --git a/internal/characters/albedo/hexerei.go b/internal/characters/albedo/hexerei.go
 new file mode 100644
-index 0000000..3c6ea7f
+index 0000000..15595fa
 --- /dev/null
 +++ b/internal/characters/albedo/hexerei.go
-@@ -0,0 +1,226 @@
+@@ -0,0 +1,288 @@
 +package albedo
 +
 +import (
 +	"math"
 +
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core/action"
 +	"github.com/genshinsim/gcsim/pkg/core/attacks"
 +	"github.com/genshinsim/gcsim/pkg/core/attributes"
 +	"github.com/genshinsim/gcsim/pkg/core/combat"
 +	"github.com/genshinsim/gcsim/pkg/core/construct"
 +	"github.com/genshinsim/gcsim/pkg/core/event"
 +	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player"
 +	"github.com/genshinsim/gcsim/pkg/core/player/character"
 +	"github.com/genshinsim/gcsim/pkg/modifier"
 +)
@@ -198,8 +231,10 @@ index 0000000..3c6ea7f
 +//   - C1: using his skill also gives DEF +50% for 20s.
 +//   - C2: off-field, reaching 4 Fatal Reckoning stacks consumes them for 3 Fatal Blossoms near the
 +//     active character (300% of DEF each, burst DMG), and with A4, party EM +125 for 10s.
-+//   - C4: jumping near a Silver Isotoma for a higher jump and a stronger plunge: not simulated
-+//     (gcsim can't plunge from an ordinary jump).
++//   - C4: the active character jumping (jump[silver=1]) while a Silver Isotoma is out destroys it
++//     for a higher jump (like Xianyun's, so they can plunge), and for 3s their Plunging Attack ground
++//     impact DMG is +30% (removed 0.1s after it hits). Only jumps with silver=1, because a lifted
++//     jump must be followed by a plunge in gcsim (in the game, any jump near one uses it up).
 +//   - C6: Moondrifts in the Solar Isotoma field also count (besides a Crystallize shield). The
 +//     burst destroys every Silver Isotoma; if it destroys any, it counts as having consumed 4
 +//     Fatal Reckoning stacks (the C2 maximum), and Fatal Blossoms deal +250% of DEF for 20s.
@@ -211,6 +246,7 @@ index 0000000..3c6ea7f
 +	silverBuffKey      = "albedo-hexerei-silver"
 +	c1DefKey           = "albedo-c1-def"
 +	c6FatalBlossomKey  = "albedo-c6-fatal-blossom"
++	c4SilverJumpKey    = "albedo-c4-silver-jump"
 +	fatalBlossomC2Abil = "Fatal Blossom (C2)"
 +)
 +
@@ -240,12 +276,67 @@ index 0000000..3c6ea7f
 +	}
 +	c.silverExpiry[oldest] = c.Core.F + silverDuration
 +	c.AddStatus(silverBuffKey, 20*60, true)
++	c.updateSilverJump()
++	c.Core.Tasks.Add(c.updateSilverJump, silverDuration)
 +}
 +
 +func (c *char) destroySilvers() int {
 +	n := c.silverCount()
 +	c.silverExpiry = [2]int{}
++	c.updateSilverJump()
 +	return n
++}
++
++// C4: tells jumps (internal/template/character/stam.go) whether a Silver Isotoma can lift them.
++func (c *char) updateSilverJump() {
++	v := 0.0
++	if c.Base.Cons >= 4 && c.silverCount() > 0 {
++		v = 1
++	}
++	c.Core.Flags.Custom[tmpl.SilverIsotomaJumpFlag] = v
++}
++
++// C4: after a jump lifted by a Silver Isotoma, destroy it (the one ending first) and boost the
++// jumper's next Plunging Attack ground impact.
++func (c *char) c4SilverJump() {
++	if c.Base.Cons < 4 {
++		return
++	}
++	m := make([]float64, attributes.EndStatType)
++	m[attributes.DmgP] = 0.3
++	c.Core.Events.Subscribe(event.OnActionExec, func(args ...any) {
++		param, _ := args[2].(map[string]int)
++		if args[1].(action.Action) != action.ActionJump || param["silver"] == 0 || c.Core.Flags.Custom[tmpl.SilverIsotomaJumpFlag] == 0 {
++			return
++		}
++		if c.Core.Player.Airborne() == player.Grounded {
++			return // a character with their own jump, which a Silver Isotoma doesn't lift
++		}
++		first := 0
++		for i, e := range c.silverExpiry {
++			if e > c.Core.F && (c.silverExpiry[first] <= c.Core.F || e < c.silverExpiry[first]) {
++				first = i
++			}
++		}
++		c.silverExpiry[first] = 0
++		c.updateSilverJump()
++		jumper := c.Core.Player.ActiveChar()
++		removing := false
++		jumper.AddAttackMod(character.AttackMod{
++			Base: modifier.NewBaseWithHitlag(c4SilverJumpKey, 3*60),
++			Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++				// ground impact only (plunge collisions have no durability)
++				if atk.Info.AttackTag != attacks.AttackTagPlunge || atk.Info.Durability == 0 {
++					return nil
++				}
++				if !removing {
++					removing = true
++					c.Core.Tasks.Add(func() { jumper.DeleteAttackMod(c4SilverJumpKey) }, 6)
++				}
++				return m
++			},
++		})
++	}, "albedo-c4-silver-jump")
 +}
 +
 +var hexereiTags = map[attacks.AttackTag]bool{
@@ -261,6 +352,7 @@ index 0000000..3c6ea7f
 +	if !c.IsHexerei {
 +		return
 +	}
++	c.c4SilverJump()
 +	// Silver Isotomas from skill hits within 20s of using the skill (once per frame, so one attack
 +	// hitting several opponents makes one).
 +	lastSilver := -1

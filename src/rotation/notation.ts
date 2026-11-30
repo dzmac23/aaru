@@ -363,6 +363,7 @@ function translateTurn(
   const codes = new Map(table.general);
   for (const [code, action] of table.overrides.get(normalise(member.name)) ?? []) codes.set(code, action);
   const key = member.key ?? normalise(member.name);
+  const hasAlbedo = [...aliases.values()].some((m) => m.key === 'albedo');
 
   const tokens: TokenResult[] = [];
   const statements: string[] = [];
@@ -376,6 +377,13 @@ function translateTurn(
     // ignores the option. A plain dash there is D(charge_cancel=0).
     if (member.key === 'mavuika') {
       plain = plain.map((a, j) => (a === 'dash' && /^charge\b/.test(plain[j - 1] ?? '') && /^charge\b/.test(plain[j + 1] ?? '') ? 'dash[charge_cancel=1]' : a));
+    }
+    // Albedo (C4 with Hexerei, patches/albedo.patch): a J written straight before a plunge jumps
+    // off one of his Silver Isotomas, a higher jump the plunge needs. Only then, since gcsim makes
+    // a lifted jump end in a plunge. Without a Silver Isotoma out (or without Albedo's C4) it's an
+    // ordinary jump.
+    if (hasAlbedo) {
+      plain = plain.map((a, j) => (a === 'jump' && /^(high|low)_plunge\b/.test(plain[j + 1] ?? '') ? 'jump[silver=1]' : a));
     }
     plain.forEach((a, j) => {
       // Kinich, Zibai: attack until the bar is full before each skill (does nothing otherwise).
