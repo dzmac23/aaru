@@ -1,5 +1,5 @@
 {
- "note": "Hexerei and Stellar updates to older characters, which the open game data (genshin-db) doesn't have yet. 'text' is the in-game text where we have it (copied from the game by the app's owner); characters without it are listed so the Library can say the update exists. Which of these gcsim simulates comes from data/team_mechanics.json; 'gcsim_patch' names the patch in patches/ that adds the update to gcsim (experimental). Remove an entry's text once scripts/export_library_text.mjs brings the official text in.",
+ "note": "Hexerei and Stellar updates to older characters, and the Traveler's Act VIII \"True Moon\" talents,, which the open game data (genshin-db) doesn't have yet. 'text' is the in-game text where we have it (copied from the game by the app's owner); characters without it are listed so the Library can say the update exists. Which of these gcsim simulates comes from data/team_mechanics.json; 'gcsim_patch' names the patch in patches/ that adds the update to gcsim (experimental). Remove an entry's text once scripts/export_library_text.mjs brings the official text in.",
  "characters": {
   "Albedo": {
    "mechanic": "Hexerei",
@@ -164,6 +164,72 @@
   "Qiqi": {
    "mechanic": "Stellar",
    "texts": []
+  },
+  "Traveler (Anemo)": {
+   "mechanic": "Act VIII",
+   "gcsim_patch": "traveler",
+   "texts": [
+    {
+     "name": "Foreign Windwrath",
+     "unlock": "Act VIII \"True Moon\"",
+     "text": "**Act VIII \"True Moon\"**: Draw new strength from journeys past. For every element you have resonated with at a Statue of The Seven, the Traveler (all elemental types) gains: Anemo: CRIT Rate +10% · Geo: DEF +20% · Electro: Energy Recharge +20% · Dendro: Elemental Mastery +60 · Hydro: Max HP +20% · Pyro: ATK +20% · Cryo: CRIT DMG +20%.\n\nWhen attacks from nearby party members whose elemental types are **Pyro**, **Hydro**, **Cryo** or **Electro** hit opponents, the Traveler will receive 1 stack of Blade of the Dawn Breeze. After obtaining at least 2 stacks of Blade of the Dawn Breeze, performing a Charged Attack will consume all stacks of Blade of the Dawn Breeze and transform into the special **Charged Attack: Whirlwind**.\n\n**Charged Attack: Whirlwind**\n· Each Charged Attack hit deals increased **Anemo DMG**. Increase in DMG is equal to 60% of Traveler's ATK.\n· Every time a Blade of the Dawn Breeze of a certain elemental type is consumed, a Blade Wind matching this elemental type will also be summoned, dealing elemental DMG equal to 50% of Traveler's ATK. This DMG is considered Charged Attack DMG.\n· Charged Attack: Whirlwind can be triggered up to once every 15s.\n· For the duration of Charged Attack: Whirlwind, no Blade of the Dawn Breeze will be obtained."
+    }
+   ]
+  },
+  "Traveler (Geo)": {
+   "mechanic": "Act VIII",
+   "gcsim_patch": "traveler",
+   "texts": [
+    {
+     "name": "Foreign Adamantine",
+     "unlock": "Act VIII \"True Moon\"",
+     "text": "**Act VIII \"True Moon\"**: Draw new strength from journeys past. For every element you have resonated with at a Statue of The Seven, the Traveler (all elemental types) gains: Anemo: CRIT Rate +10% · Geo: DEF +20% · Electro: Energy Recharge +20% · Dendro: Elemental Mastery +60 · Hydro: Max HP +20% · Pyro: ATK +20% · Cryo: CRIT DMG +20%.\n\nWhen nearby party members become protected by a Shield, when the shield is replaced for any reason, or when **Geo Constructs** are created, the Traveler will receive 1 stack of Blade of Archaic Petra, max 3 stacks. Up to 1 stack may be obtained every second in this way. After obtaining 3 stacks of Blade of Archaic Petra, performing a Charged Attack will consume all stacks of Blade of Archaic Petra and transform into the special **Charged Attack: Rockfell**.\n\n**Charged Attack: Rockfell**\n· Each Charged Attack hit deals increased **Geo DMG**. Increase in DMG is equal to 120% of Traveler's ATK.\n· For 15s after hitting an opponent, nearby party members will have their shield strength temporarily increased by 20%.\n· Charged Attack: Rockfell can be triggered up to once every 15s."
+    }
+   ]
+  },
+  "Traveler (Electro)": {
+   "mechanic": "Act VIII",
+   "gcsim_patch": "traveler",
+   "texts": [
+    {
+     "name": "Foreign Thundertrail",
+     "unlock": "Act VIII \"True Moon\"",
+     "text": "**Act VIII \"True Moon\"**: Draw new strength from journeys past. For every element you have resonated with at a Statue of The Seven, the Traveler (all elemental types) gains: Anemo: CRIT Rate +10% · Geo: DEF +20% · Electro: Energy Recharge +20% · Dendro: Elemental Mastery +60 · Hydro: Max HP +20% · Pyro: ATK +20% · Cryo: CRIT DMG +20%.\n\nWhen nearby party members unleash their Elemental Bursts, the Traveler will receive 1 stack of Blade of Resounding Thunder, max 3 stacks. After obtaining 3 stacks of Blade of Resounding Thunder, performing a Charged Attack will consume all stacks of Blade of Resounding Thunder and transform into the special **Charged Attack: Detonate**.\n\n**Charged Attack: Detonate**\n· Each Charged Attack hit deals increased **Electro DMG**. Increase in DMG is equal to 100% of Traveler's ATK.\n· 3s after hitting the enemy, 1 additional lightning strike will be triggered, dealing Electro DMG equal to 200% of Traveler's ATK. 1 Abundance Amulet will also be created. This DMG is considered Charged Attack DMG.\n· Charged Attack: Detonate can be triggered up to once every 15s."
+    }
+   ]
+  },
+  "Traveler (Dendro)": {
+   "mechanic": "Act VIII",
+   "gcsim_patch": "traveler",
+   "texts": [
+    {
+     "name": "Foreign Verdalume",
+     "unlock": "Act VIII \"True Moon\"",
+     "text": "**Act VIII \"True Moon\"**: Draw new strength from journeys past. For every element you have resonated with at a Statue of The Seven, the Traveler (all elemental types) gains: Anemo: CRIT Rate +10% · Geo: DEF +20% · Electro: Energy Recharge +20% · Dendro: Elemental Mastery +60 · Hydro: Max HP +20% · Pyro: ATK +20% · Cryo: CRIT DMG +20%.\n\nWhen Dendro Cores (including Bountiful Cores and Seeds of Deceit) are created nearby on the field, or when the party obtains Verdant Dew, the Traveler will receive 1 stack of Blade of Verdant Viridis. These two methods can each grant the Traveler up to 1 stack of Blade of Verdant Viridis every 4s, max 3 stacks. After obtaining 3 stacks of Blade of Verdant Viridis, performing a Charged Attack will consume all stacks of Blade of Verdant Viridis and transform into the special **Charged Attack: Verdessence**.\n\n**Charged Attack: Verdessence**\n· Each Charged Attack hit deals increased **Dendro DMG**. The increase in DMG is equal to 80% of Traveler's ATK. Two **Vinecores** will also be created on the spot, which will explode after 4/8s respectively, inflicting Dendro DMG equal to 120% of Traveler's ATK. This DMG is considered Charged Attack DMG.\n· Charged Attack: Verdessence can be triggered up to once every 15s."
+    }
+   ]
+  },
+  "Traveler (Hydro)": {
+   "mechanic": "Act VIII",
+   "gcsim_patch": "traveler",
+   "texts": [
+    {
+     "name": "Foreign Aqualis",
+     "unlock": "Act VIII \"True Moon\"",
+     "text": "**Act VIII \"True Moon\"**: Draw new strength from journeys past. For every element you have resonated with at a Statue of The Seven, the Traveler (all elemental types) gains: Anemo: CRIT Rate +10% · Geo: DEF +20% · Electro: Energy Recharge +20% · Dendro: Elemental Mastery +60 · Hydro: Max HP +20% · Pyro: ATK +20% · Cryo: CRIT DMG +20%.\n\nWhen nearby party members' current HP increases or decreases by 5%, the Traveler will receive 1 stack of Blade of Many Waters. The Traveler can gain 1 stack this way once every 4s, max 3 stacks. After obtaining 3 stacks of Blade of Many Waters, performing a Charged Attack will consume all stacks of Blade of Many Waters and transform into the special **Charged Attack: Tidebound**.\n\n**Charged Attack: Tidebound**\n· Each Charged Attack hit deals increased **Hydro DMG**. Increase in DMG is equal to 150% of Traveler's ATK.\n· When Traveler's HP is no less than 50%, 10% of Traveler's Max HP will be consumed to increase DMG inflicted by each Charged Attack hit by 100% of Traveler's ATK.\n· When Traveler's HP is lower than 50%, one instance of healing equal to 25% of Traveler's Max HP will be restored upon hitting an enemy.\n· Charged Attack: Tidebound can be triggered up to once every 15s."
+    }
+   ]
+  },
+  "Traveler (Pyro)": {
+   "mechanic": "Act VIII",
+   "gcsim_patch": "traveler",
+   "texts": [
+    {
+     "name": "Foreign Starfire",
+     "unlock": "Act VIII \"True Moon\"",
+     "text": "**Act VIII \"True Moon\"**: Draw new strength from journeys past. For every element you have resonated with at a Statue of The Seven, the Traveler (all elemental types) gains: Anemo: CRIT Rate +10% · Geo: DEF +20% · Electro: Energy Recharge +20% · Dendro: Elemental Mastery +60 · Hydro: Max HP +20% · Pyro: ATK +20% · Cryo: CRIT DMG +20%.\n\nWhen nearby party members trigger Nightsoul Burst, the Traveler will receive 1 stack of Blade of the Sacred Flame, max 2 stacks. After obtaining 2 stacks of Blade of the Sacred Flame, performing a Charged Attack will consume all stacks of Blade of the Sacred Flame and transform into a special **Charged Attack: Inferno**.\n\n**Charged Attack: Inferno**\n· Each Charged Attack hit deals increased, Nightsoul-aligned **Pyro DMG**. Increase in DMG is equal to 200% of Traveler's ATK.\n· Charged Attack: Inferno can be triggered up to once every 15s."
+    }
+   ]
   }
  }
 }

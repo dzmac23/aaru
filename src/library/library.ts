@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ArtifactSet, Weapon } from '../data/gameData';
+import type { UpdateMechanic } from '../team/experimental';
 
 export type TalentText = { kind: string; name: string; text: string };
 export type PassiveText = { name: string; unlock: string; text: string };
@@ -34,7 +35,7 @@ export type Library = {
 };
 
 /** A later Hexerei or Stellar update to a character, with its in-game text where the app has it. */
-export type CharacterUpdate = { mechanic: 'Hexerei' | 'Stellar'; gcsim_patch?: string; texts: { name: string; unlock: string; text: string }[] };
+export type CharacterUpdate = { mechanic: UpdateMechanic; gcsim_patch?: string; texts: { name: string; unlock: string; text: string }[] };
 
 let loading: Promise<Library> | undefined;
 

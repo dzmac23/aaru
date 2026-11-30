@@ -28,6 +28,7 @@ check and the Library say they're experimental.
 | `albedo.patch` | Albedo's Hexerei update: Silver Isotomas, the party DMG bonuses, enhanced A1, C1, C2, C4 (a jump off a Silver Isotoma, then a plunge: `jump[silver=1]`, which the app writes for `J P`; also changes gcsim's shared jump code to allow it) and C6 | In-game text (see the top of the file) |
 | `beidou.patch` | Beidou's Stellar update: Polaris (stacks while holding her skill, CD and Energy refund, Radiance) and the updated C6; adds a `hold` skill param | In-game text (see the top of the file) |
 | `klee.patch` | Klee's Hexerei update: Boom Badges, extra Boom-Boom Strikes, up to 3 Explosive Sparks, enhanced C1, C2, C4, C6 | In-game text (see the top of the file) |
+| `traveler.patch` | The Act VIII "True Moon" Additional Talents of the Anemo, Geo, Electro, Dendro, Hydro and Pyro Travelers (special Charged Attacks: Whirlwind, Rockfell, Detonate, Verdessence, Tidebound, Inferno); gcsim has the Cryo one and the stat bonuses | In-game text (see the top of the file) |
 | `venti.patch` | Venti's Hexerei update: Hexerei: Secret Rite and enhanced C1, C2, C4, C6 | In-game text; [genshinsim/gcsim#2715](https://github.com/genshinsim/gcsim/pull/2715) (unmerged) as a starting point, with its mistakes fixed (see the top of the file) |
 
 ### Engine additions
