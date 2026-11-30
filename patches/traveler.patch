@@ -1,0 +1,779 @@
+The Act VIII "True Moon" Additional Talents of the Anemo, Geo, Electro, Dendro, Hydro and Pyro
+Travelers for gcsim (Foreign Windwrath, Adamantine, Thundertrail, Verdalume, Aqualis, Starfire),
+written by this project from the in-game text. gcsim has the Act VIII stat bonuses for every
+Traveler and the Cryo Traveler's Additional Talent already.
+
+Each: stacks of a "Blade" from something teammates do; at enough stacks, the next Charged Attack
+uses them all for a special Charged Attack (each hit +X% of ATK as the Traveler's element, at most
+once every 15s), sometimes with extra DMG counted as Charged Attack DMG:
+  - Anemo, Whirlwind: Pyro/Hydro/Cryo/Electro teammates' hits give a Blade of that element (2+);
+    +60% ATK, and a Blade Wind per element used (50% ATK of that element).
+  - Geo, Rockfell: a teammate shielded or a Geo Construct created (1/s, 3); +120% ATK, then the
+    party's Shield Strength +20% for 15s.
+  - Electro, Detonate: a teammate's Elemental Burst (3); +100% ATK, a lightning strike 3s later
+    (200% ATK) and 1 Abundance Amulet.
+  - Dendro, Verdessence: Dendro Cores created or Verdant Dew gained (each 1 per 4s, 3); +80% ATK,
+    and two Vinecores exploding after 4s and 8s (120% ATK each).
+  - Hydro, Tidebound: a teammate's HP changing by 5% (once every 4s, 3); +150% ATK; with HP at
+    50%+, uses 10% Max HP for +100% ATK more; below 50%, heals 25% Max HP on hit.
+  - Pyro, Inferno: a teammate's Nightsoul Burst (2); +200% ATK, Nightsoul-aligned.
+Readings of text that isn't clear or was cut off: Anemo gets one Blade per element (up to 4), with
+no rate limit; Hydro's 5% adds up over several HP changes of a character (Furina's drains are about
+3.6% each); stacks don't expire (as gcsim's Cryo one).
+true_moon_story_buff=0 turns them off with the stat bonuses. Checked: with it, every result is
+identical to gcsim v2.50.0 (20 fixed fights for each element).
+
+This file is applied by scripts/build-gcsim.sh. When gcsim includes these talents itself, the patch
+stops applying and the build says so; then delete this file.
+
+diff --git a/internal/characters/traveler/common/anemo/charge.go b/internal/characters/traveler/common/anemo/charge.go
+index 4a44ea0..47e73d6 100644
+--- a/internal/characters/traveler/common/anemo/charge.go
++++ b/internal/characters/traveler/common/anemo/charge.go
+@@ -46,14 +46,22 @@ func (c *Traveler) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		Durability: 25,
+ 	}
+ 
++	// Act VIII Additional Talent: the special Charged Attack, when its stacks are ready (truemoon.go)
++	special := c.trueMoonCA(chargeHitmarks[c.gender][0])
+ 	for i, mult := range charge[c.gender] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
+ 		ai.Abil = fmt.Sprintf("Charge %v", i)
++		hit := ai
++		var cb info.AttackCBFunc
++		if special != nil {
++			cb = special(&hit)
++		}
+ 		c.Core.QueueAttack(
+-			ai,
++			hit,
+ 			combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2.2),
+ 			chargeHitmarks[c.gender][i],
+ 			chargeHitmarks[c.gender][i],
++			cb,
+ 		)
+ 	}
+ 
+diff --git a/internal/characters/traveler/common/anemo/traveleranemo.go b/internal/characters/traveler/common/anemo/traveleranemo.go
+index eb591cd..f39a110 100644
+--- a/internal/characters/traveler/common/anemo/traveleranemo.go
++++ b/internal/characters/traveler/common/anemo/traveleranemo.go
+@@ -12,6 +12,8 @@ import (
+ 
+ type Traveler struct {
+ 	*tmpl.Character
++	tm                   *common.TrueMoon
++	blades               map[attributes.Element]bool // Act VIII Additional Talent (truemoon.go)
+ 	qAbsorb              attributes.Element
+ 	qICDTag              attacks.ICDTag
+ 	qAbsorbCheckLocation info.AttackPattern
+@@ -34,10 +36,12 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ 	c.NormalHitNum = normalHitNum
+ 
+ 	common.TravelerStoryBuffs(w, p)
++	c.tm = common.NewTrueMoon(c.Character, p, "traveleranemo-truemoon", 4, 2)
+ 	return &c, nil
+ }
+ 
+ func (c *Traveler) Init() error {
++	c.trueMoonInit()
+ 	c.a4()
+ 	if c.Base.Cons >= 2 {
+ 		c.c2()
+diff --git a/internal/characters/traveler/common/dendro/charge.go b/internal/characters/traveler/common/dendro/charge.go
+index ab1246e..6fc6d32 100644
+--- a/internal/characters/traveler/common/dendro/charge.go
++++ b/internal/characters/traveler/common/dendro/charge.go
+@@ -46,14 +46,22 @@ func (c *Traveler) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		Durability: 25,
+ 	}
+ 
++	// Act VIII Additional Talent: the special Charged Attack, when its stacks are ready (truemoon.go)
++	special := c.trueMoonCA(chargeHitmarks[c.gender][0])
+ 	for i, mult := range charge[c.gender] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
+ 		ai.Abil = fmt.Sprintf("Charge %v", i)
++		hit := ai
++		var cb info.AttackCBFunc
++		if special != nil {
++			cb = special(&hit)
++		}
+ 		c.Core.QueueAttack(
+-			ai,
++			hit,
+ 			combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2.2),
+ 			chargeHitmarks[c.gender][i],
+ 			chargeHitmarks[c.gender][i],
++			cb,
+ 		)
+ 	}
+ 
+diff --git a/internal/characters/traveler/common/dendro/travelerdendro.go b/internal/characters/traveler/common/dendro/travelerdendro.go
+index 595e63f..a91ec08 100644
+--- a/internal/characters/traveler/common/dendro/travelerdendro.go
++++ b/internal/characters/traveler/common/dendro/travelerdendro.go
+@@ -11,6 +11,7 @@ import (
+ 
+ type Traveler struct {
+ 	*tmpl.Character
++	tm                         *common.TrueMoon // Act VIII Additional Talent (truemoon.go)
+ 	burstPos                   info.Point
+ 	burstRadius                float64
+ 	burstOverflowingLotuslight int
+@@ -32,10 +33,12 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ 	c.NormalHitNum = normalHitNum
+ 
+ 	common.TravelerStoryBuffs(w, p)
++	c.tm = common.NewTrueMoon(c.Character, p, "travelerdendro-truemoon", 3, 3)
+ 	return &c, nil
+ }
+ 
+ func (c *Traveler) Init() error {
++	c.trueMoonInit()
+ 	c.a1Init()
+ 	c.a4Init()
+ 
+diff --git a/internal/characters/traveler/common/electro/charge.go b/internal/characters/traveler/common/electro/charge.go
+index ef3ae4d..8bca5e7 100644
+--- a/internal/characters/traveler/common/electro/charge.go
++++ b/internal/characters/traveler/common/electro/charge.go
+@@ -46,14 +46,22 @@ func (c *Traveler) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		Durability: 25,
+ 	}
+ 
++	// Act VIII Additional Talent: the special Charged Attack, when its stacks are ready (truemoon.go)
++	special := c.trueMoonCA(chargeHitmarks[c.gender][0])
+ 	for i, mult := range charge[c.gender] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
+ 		ai.Abil = fmt.Sprintf("Charge %v", i)
++		hit := ai
++		var cb info.AttackCBFunc
++		if special != nil {
++			cb = special(&hit)
++		}
+ 		c.Core.QueueAttack(
+-			ai,
++			hit,
+ 			combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2.2),
+ 			chargeHitmarks[c.gender][i],
+ 			chargeHitmarks[c.gender][i],
++			cb,
+ 		)
+ 	}
+ 
+diff --git a/internal/characters/traveler/common/electro/travelerelectro.go b/internal/characters/traveler/common/electro/travelerelectro.go
+index a7de1e6..fd3902c 100644
+--- a/internal/characters/traveler/common/electro/travelerelectro.go
++++ b/internal/characters/traveler/common/electro/travelerelectro.go
+@@ -11,6 +11,7 @@ import (
+ 
+ type Traveler struct {
+ 	*tmpl.Character
++	tm                    *common.TrueMoon // Act VIII Additional Talent (truemoon.go)
+ 	abundanceAmulets      int
+ 	burstC6Hits           int
+ 	burstC6WillGiveEnergy bool
+@@ -33,10 +34,12 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ 	c.NormalHitNum = normalHitNum
+ 
+ 	common.TravelerStoryBuffs(w, p)
++	c.tm = common.NewTrueMoon(c.Character, p, "travelerelectro-truemoon", 3, 3)
+ 	return &c, nil
+ }
+ 
+ func (c *Traveler) Init() error {
++	c.trueMoonInit()
+ 	c.burstProc()
+ 	return nil
+ }
+diff --git a/internal/characters/traveler/common/geo/charge.go b/internal/characters/traveler/common/geo/charge.go
+index 661323c..ae4d03e 100644
+--- a/internal/characters/traveler/common/geo/charge.go
++++ b/internal/characters/traveler/common/geo/charge.go
+@@ -46,14 +46,22 @@ func (c *Traveler) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		Durability: 25,
+ 	}
+ 
++	// Act VIII Additional Talent: the special Charged Attack, when its stacks are ready (truemoon.go)
++	special := c.trueMoonCA(chargeHitmarks[c.gender][0])
+ 	for i, mult := range charge[c.gender] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
+ 		ai.Abil = fmt.Sprintf("Charge %v", i)
++		hit := ai
++		var cb info.AttackCBFunc
++		if special != nil {
++			cb = special(&hit)
++		}
+ 		c.Core.QueueAttack(
+-			ai,
++			hit,
+ 			combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2.2),
+ 			chargeHitmarks[c.gender][i],
+ 			chargeHitmarks[c.gender][i],
++			cb,
+ 		)
+ 	}
+ 
+diff --git a/internal/characters/traveler/common/geo/travelergeo.go b/internal/characters/traveler/common/geo/travelergeo.go
+index 0b0e766..4a03e12 100644
+--- a/internal/characters/traveler/common/geo/travelergeo.go
++++ b/internal/characters/traveler/common/geo/travelergeo.go
+@@ -11,6 +11,7 @@ import (
+ 
+ type Traveler struct {
+ 	*tmpl.Character
++	tm          *common.TrueMoon // Act VIII Additional Talent (truemoon.go)
+ 	skillCD     int
+ 	burstArea   info.AttackPattern // needed for c1
+ 	c1TickCount int
+@@ -31,10 +32,12 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ 	c.skillCD = 8 * 60
+ 
+ 	common.TravelerStoryBuffs(w, p)
++	c.tm = common.NewTrueMoon(c.Character, p, "travelergeo-truemoon", 3, 3)
+ 	return &c, nil
+ }
+ 
+ func (c *Traveler) Init() error {
++	c.trueMoonInit()
+ 	c.a1()
+ 	// setup number of C1 ticks
+ 	c.c1TickCount = 15
+diff --git a/internal/characters/traveler/common/hydro/charge.go b/internal/characters/traveler/common/hydro/charge.go
+index 60815e1..f292c2d 100644
+--- a/internal/characters/traveler/common/hydro/charge.go
++++ b/internal/characters/traveler/common/hydro/charge.go
+@@ -46,14 +46,22 @@ func (c *Traveler) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		Durability: 25,
+ 	}
+ 
++	// Act VIII Additional Talent: the special Charged Attack, when its stacks are ready (truemoon.go)
++	special := c.trueMoonCA(chargeHitmarks[c.gender][0])
+ 	for i, mult := range charge[c.gender] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
+ 		ai.Abil = fmt.Sprintf("Charge %v", i)
++		hit := ai
++		var cb info.AttackCBFunc
++		if special != nil {
++			cb = special(&hit)
++		}
+ 		c.Core.QueueAttack(
+-			ai,
++			hit,
+ 			combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2.2),
+ 			chargeHitmarks[c.gender][i],
+ 			chargeHitmarks[c.gender][i],
++			cb,
+ 		)
+ 	}
+ 
+diff --git a/internal/characters/traveler/common/hydro/travelerhydro.go b/internal/characters/traveler/common/hydro/travelerhydro.go
+index 7c10dea..77e2f30 100644
+--- a/internal/characters/traveler/common/hydro/travelerhydro.go
++++ b/internal/characters/traveler/common/hydro/travelerhydro.go
+@@ -11,6 +11,7 @@ import (
+ 
+ type Traveler struct {
+ 	*tmpl.Character
++	tm      *common.TrueMoon // Act VIII Additional Talent (truemoon.go)
+ 	a4Bonus float64
+ 	gender  int
+ }
+@@ -29,10 +30,12 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ 	c.NormalHitNum = normalHitNum
+ 
+ 	common.TravelerStoryBuffs(w, p)
++	c.tm = common.NewTrueMoon(c.Character, p, "travelerhydro-truemoon", 3, 3)
+ 	return &c, nil
+ }
+ 
+ func (c *Traveler) Init() error {
++	c.trueMoonInit()
+ 	return nil
+ }
+ 
+diff --git a/internal/characters/traveler/common/pyro/charge.go b/internal/characters/traveler/common/pyro/charge.go
+index 9725885..bf48406 100644
+--- a/internal/characters/traveler/common/pyro/charge.go
++++ b/internal/characters/traveler/common/pyro/charge.go
+@@ -56,14 +56,22 @@ func (c *Traveler) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		}
+ 	}
+ 
++	// Act VIII Additional Talent: the special Charged Attack, when its stacks are ready (truemoon.go)
++	special := c.trueMoonCA(chargeHitmarks[c.gender][0])
+ 	for i, mult := range charge[c.gender] {
+ 		ai.Mult = mult[c.TalentLvlAttack()]
+ 		ai.Abil = fmt.Sprintf("Charge %v", i)
++		hit := ai
++		var cb info.AttackCBFunc
++		if special != nil {
++			cb = special(&hit)
++		}
+ 		c.Core.QueueAttack(
+-			ai,
++			hit,
+ 			combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 2.2),
+ 			chargeHitmarks[c.gender][i],
+ 			chargeHitmarks[c.gender][i],
++			cb,
+ 		)
+ 	}
+ 
+diff --git a/internal/characters/traveler/common/pyro/travelerpyro.go b/internal/characters/traveler/common/pyro/travelerpyro.go
+index 09ed3a0..d0519e5 100644
+--- a/internal/characters/traveler/common/pyro/travelerpyro.go
++++ b/internal/characters/traveler/common/pyro/travelerpyro.go
+@@ -12,6 +12,7 @@ import (
+ 
+ type Traveler struct {
+ 	*tmpl.Character
++	tm                    *common.TrueMoon // Act VIII Additional Talent (truemoon.go)
+ 	nightsoulState        *nightsoul.State
+ 	nightsoulSrc          int
+ 	gender                int
+@@ -31,6 +32,7 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ 	c.NormalHitNum = 5
+ 
+ 	common.TravelerStoryBuffs(w, p)
++	c.tm = common.NewTrueMoon(c.Character, p, "travelerpyro-truemoon", 2, 2)
+ 
+ 	c.nightsoulState = nightsoul.New(s, w)
+ 	c.nightsoulState.MaxPoints = 80
+@@ -40,6 +42,7 @@ func NewTraveler(s *core.Core, w *character.CharWrapper, p info.CharacterProfile
+ }
+ 
+ func (c *Traveler) Init() error {
++	c.trueMoonInit()
+ 	c.scorchingThresholdOnDamage()
+ 	c.a4Init()
+ 	c.c1Init()
+diff --git a/internal/characters/traveler/common/truemoon.go b/internal/characters/traveler/common/truemoon.go
+new file mode 100644
+index 0000000..43cff41
+--- /dev/null
++++ b/internal/characters/traveler/common/truemoon.go
+@@ -0,0 +1,91 @@
++package common
++
++import (
++	tmpl "github.com/genshinsim/gcsim/internal/template/character"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// The Act VIII "True Moon" Additional Talents of the Anemo, Geo, Electro, Dendro, Hydro and Pyro
++// Travelers (Foreign Windwrath, Adamantine, Thundertrail, Verdalume, Aqualis, Starfire), written by
++// the kairi-genshin-calculator project from the in-game text (patches/traveler.patch). gcsim has
++// the Cryo one (cryo/charge.go). Each: stacks of a "Blade" from something teammates do; at enough
++// stacks, the next Charged Attack uses them all for a special Charged Attack (each hit +X% of ATK as
++// the element), at most once every 15s. true_moon_story_buff=0 turns them off, with the stat bonuses.
++
++// TrueMoonEnabled: whether Act VIII is done (the default).
++func TrueMoonEnabled(p info.CharacterProfile) bool {
++	v, ok := p.Params[TrueMoonParam]
++	return !ok || v != 0
++}
++
++// TrueMoon holds one Additional Talent's Blade stacks.
++type TrueMoon struct {
++	c      *tmpl.Character
++	On     bool
++	Stacks int
++	Max    int
++	Need   int
++	name   string
++	cdKey  string
++}
++
++const trueMoonCD = 15 * 60
++
++func NewTrueMoon(c *tmpl.Character, p info.CharacterProfile, name string, maxStacks, need int) *TrueMoon {
++	return &TrueMoon{c: c, On: TrueMoonEnabled(p), Max: maxStacks, Need: need, name: name, cdKey: name + "-cd"}
++}
++
++// Gain adds a stack. icdKey/icd: at most one stack every icd frames from this source (0: no limit).
++func (t *TrueMoon) Gain(icdKey string, icd int) {
++	if !t.On || t.Stacks >= t.Max {
++		return
++	}
++	if icd > 0 {
++		if t.c.StatusIsActive(icdKey) {
++			return
++		}
++		t.c.AddStatus(icdKey, icd, true)
++	}
++	t.Stacks++
++	t.c.Core.Log.NewEvent(t.name+" stack", glog.LogCharacterEvent, t.c.Index()).Write("stacks", t.Stacks)
++}
++
++// Use: if the special Charged Attack is ready, uses the stacks (returns how many) and starts the
++// 15s cooldown (from the first hit, as gcsim's Cryo one). Otherwise 0.
++func (t *TrueMoon) Use(firstHitmark int) int {
++	if !t.On || t.Stacks < t.Need || t.c.StatusIsActive(t.cdKey) {
++		return 0
++	}
++	n := t.Stacks
++	t.Stacks = 0
++	t.c.AddStatus(t.cdKey, trueMoonCD+firstHitmark, true)
++	t.c.Core.Log.NewEvent(t.name+" special charged attack", glog.LogCharacterEvent, t.c.Index()).Write("stacks_used", n)
++	return n
++}
++
++// Enhance makes a Charged Attack hit the special one: the element, and +mult of ATK.
++func Enhance(ai *info.AttackInfo, ele attributes.Element, mult float64, name string) {
++	ai.Element = ele
++	ai.IgnoreInfusion = true
++	ai.ICDTag = attacks.ICDTagTravelerEnhancedCA
++	ai.Mult += mult
++	ai.Abil = name + " " + ai.Abil
++}
++
++// ExtraHit is extra DMG from a special Charged Attack, "considered Charged Attack DMG".
++func ExtraHit(c *tmpl.Character, abil string, ele attributes.Element, mult float64) info.AttackInfo {
++	return info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       abil,
++		AttackTag:  attacks.AttackTagExtra,
++		ICDTag:     attacks.ICDTagNone,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeDefault,
++		Element:    ele,
++		Durability: 25,
++		Mult:       mult,
++	}
++}
+diff --git a/internal/characters/traveler/common/anemo/truemoon.go b/internal/characters/traveler/common/anemo/truemoon.go
+new file mode 100644
+index 0000000..d719678
+--- /dev/null
++++ b/internal/characters/traveler/common/anemo/truemoon.go
+@@ -0,0 +1,68 @@
++package anemo
++
++import (
++	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Foreign Windwrath (Act VIII Additional Talent, from the in-game text): when attacks from nearby
++// party members whose elemental types are Pyro, Hydro, Cryo or Electro hit opponents, the Traveler
++// gets 1 Blade of the Dawn Breeze of that element. At 2 or more, a Charged Attack uses them all for
++// Charged Attack: Whirlwind: each hit +60% of ATK as Anemo DMG, and a Blade Wind for each element
++// used, 50% of ATK as that element's DMG (Charged Attack DMG). Once every 15s.
++// Read here: one Blade per element (so up to 4); the text's rate limit was cut off in the
++// screenshots, so there is none.
++var dawnBreezeElements = []attributes.Element{attributes.Pyro, attributes.Hydro, attributes.Cryo, attributes.Electro}
++
++func (c *Traveler) trueMoonInit() {
++	if !c.tm.On {
++		return
++	}
++	c.blades = map[attributes.Element]bool{}
++	c.Core.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex == c.Index() {
++			return
++		}
++		ele := c.Core.Player.ByIndex(atk.Info.ActorIndex).Base.Element
++		switch ele {
++		case attributes.Pyro, attributes.Hydro, attributes.Cryo, attributes.Electro:
++		default:
++			return
++		}
++		if c.blades[ele] {
++			return
++		}
++		c.blades[ele] = true
++		c.tm.Gain("", 0)
++	}, "traveleranemo-truemoon")
++}
++
++func (c *Traveler) trueMoonCA(firstHitmark int) func(*info.AttackInfo) info.AttackCBFunc {
++	if c.tm.Use(firstHitmark) == 0 {
++		return nil
++	}
++	var used []attributes.Element
++	for _, e := range dawnBreezeElements {
++		if c.blades[e] {
++			used = append(used, e)
++		}
++	}
++	c.blades = map[attributes.Element]bool{}
++	done := false
++	return func(ai *info.AttackInfo) info.AttackCBFunc {
++		common.Enhance(ai, attributes.Anemo, 0.6, "Whirlwind")
++		return func(a info.AttackCB) {
++			if done || a.Target.Type() != info.TargettableEnemy {
++				return
++			}
++			done = true
++			for _, e := range used {
++				c.Core.QueueAttack(common.ExtraHit(c.Character, "Blade Wind ("+e.String()+")", e, 0.5), combat.NewCircleHitOnTarget(a.Target, nil, 2.5), 0, 1)
++			}
++		}
++	}
++}
+diff --git a/internal/characters/traveler/common/dendro/truemoon.go b/internal/characters/traveler/common/dendro/truemoon.go
+new file mode 100644
+index 0000000..b68f453
+--- /dev/null
++++ b/internal/characters/traveler/common/dendro/truemoon.go
+@@ -0,0 +1,57 @@
++package dendro
++
++import (
++	"fmt"
++
++	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Foreign Verdalume (Act VIII Additional Talent, from the in-game text): when Dendro Cores (with
++// Bountiful Cores and Seeds of Deceit) are created nearby, or when the party obtains Verdant Dew,
++// the Traveler gets 1 Blade of Verdant Viridis (each way up to 1 every 4s, max 3). At 3, a Charged
++// Attack uses them for Charged Attack: Verdessence: each hit +80% of ATK as Dendro DMG, and two
++// Vinecores on the spot explode after 4s and 8s for 120% of ATK as Dendro DMG (Charged Attack DMG).
++// Once every 15s.
++func (c *Traveler) trueMoonInit() {
++	if !c.tm.On {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnDendroCore, func(...any) { c.tm.Gain("travelerdendro-truemoon-core", 4*60) }, "travelerdendro-truemoon-core")
++	// gcsim has no event for Verdant Dew, so check its count a few times a second.
++	last := c.Core.Player.VerdantDew()
++	var poll func()
++	poll = func() {
++		if d := c.Core.Player.VerdantDew(); d > last {
++			c.tm.Gain("travelerdendro-truemoon-dew", 4*60)
++			last = d
++		} else {
++			last = d
++		}
++		c.Core.Tasks.Add(poll, 6)
++	}
++	c.Core.Tasks.Add(poll, 6)
++}
++
++func (c *Traveler) trueMoonCA(firstHitmark int) func(*info.AttackInfo) info.AttackCBFunc {
++	if c.tm.Use(firstHitmark) == 0 {
++		return nil
++	}
++	done := false
++	return func(ai *info.AttackInfo) info.AttackCBFunc {
++		common.Enhance(ai, attributes.Dendro, 0.8, "Verdessence")
++		return func(a info.AttackCB) {
++			if done || a.Target.Type() != info.TargettableEnemy {
++				return
++			}
++			done = true
++			spot := c.Core.Combat.Player().Pos()
++			for i, delay := range []int{4 * 60, 8 * 60} {
++				c.Core.QueueAttack(common.ExtraHit(c.Character, fmt.Sprintf("Vinecore %v", i+1), attributes.Dendro, 1.2), combat.NewCircleHitOnTarget(spot, nil, 3), 0, delay)
++			}
++		}
++	}
++}
+diff --git a/internal/characters/traveler/common/electro/truemoon.go b/internal/characters/traveler/common/electro/truemoon.go
+new file mode 100644
+index 0000000..4fdd0bb
+--- /dev/null
++++ b/internal/characters/traveler/common/electro/truemoon.go
+@@ -0,0 +1,42 @@
++package electro
++
++import (
++	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Foreign Thundertrail (Act VIII Additional Talent, from the in-game text): when nearby party members
++// unleash their Elemental Bursts, the Traveler gets 1 Blade of Resounding Thunder (max 3). At 3, a
++// Charged Attack uses them for Charged Attack: Detonate: each hit +100% of ATK as Electro DMG; 3s
++// after it hits, a lightning strike deals 200% of ATK as Electro DMG (Charged Attack DMG) and
++// creates 1 Abundance Amulet (picked up by the active character as the skill's are). Once every 15s.
++func (c *Traveler) trueMoonInit() {
++	if !c.tm.On {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnBurst, func(...any) { c.tm.Gain("", 0) }, "travelerelectro-truemoon")
++}
++
++func (c *Traveler) trueMoonCA(firstHitmark int) func(*info.AttackInfo) info.AttackCBFunc {
++	if c.tm.Use(firstHitmark) == 0 {
++		return nil
++	}
++	done := false
++	return func(ai *info.AttackInfo) info.AttackCBFunc {
++		common.Enhance(ai, attributes.Electro, 1.0, "Detonate")
++		return func(a info.AttackCB) {
++			if done || a.Target.Type() != info.TargettableEnemy {
++				return
++			}
++			done = true
++			c.Core.Tasks.Add(func() {
++				c.Core.QueueAttack(common.ExtraHit(c.Character, "Detonate (Lightning)", attributes.Electro, 2.0), combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 2), 0, 0)
++				c.abundanceAmulets++
++				c.Core.Tasks.Add(func() { c.collectAmulets(c.Core.Player.ActiveChar()) }, 107)
++			}, 3*60)
++		}
++	}
++}
+diff --git a/internal/characters/traveler/common/geo/truemoon.go b/internal/characters/traveler/common/geo/truemoon.go
+new file mode 100644
+index 0000000..9a5fb9d
+--- /dev/null
++++ b/internal/characters/traveler/common/geo/truemoon.go
+@@ -0,0 +1,39 @@
++package geo
++
++import (
++	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Foreign Adamantine (Act VIII Additional Talent, from the in-game text): when nearby party members
++// become protected by a shield, when a shield is replaced, or when Geo Constructs are created, the
++// Traveler gets 1 Blade of Archaic Petra (max 3, up to 1 per second). At 3, a Charged Attack uses
++// them for Charged Attack: Rockfell: each hit +120% of ATK as Geo DMG, and for 15s after it hits,
++// nearby party members' Shield Strength +20%. Once every 15s.
++func (c *Traveler) trueMoonInit() {
++	if !c.tm.On {
++		return
++	}
++	gain := func(...any) { c.tm.Gain("travelergeo-truemoon-icd", 60) }
++	c.Core.Events.Subscribe(event.OnShielded, gain, "travelergeo-truemoon-shield")
++	c.Core.Events.Subscribe(event.OnConstructSpawned, gain, "travelergeo-truemoon-construct")
++}
++
++func (c *Traveler) trueMoonCA(firstHitmark int) func(*info.AttackInfo) info.AttackCBFunc {
++	if c.tm.Use(firstHitmark) == 0 {
++		return nil
++	}
++	done := false
++	return func(ai *info.AttackInfo) info.AttackCBFunc {
++		common.Enhance(ai, attributes.Geo, 1.2, "Rockfell")
++		return func(a info.AttackCB) {
++			if done || a.Target.Type() != info.TargettableEnemy {
++				return
++			}
++			done = true
++			c.Core.Player.Shields.AddShieldBonusMod("travelergeo-rockfell", 15*60, func() (float64, bool) { return 0.2, false })
++		}
++	}
++}
+diff --git a/internal/characters/traveler/common/hydro/truemoon.go b/internal/characters/traveler/common/hydro/truemoon.go
+new file mode 100644
+index 0000000..561eac0
+--- /dev/null
++++ b/internal/characters/traveler/common/hydro/truemoon.go
+@@ -0,0 +1,59 @@
++package hydro
++
++import (
++	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Foreign Aqualis (Act VIII Additional Talent, from the in-game text): when a nearby party member's
++// current HP goes up or down by 5% (of their Max HP), the Traveler gets 1 Blade of Many Waters
++// (once every 4s, max 3). At 3, a Charged Attack uses them for Charged Attack: Tidebound: each hit
++// +150% of ATK as Hydro DMG. With HP at 50% or more, it uses 10% of the Traveler's Max HP for +100%
++// of ATK more on each hit; below 50%, a hit heals the Traveler for 25% of Max HP (once). Once every 15s.
++// Read here: the 5% adds up over several changes of a character's HP (as Furina's Fanfare counts HP
++// changes); Furina's drains, for example, are about 3.6% each.
++func (c *Traveler) trueMoonInit() {
++	if !c.tm.On {
++		return
++	}
++	changed := make([]float64, len(c.Core.Player.Chars())) // HP changed so far, as a share of Max HP
++	check := func(char int, amount float64) {
++		changed[char] += amount / c.Core.Player.ByIndex(char).MaxHP()
++		if changed[char] >= 0.05 {
++			changed[char] = 0
++			c.tm.Gain("travelerhydro-truemoon-icd", 4*60)
++		}
++	}
++	c.Core.Events.Subscribe(event.OnHeal, func(args ...any) {
++		check(args[1].(int), args[2].(float64)-args[3].(float64))
++	}, "travelerhydro-truemoon-heal")
++	c.Core.Events.Subscribe(event.OnPlayerHPDrain, func(args ...any) {
++		di := args[0].(*info.DrainInfo)
++		check(di.ActorIndex, di.Amount)
++	}, "travelerhydro-truemoon-drain")
++}
++
++func (c *Traveler) trueMoonCA(firstHitmark int) func(*info.AttackInfo) info.AttackCBFunc {
++	if c.tm.Use(firstHitmark) == 0 {
++		return nil
++	}
++	high := c.CurrentHPRatio() >= 0.5
++	bonus := 1.5
++	if high {
++		bonus += 1.0
++		c.Core.Player.Drain(info.DrainInfo{ActorIndex: c.Index(), Abil: "Tidebound", Amount: 0.1 * c.MaxHP()})
++	}
++	done := false
++	return func(ai *info.AttackInfo) info.AttackCBFunc {
++		common.Enhance(ai, attributes.Hydro, bonus, "Tidebound")
++		return func(a info.AttackCB) {
++			if done || high || a.Target.Type() != info.TargettableEnemy {
++				return
++			}
++			done = true
++			c.Core.Player.Heal(info.HealInfo{Caller: c.Index(), Target: c.Index(), Message: "Tidebound", Src: 0.25 * c.MaxHP(), Bonus: c.Stat(attributes.Heal)})
++		}
++	}
++}
+diff --git a/internal/characters/traveler/common/pyro/truemoon.go b/internal/characters/traveler/common/pyro/truemoon.go
+new file mode 100644
+index 0000000..6d5add7
+--- /dev/null
++++ b/internal/characters/traveler/common/pyro/truemoon.go
+@@ -0,0 +1,31 @@
++package pyro
++
++import (
++	"github.com/genshinsim/gcsim/internal/characters/traveler/common"
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// Foreign Starfire (Act VIII Additional Talent, from the in-game text): when nearby party members
++// trigger Nightsoul Burst, the Traveler gets 1 Blade of the Sacred Flame (max 2). At 2, a Charged
++// Attack uses them for Charged Attack: Inferno: each hit +200% of ATK as Nightsoul-aligned Pyro DMG.
++// Once every 15s.
++func (c *Traveler) trueMoonInit() {
++	if !c.tm.On {
++		return
++	}
++	c.Core.Events.Subscribe(event.OnNightsoulBurst, func(...any) { c.tm.Gain("", 0) }, "travelerpyro-truemoon")
++}
++
++func (c *Traveler) trueMoonCA(firstHitmark int) func(*info.AttackInfo) info.AttackCBFunc {
++	if c.tm.Use(firstHitmark) == 0 {
++		return nil
++	}
++	return func(ai *info.AttackInfo) info.AttackCBFunc {
++		common.Enhance(ai, attributes.Pyro, 2.0, "Inferno")
++		ai.AdditionalTags = append(ai.AdditionalTags, attacks.AttackTagNightsoul)
++		return nil
++	}
++}

@@ -5,7 +5,11 @@
 
 import mechanics from '../../data/team_mechanics.json';
 
-export type ExperimentalUpdate = { patch: string; mechanic: 'Hexerei' | 'Stellar' };
+export type UpdateMechanic = 'Hexerei' | 'Stellar' | 'Act VIII';
+export type ExperimentalUpdate = { patch: string; mechanic: UpdateMechanic };
+
+/** "Hexerei update", "Stellar update", "Act VIII talent" (the Traveler's, from the Archon Quest). */
+export const updateName = (mechanic: UpdateMechanic) => (mechanic === 'Act VIII' ? 'Act VIII talent' : `${mechanic} update`);
 
 const experimental = mechanics.experimental as Record<string, string>;
 
@@ -13,10 +17,11 @@ const experimental = mechanics.experimental as Record<string, string>;
 export function experimentalUpdate(key: string | null | undefined): ExperimentalUpdate | undefined {
   const patch = key ? experimental[key] : undefined;
   if (!patch) return undefined;
-  return { patch, mechanic: mechanics.hexerei.includes(key!) ? 'Hexerei' : 'Stellar' };
+  const mechanic: UpdateMechanic = mechanics.hexerei.includes(key!) ? 'Hexerei' : /^(aether|lumine)/.test(key!) ? 'Act VIII' : 'Stellar';
+  return { patch, mechanic };
 }
 
 /** "Venti's Hexerei update isn't in gcsim yet, so this app adds it…" for the slot and results. */
 export function experimentalUpdateText(name: string, u: ExperimentalUpdate): string {
-  return `gcsim doesn't include ${name}'s ${u.mechanic} update yet, so this app adds it from the in-game text (patches/${u.patch}.patch). gcsim's maintainers haven't checked it, so results may not match the game.`;
+  return `gcsim doesn't include ${name}'s ${updateName(u.mechanic)} yet, so this app adds it from the in-game text (patches/${u.patch}.patch). gcsim's maintainers haven't checked it, so results may not match the game.`;
 }

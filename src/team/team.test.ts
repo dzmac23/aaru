@@ -61,7 +61,7 @@ describe('gcsim v2.50.0 support', () => {
     const files = readdirSync('patches').filter((f) => f.endsWith('.patch')).map((f) => f.replace('.patch', '')).filter((f) => !ENGINE_ADDITIONS.includes(f));
     const owners = [...data.characters, ...data.weapons].filter((x) => x.gcsim_patch).map((x) => x.gcsim_patch);
     // Hexerei and Stellar updates to characters gcsim already has (data/library_updates.json).
-    owners.push(...Object.values(data.mechanics.experimental));
+    owners.push(...new Set(Object.values(data.mechanics.experimental))); // traveler.patch covers six Travelers
     expect(files.sort()).toEqual(owners.sort());
     expect(data.weapons.filter((w) => w.gcsim_patch).map((w) => `${w.name}: patches/${w.gcsim_patch}.patch`)).toEqual([
       'Hymn of the Maelstrom: patches/hymn.patch',

@@ -293,6 +293,21 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     dps('Venti', bow, false); // accepted
   });
 
+  it.skipIf(!enginePatches.includes('traveler'))("simulates the Traveler's Act VIII talents from patches/traveler.patch (Electro: Detonate), not without the quest", () => {
+    const log = (questDone?: boolean) => {
+      const team = placeholderTeam(data);
+      team[1] = { ...team[1], character: 'Traveler (Electro)', weapon: data.weapons.find((x) => x.gcsim_key === 'favoniussword')!.name, ...(questDone === false ? { questDone } : {}) };
+      const built = buildConfig(team, data, { opener: '', loop: 'Furina tE d Q > Xilonen E N5 Q > Traveler E Q N2 C N2 C N2 C' }, table, DEFAULT_SETTINGS, 1);
+      expect(built.problems).toEqual([]);
+      const out = JSON.parse(sample(built.config!, '1'));
+      expect(out.error).toBeUndefined();
+      return JSON.stringify(out.logs);
+    };
+    // Three Elemental Bursts give 3 Blades of Resounding Thunder: the next Charged Attack is Detonate.
+    expect(log()).toContain('Detonate (Lightning)');
+    expect(log(false)).not.toContain('Detonate');
+  });
+
   it("runs Mavuika's Finisher (F) at the end of her bike Charged Attacks", () => {
     const team = placeholderTeam(data);
     const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;

@@ -10,6 +10,7 @@ import type { GameData } from '../data/gameData';
 import type { Team } from './model';
 import type { TeamProblem } from './gcsim';
 import { questDone, questFor } from './quests';
+import { experimentalUpdate, updateName } from './experimental';
 
 export type Reaction = 'stellar' | 'lunar-charged' | 'lunar-bloom' | 'lunar-crystallize';
 export type TeamMechanics = {
@@ -55,13 +56,12 @@ export function mechanicsProblems(team: Team, data: GameData, mech: TeamMechanic
     const name = c.name;
     if (m.off && questFor(key)?.kind !== 'traveler') continue; // without the update, none of this applies
 
-    const patch = mech.experimental[key];
-    if (patch) {
-      const update = mech.hexerei.includes(key) ? 'Hexerei' : 'Stellar';
+    const experimental = mech.experimental[key] ? experimentalUpdate(key) : undefined;
+    if (experimental && !m.off) {
       problems.push({
         slot: i,
         blocking: false,
-        message: `${name}'s ${update} update is experimental: gcsim doesn't include it yet, so this app adds it from the in-game text (see patches/${patch}.patch). Results may not match the game.`,
+        message: `${name}'s ${updateName(experimental.mechanic)} is experimental: gcsim doesn't include it yet, so this app adds it from the in-game text (see patches/${experimental.patch}.patch). Results may not match the game.`,
       });
     }
 

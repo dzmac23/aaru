@@ -84,6 +84,12 @@
   "stellar": []
  },
  "experimental": {
+  "aetheranemo": "traveler",
+  "aetherdendro": "traveler",
+  "aetherelectro": "traveler",
+  "aethergeo": "traveler",
+  "aetherhydro": "traveler",
+  "aetherpyro": "traveler",
   "albedo": "albedo",
   "beidou": "beidou",
   "klee": "klee",

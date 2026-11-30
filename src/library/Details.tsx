@@ -3,7 +3,7 @@
 // refinement) to start from and to highlight what applies.
 
 import { useState } from 'react';
-import { experimentalUpdate } from '../team/experimental';
+import { experimentalUpdate, updateName } from '../team/experimental';
 import RichText from '../components/RichText';
 import type { ArtifactSet, Character, GameData, Weapon } from '../data/gameData';
 import { interpolateStats } from '../team/level';
@@ -35,7 +35,7 @@ export function GcsimStatus({ item }: { item: { gcsim_key: string | null; gcsim_
   if (item.gcsim_patch) return <span className="badge gold">Experimental in gcsim</span>;
   // A character gcsim has, with an update this app adds (Venti, Albedo, Klee, Beidou).
   const update = experimentalUpdate(item.gcsim_key);
-  if (update) return <span className="badge gold">In gcsim · {update.mechanic} update experimental</span>;
+  if (update) return <span className="badge gold">In gcsim · {updateName(update.mechanic)} experimental</span>;
   return <span className="badge">In gcsim</span>;
 }
 
@@ -216,12 +216,19 @@ function UpdateNote({ character, data, lib }: { character: Character; data: Game
   if (!update) return null;
   const key = character.gcsim_key ?? '';
   const mech = data.mechanics;
-  const simulated = update.mechanic === 'Hexerei' ? mech.hexerei.includes(key) : !mech.notSimulated.stellar.includes(key);
+  const simulated =
+    update.mechanic === 'Hexerei' ? mech.hexerei.includes(key) : update.mechanic === 'Stellar' ? !mech.notSimulated.stellar.includes(key) : !!mech.experimental[key];
   return (
     <section className="details-section update-note">
-      <h3>{update.mechanic} update</h3>
+      <h3>{update.mechanic === 'Act VIII' ? 'Act VIII "True Moon" talents' : `${update.mechanic} update`}</h3>
       <p className="small">
-        {character.name} got a <strong>{update.mechanic}</strong> update in a later game version.{' '}
+        {update.mechanic === 'Act VIII' ? (
+          <>The Traveler gets new talents from the Archon Quest <strong>Act VIII "True Moon"</strong>.</>
+        ) : (
+          <>
+            {character.name} got a <strong>{update.mechanic}</strong> update in a later game version.
+          </>
+        )}{' '}
         {update.texts.length
           ? 'The game data this app uses doesn\'t have it yet, so its in-game text is shown here.'
           : 'The game data this app uses doesn\'t have its text yet, so the passives below are the older ones.'}

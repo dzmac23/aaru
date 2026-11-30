@@ -43,7 +43,7 @@ describe('the Library', () => {
   it('lists Hexerei and Stellar updates only for real characters, with the in-game text where the app has it', () => {
     for (const [name, u] of Object.entries(lib.updates)) {
       expect(data.character.get(name), name).toBeDefined();
-      expect(['Hexerei', 'Stellar']).toContain(u.mechanic);
+      expect(['Hexerei', 'Stellar', 'Act VIII']).toContain(u.mechanic);
     }
     expect(lib.updates.Klee.texts[0].text).toMatch(/115%\/130%\/150%/);
     expect(lib.updates.Beidou.texts.map((t) => t.name)).toEqual(['Polaris', 'Bane of Evil (Constellation 6, updated)']);
