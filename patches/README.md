@@ -17,11 +17,15 @@ in every result (gcsim has no such flag for weapons).
 ### Hexerei and Stellar updates
 
 Updates to characters gcsim already has, written by this project from the in-game text (gcsim
-doesn't have them yet). They're listed with `gcsim_patch` in `data/library_updates.json`; the Team
+doesn't have them yet). Each was checked to leave results unchanged when the update is turned off
+(`hexerei=0`, or `revelation=0` for Beidou), so only the update itself is new. They're listed with `gcsim_patch` in `data/library_updates.json`; the Team
 check and the Library say they're experimental.
 
 | Patch | Update | Source |
 | --- | --- | --- |
+| `albedo.patch` | Albedo's Hexerei update: Silver Isotomas, the party DMG bonuses, enhanced A1, C1, C2, C6 (not C4's jump) | In-game text (see the top of the file) |
+| `beidou.patch` | Beidou's Stellar update: Polaris (stacks while holding her skill, CD and Energy refund, Radiance) and the updated C6; adds a `hold` skill param | In-game text (see the top of the file) |
+| `klee.patch` | Klee's Hexerei update: Boom Badges, extra Boom-Boom Strikes, up to 3 Explosive Sparks, enhanced C1, C2, C4, C6 | In-game text (see the top of the file) |
 | `venti.patch` | Venti's Hexerei update: Hexerei: Secret Rite and enhanced C1, C2, C4, C6 | In-game text; [genshinsim/gcsim#2715](https://github.com/genshinsim/gcsim/pull/2715) (unmerged) as a starting point, with its mistakes fixed (see the top of the file) |
 
 ### Engine additions

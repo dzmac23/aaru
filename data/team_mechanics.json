@@ -23,8 +23,10 @@
   ]
  },
  "hexerei": [
+  "albedo",
   "durin",
   "fischl",
+  "klee",
   "mona",
   "nicole",
   "prune",
@@ -78,15 +80,13 @@
   ]
  },
  "notSimulated": {
-  "hexerei": [
-   "albedo",
-   "klee"
-  ],
-  "stellar": [
-   "beidou"
-  ]
+  "hexerei": [],
+  "stellar": []
  },
  "experimental": {
+  "albedo": "albedo",
+  "beidou": "beidou",
+  "klee": "klee",
   "venti": "venti"
  }
 }

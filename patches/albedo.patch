@@ -1,0 +1,396 @@
+Albedo's Hexerei update for gcsim (Witch's Homework: Beyond the Lesson), written by this project
+from the in-game text (gcsim has no version of it yet).
+
+What it simulates (see internal/characters/albedo/hexerei.go for the details):
+  - Albedo counts as Hexerei (hexerei=0 in his params turns it all off, as for gcsim's other
+    Hexerei characters).
+  - Hexerei: Secret Rite (2 Hexerei characters): Silver Isotomas (from skill hits within 20s of
+    using his skill; 10s; up to 2; they make Transient Blossoms when there's no Solar Isotoma),
+    and the party DMG bonuses from his current DEF (+4% per 1,000 DEF, max 12%, after a Solar
+    Isotoma; +10% per 1,000 DEF, max 30%, for Hexerei members after a Silver Isotoma; 20s).
+  - Enhanced A1 (+240% of DEF on Transient Blossoms with a Silver Isotoma on the field), C1
+    (DEF +50% for 20s after his skill), C2 (off-field, 4 Fatal Reckoning stacks become 3 Fatal
+    Blossoms of 300% DEF near the active character, plus A4's EM +125) and C6 (Moondrifts count;
+    the burst destroys Silver Isotomas, counts as consuming 4 stacks, and Fatal Blossoms deal
+    +250% of DEF for 20s).
+Not simulated: C4's higher jump near a Silver Isotoma (gcsim can't plunge from an ordinary jump),
+and where Silver Isotomas are (they count as next to the opponents). Readings of unclear text:
+destroying 1 or 2 Silver Isotomas with C6 both count as 4 stacks (C2's maximum); a third Silver
+Isotoma replaces the one ending first.
+Checked: with hexerei=0 every result is identical to gcsim v2.50.0 (20 fixed fights, C0 and C6).
+
+This file is applied by scripts/build-gcsim.sh. When gcsim includes Albedo's Hexerei update
+itself, the patch stops applying and the build says so; then delete this file.
+
+diff --git a/internal/characters/albedo/albedo.go b/internal/characters/albedo/albedo.go
+index 390a15d..cae4fd3 100644
+--- a/internal/characters/albedo/albedo.go
++++ b/internal/characters/albedo/albedo.go
+@@ -18,9 +18,11 @@ type char struct {
+ 	skillSnapshot   info.Snapshot
+ 	// c2 tracking
+ 	c2stacks int
++	// Hexerei: Silver Isotomas (expiry frames)
++	silverExpiry [2]int
+ }
+ 
+-func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
++func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+ 	c := char{}
+ 	c.Character = tmpl.NewWithWrapper(s, w)
+ 
+@@ -29,6 +31,13 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ 	c.SkillCon = 3
+ 	c.BurstCon = 5
+ 
++	hex, ok := p.Params["hexerei"]
++	if !ok {
++		// default hexerei is enabled
++		hex = 1
++	}
++	c.IsHexerei = (hex != 0)
++
+ 	w.Character = &c
+ 
+ 	return nil
+@@ -37,6 +46,7 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
+ func (c *char) Init() error {
+ 	c.skillHook()
+ 	c.a1()
++	c.hexInit()
+ 	return nil
+ }
+ 
+diff --git a/internal/characters/albedo/burst.go b/internal/characters/albedo/burst.go
+index 9593f45..4e8bbfb 100644
+--- a/internal/characters/albedo/burst.go
++++ b/internal/characters/albedo/burst.go
+@@ -43,6 +43,13 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	if hasC2 {
+ 		c2Count = c.c2stacks
+ 		c.c2stacks = 0
++	}
++	// C6 (Hexerei): destroying Silver Isotomas counts as consuming 4 stacks
++	if c.c6OnBurst() {
++		hasC2 = true
++		c2Count = 4
++	}
++	if hasC2 {
+ 		ai.FlatDmg = c.TotalDef(false) * float64(c2Count) * 0.3
+ 	}
+ 
+@@ -73,6 +80,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 		if hasC2 {
+ 			ai.FlatDmg = c.TotalDef(false) * float64(c2Count) * 0.3
+ 		}
++		c.c6FatalBlossom(&ai)
+ 
+ 		// generate 7 blossoms
+ 		maxBlossoms := 7
+diff --git a/internal/characters/albedo/cons.go b/internal/characters/albedo/cons.go
+index affa849..1d3cbaa 100644
+--- a/internal/characters/albedo/cons.go
++++ b/internal/characters/albedo/cons.go
+@@ -67,7 +67,7 @@ func (c *char) c6(lastConstruct int) func() {
+ 		// apply C6 buff to active char for 1s if they are protected by crystallize and within the skill area
+ 		crystallizeShield := c.Core.Player.Shields.Get(shield.Crystallize) != nil
+ 		inSkillArea := c.Core.Combat.Player().IsWithinArea(c.skillArea)
+-		if crystallizeShield && inSkillArea {
++		if (crystallizeShield || c.moondriftInField()) && inSkillArea {
+ 			active := c.Core.Player.ActiveChar()
+ 			m := make([]float64, attributes.EndStatType)
+ 			m[attributes.DmgP] = 0.17
+diff --git a/internal/characters/albedo/skill.go b/internal/characters/albedo/skill.go
+index a24870d..0f9ecf8 100644
+--- a/internal/characters/albedo/skill.go
++++ b/internal/characters/albedo/skill.go
+@@ -43,6 +43,8 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 		Durability: 25,
+ 		Mult:       skill[c.TalentLvlSkill()],
+ 	}
++	c.hexOnSkill()
++
+ 	// TODO: damage frame
+ 	c.bloomSnapshot = c.Snapshot(&ai)
+ 
+@@ -68,6 +70,7 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 		c.Core.Constructs.New(c.newConstruct(1800, skillDir, skillPos), true)
+ 		c.lastConstruct = c.Core.F
+ 		c.skillActive = true
++		c.hexOnSolar()
+ 		// Reset ICD after construct is created
+ 		c.DeleteStatus(skillICDKey)
+ 		// add C4 and C6 checks
+@@ -107,7 +110,9 @@ func (c *char) skillHook() {
+ 		trg := args[0].(info.Target)
+ 		atk := args[1].(*info.AttackEvent)
+ 		dmg := args[2].(float64)
+-		if !c.skillActive {
++		// Hexerei: with no Solar Isotoma, a Silver Isotoma generates Transient Blossoms
++		silverOnly := !c.skillActive && c.silverCount() > 0
++		if !c.skillActive && !silverOnly {
+ 			return
+ 		}
+ 		if c.StatusIsActive(skillICDKey) {
+@@ -120,16 +125,18 @@ func (c *char) skillHook() {
+ 		if dmg == 0 {
+ 			return
+ 		}
+-		// don't proc if target hit is outside of the skill area
+-		if !trg.IsWithinArea(c.skillArea) {
++		// don't proc if target hit is outside of the skill area (Silver Isotomas are near opponents)
++		if !silverOnly && !trg.IsWithinArea(c.skillArea) {
+ 			return
+ 		}
+ 
+ 		// this ICD is most likely tied to the construct, so it's not hitlag extendable
+ 		c.AddStatus(skillICDKey, 120, false) // proc every 2s
+ 
++		ai := c.skillAttackInfo
++		c.a1Silver(&ai)
+ 		c.Core.QueueAttackWithSnap(
+-			c.skillAttackInfo,
++			ai,
+ 			c.skillSnapshot,
+ 			combat.NewCircleHitOnTarget(trg, nil, 3.4),
+ 			1,
+@@ -152,6 +159,7 @@ func (c *char) skillHook() {
+ 			if c.c2stacks > 4 {
+ 				c.c2stacks = 4
+ 			}
++			c.c2OffField()
+ 		}
+ 	}, "albedo-skill")
+ }
+diff --git a/internal/characters/albedo/hexerei.go b/internal/characters/albedo/hexerei.go
+new file mode 100644
+index 0000000..3c6ea7f
+--- /dev/null
++++ b/internal/characters/albedo/hexerei.go
+@@ -0,0 +1,226 @@
++package albedo
++
++import (
++	"math"
++
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/construct"
++	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/info"
++	"github.com/genshinsim/gcsim/pkg/core/player/character"
++	"github.com/genshinsim/gcsim/pkg/modifier"
++)
++
++// Albedo's Hexerei update (Witch's Homework: Beyond the Lesson), from the in-game text.
++//
++// Hexerei: Secret Rite (needs 2 Hexerei characters):
++//   - When Albedo hits an opponent with his skill within 20s of using it, he generates a Silver
++//     Isotoma (10s, up to 2). With no Solar Isotoma on the field, a Silver Isotoma generates
++//     Transient Blossoms like a Solar Isotoma would.
++//   - After creating a Solar Isotoma: the party's Normal, Charged, Plunging, skill and burst DMG
++//     +4% per 1,000 DEF (max 12%) for 20s.
++//   - After generating a Silver Isotoma: the same for Hexerei party members, +10% per 1,000 DEF
++//     (max 30%) for 20s.
++// Enhanced once Albedo is Hexerei (the parts that need a Silver Isotoma only work with Secret Rite):
++//   - A1: with a Silver Isotoma on the field, Transient Blossoms deal +240% of DEF.
++//   - C1: using his skill also gives DEF +50% for 20s.
++//   - C2: off-field, reaching 4 Fatal Reckoning stacks consumes them for 3 Fatal Blossoms near the
++//     active character (300% of DEF each, burst DMG), and with A4, party EM +125 for 10s.
++//   - C4: jumping near a Silver Isotoma for a higher jump and a stronger plunge: not simulated
++//     (gcsim can't plunge from an ordinary jump).
++//   - C6: Moondrifts in the Solar Isotoma field also count (besides a Crystallize shield). The
++//     burst destroys every Silver Isotoma; if it destroys any, it counts as having consumed 4
++//     Fatal Reckoning stacks (the C2 maximum), and Fatal Blossoms deal +250% of DEF for 20s.
++
++const (
++	silverDuration     = 10 * 60
++	silverWindowKey    = "albedo-silver-window" // 20s after using his skill
++	solarBuffKey       = "albedo-hexerei-solar"
++	silverBuffKey      = "albedo-hexerei-silver"
++	c1DefKey           = "albedo-c1-def"
++	c6FatalBlossomKey  = "albedo-c6-fatal-blossom"
++	fatalBlossomC2Abil = "Fatal Blossom (C2)"
++)
++
++// Hexerei: Secret Rite is active.
++func (c *char) secretRite() bool {
++	return c.IsHexerei && c.Core.Player.GetHexereiCount() >= 2
++}
++
++// Silver Isotomas on the field.
++func (c *char) silverCount() int {
++	n := 0
++	for _, e := range c.silverExpiry {
++		if e > c.Core.F {
++			n++
++		}
++	}
++	return n
++}
++
++// Generates a Silver Isotoma: up to 2, a new one replaces the one that would end first.
++func (c *char) addSilver() {
++	oldest := 0
++	for i, e := range c.silverExpiry {
++		if e < c.silverExpiry[oldest] {
++			oldest = i
++		}
++	}
++	c.silverExpiry[oldest] = c.Core.F + silverDuration
++	c.AddStatus(silverBuffKey, 20*60, true)
++}
++
++func (c *char) destroySilvers() int {
++	n := c.silverCount()
++	c.silverExpiry = [2]int{}
++	return n
++}
++
++var hexereiTags = map[attacks.AttackTag]bool{
++	attacks.AttackTagNormal:           true,
++	attacks.AttackTagExtra:            true,
++	attacks.AttackTagPlunge:           true,
++	attacks.AttackTagElementalArt:     true,
++	attacks.AttackTagElementalArtHold: true,
++	attacks.AttackTagElementalBurst:   true,
++}
++
++func (c *char) hexInit() {
++	if !c.IsHexerei {
++		return
++	}
++	// Silver Isotomas from skill hits within 20s of using the skill (once per frame, so one attack
++	// hitting several opponents makes one).
++	lastSilver := -1
++	c.Core.Events.Subscribe(event.OnEnemyDamage, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex != c.Index() || atk.Info.AttackTag != attacks.AttackTagElementalArt {
++			return
++		}
++		if !c.secretRite() || !c.StatusIsActive(silverWindowKey) || lastSilver == c.Core.F {
++			return
++		}
++		lastSilver = c.Core.F
++		c.addSilver()
++	}, "albedo-hexerei-silver")
++
++	// The DMG bonuses, for every party member (Silver: Hexerei ones only), from Albedo's current DEF.
++	solar := make([]float64, attributes.EndStatType)
++	silver := make([]float64, attributes.EndStatType)
++	for _, char := range c.Core.Player.Chars() {
++		hex := char.IsHexerei
++		char.AddAttackMod(character.AttackMod{
++			Base: modifier.NewBase("albedo-hexerei", -1),
++			Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++				if !c.secretRite() || !hexereiTags[atk.Info.AttackTag] {
++					return nil
++				}
++				def := c.TotalDef(false) / 1000
++				solar[attributes.DmgP] = 0
++				if c.StatusIsActive(solarBuffKey) {
++					solar[attributes.DmgP] = math.Min(0.04*def, 0.12)
++				}
++				if hex && c.StatusIsActive(silverBuffKey) {
++					solar[attributes.DmgP] += math.Min(0.10*def, 0.30)
++				}
++				if solar[attributes.DmgP] == 0 {
++					return nil
++				}
++				copy(silver, solar)
++				return silver
++			},
++		})
++	}
++}
++
++// On using his skill.
++func (c *char) hexOnSkill() {
++	if !c.IsHexerei {
++		return
++	}
++	c.AddStatus(silverWindowKey, 20*60, true)
++	if c.Base.Cons >= 1 {
++		m := make([]float64, attributes.EndStatType)
++		m[attributes.DEFP] = 0.5
++		c.AddStatMod(character.StatMod{
++			Base:         modifier.NewBaseWithHitlag(c1DefKey, 20*60),
++			AffectedStat: attributes.DEFP,
++			Amount: func() []float64 {
++				return m
++			},
++		})
++	}
++}
++
++// When the Solar Isotoma appears.
++func (c *char) hexOnSolar() {
++	if c.secretRite() {
++		c.AddStatus(solarBuffKey, 20*60, true)
++	}
++}
++
++// A1 (enhanced): with a Silver Isotoma on the field, Transient Blossoms deal +240% of DEF.
++func (c *char) a1Silver(ai *info.AttackInfo) {
++	if c.IsHexerei && c.Base.Ascension >= 1 && c.silverCount() > 0 {
++		ai.FlatDmg += 2.4 * c.TotalDef(false)
++	}
++}
++
++// C2 (enhanced): off-field at 4 Fatal Reckoning stacks, 3 Fatal Blossoms near the active character.
++func (c *char) c2OffField() {
++	if !c.IsHexerei || c.Base.Cons < 2 || c.c2stacks < 4 || c.Core.Player.Active() == c.Index() {
++		return
++	}
++	c.c2stacks = 0
++	c.DeleteStatus(c2key)
++	ai := info.AttackInfo{
++		ActorIndex: c.Index(),
++		Abil:       fatalBlossomC2Abil,
++		AttackTag:  attacks.AttackTagElementalBurst,
++		ICDTag:     attacks.ICDTagElementalBurst,
++		ICDGroup:   attacks.ICDGroupDefault,
++		StrikeType: attacks.StrikeTypeBlunt,
++		PoiseDMG:   30,
++		Element:    attributes.Geo,
++		Durability: 25,
++		Mult:       3,
++		UseDef:     true,
++	}
++	c.c6FatalBlossom(&ai)
++	for i := range 3 {
++		c.Core.QueueAttack(ai, combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 3), 0, 10+i*5)
++	}
++	c.a4()
++}
++
++// C6 (enhanced): Fatal Blossoms deal +250% of DEF for 20s after a burst destroyed Silver Isotomas.
++func (c *char) c6FatalBlossom(ai *info.AttackInfo) {
++	if c.StatusIsActive(c6FatalBlossomKey) {
++		ai.FlatDmg += 2.5 * c.TotalDef(false)
++	}
++}
++
++// C6 (enhanced): the burst destroys every Silver Isotoma. Returns whether it destroyed any.
++func (c *char) c6OnBurst() bool {
++	if !c.IsHexerei || c.Base.Cons < 6 || c.destroySilvers() == 0 {
++		return false
++	}
++	c.AddStatus(c6FatalBlossomKey, 20*60, true)
++	return true
++}
++
++// C6 (enhanced): Moondrifts in the Solar Isotoma field.
++func (c *char) moondriftInField() bool {
++	if !c.IsHexerei {
++		return false
++	}
++	moondrifts, _ := c.Core.Constructs.ConstructsByType(construct.GeoConstructLunarCrystallize)
++	for _, m := range moondrifts {
++		if m.Pos().Distance(c.skillArea.Shape.Pos()) <= 10 {
++			return true
++		}
++	}
++	return false
++}

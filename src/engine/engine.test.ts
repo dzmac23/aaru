@@ -238,6 +238,38 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect([...abilities('Neuvillette')].some((m) => m.includes('Windsunder Arrow'))).toBe(false);
   });
 
+  // Albedo's and Klee's Hexerei updates and Beidou's Stellar update (patches/albedo.patch,
+  // klee.patch, beidou.patch): a sign of each in a fight log, only in a team that enables it.
+  const updateLog = (slot0: { character: string; weapon: string }, slot1: { character: string; weapon: string }, loop: string) => {
+    const team = placeholderTeam(data);
+    team[0] = { ...team[0], ...slot0 };
+    team[1] = { ...team[1], ...slot1 };
+    const built = buildConfig(team, data, { opener: '', loop }, table, DEFAULT_SETTINGS, 1);
+    expect(built.problems).toEqual([]);
+    const out = JSON.parse(sample(built.config!, '1'));
+    expect(out.error).toBeUndefined();
+    return JSON.stringify(out.logs);
+  };
+  const w = (key: string) => data.weapons.find((x) => x.gcsim_key === key)!.name;
+  it.skipIf(!enginePatches.includes('klee'))("simulates Klee's Hexerei update from patches/klee.patch, only with 2 Hexerei characters", () => {
+    const loop = 'Klee Q E N3 C N3 C N3 C > Furina tE d Q > Xilonen E N5 Q';
+    const klee = { character: 'Klee', weapon: w('kagurasverity') };
+    expect(updateLog(klee, { character: 'Fischl', weapon: w('thestringless') }, loop)).toContain('Boom-Boom Strike (Hexerei)');
+    expect(updateLog(klee, { character: 'Kaedehara Kazuha', weapon: w('freedomsworn') }, loop)).not.toContain('Boom-Boom Strike (Hexerei)');
+  });
+  it.skipIf(!enginePatches.includes('albedo'))("simulates Albedo's Hexerei update from patches/albedo.patch, only with 2 Hexerei characters", () => {
+    const loop = 'Albedo E N2 > Furina tE d Q > Xilonen E N5 Q';
+    const albedo = { character: 'Albedo', weapon: w('cinnabarspindle') };
+    expect(updateLog(albedo, { character: 'Mona', weapon: w('sacrificialjade') }, loop)).toContain('albedo-hexerei-silver');
+    expect(updateLog(albedo, { character: 'Neuvillette', weapon: w('sacrificialjade') }, loop)).not.toContain('albedo-hexerei-silver');
+  });
+  it.skipIf(!enginePatches.includes('beidou'))("simulates Beidou's Stellar update (Polaris) from patches/beidou.patch, with her held skill", () => {
+    const beidou = { character: 'Beidou', weapon: w('serpentspine') };
+    const kazuha = { character: 'Kaedehara Kazuha', weapon: w('freedomsworn') };
+    expect(updateLog(beidou, kazuha, 'Beidou hE N3 > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q')).toContain('beidou polaris');
+    expect(updateLog(beidou, kazuha, 'Beidou E N3 > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q')).not.toContain('beidou polaris');
+  });
+
   it("runs Mavuika's Finisher (F) at the end of her bike Charged Attacks", () => {
     const team = placeholderTeam(data);
     const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;
