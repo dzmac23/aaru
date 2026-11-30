@@ -6,6 +6,7 @@
 // The stats line holds the artifact totals only: gcsim adds character, weapon and ascension stats
 // itself, and applies C3/C5 talent boosts itself, so talents are base levels capped at 10.
 
+import { mechanicsProblems } from './mechanics';
 import type { GameData } from '../data/gameData';
 import { artifactsFromTotals, levelToGcsim, TOTAL_STATS, type ArtifactStatKey, type Slot, type Team } from './model';
 import { artifactValue } from './stats';
@@ -114,6 +115,7 @@ export function checkTeam(team: Team, data: GameData): TeamProblem[] {
   if (!team.some((s) => s.character && data.character.get(s.character)?.gcsim_key)) {
     problems.push({ slot: -1, message: 'Add at least one character gcsim supports.', blocking: true });
   }
+  problems.push(...mechanicsProblems(team, data, data.mechanics));
   return problems;
 }
 

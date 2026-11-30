@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ChargeRule } from '../rotation/checks';
+import type { TeamMechanics } from '../team/mechanics';
 
 /** A breakpoint level in the game data ("80+" = 80 after ascending). Any level is allowed on a team: see team/level.ts. */
 export type LevelKey = '1' | '20' | '20+' | '40' | '40+' | '50' | '50+' | '60' | '60+' | '70' | '70+' | '80' | '80+' | '90' | '95' | '100';
@@ -73,6 +74,8 @@ export type GameData = {
   rules: Map<string, ChargeRule>;
   /** By gcsim key: special mechanics notes. */
   special: Map<string, Special>;
+  /** Stellar/Lunar enablers, Hexerei and Moonsign characters (data/team_mechanics.json). */
+  mechanics: TeamMechanics;
 };
 
 let loading: Promise<GameData> | undefined;
@@ -85,7 +88,8 @@ export function loadGameData(): Promise<GameData> {
     import('../../data/enemies.json'),
     import('../../data/gcsim_rules.json'),
     import('../../data/special_mechanics.json'),
-  ]).then(([c, w, s, e, r, sp]) => {
+    import('../../data/team_mechanics.json'),
+  ]).then(([c, w, s, e, r, sp, tm]) => {
     const characters = (c.default as Character[]).slice().sort((a, b) => a.name.localeCompare(b.name));
     const weapons = (w.default as Weapon[]).slice().sort((a, b) => a.name.localeCompare(b.name));
     // Low-rarity sets have no gcsim key and cannot be simulated, so they are left out.
@@ -102,6 +106,7 @@ export function loadGameData(): Promise<GameData> {
       enemy: new Map(enemies.map((x) => [x.key, x])),
       rules: new Map(Object.entries(r.default.characters as Record<string, ChargeRule>)),
       special: new Map(Object.entries(sp.default.characters as Record<string, Special>)),
+      mechanics: tm.default as unknown as TeamMechanics,
     };
   });
   loading.catch(() => (loading = undefined));

@@ -40,6 +40,16 @@ describe('the Library', () => {
     expect(formatParam(15, 'F1')).toBe('15.0');
   });
 
+  it('lists Hexerei and Stellar updates only for real characters, with the in-game text where the app has it', () => {
+    for (const [name, u] of Object.entries(lib.updates)) {
+      expect(data.character.get(name), name).toBeDefined();
+      expect(['Hexerei', 'Stellar']).toContain(u.mechanic);
+    }
+    expect(lib.updates.Klee.texts[0].text).toMatch(/115%\/130%\/150%/);
+    expect(lib.updates.Beidou.texts.map((t) => t.name)).toEqual(['Polaris', 'Bane of Evil (Constellation 6, updated)']);
+    expect(lib.updates.Beidou.texts[1].text).toMatch(/increased by 200/);
+  });
+
   it("fills a weapon's passive with the refinement's values", () => {
     const absolution = data.weapon.get('Absolution')!;
     expect(refinedPassive(absolution, 1)).toMatch(/^CRIT DMG increased by \*\*20%\*\*/);
