@@ -14,6 +14,8 @@
 //   needs      characters whose own bonuses only work in Stellar or Lunar reactions
 //   inGame     characters who got a Hexerei or Stellar update in the game, to warn while gcsim
 //              doesn't simulate it (those gcsim has, with patches, drop out automatically)
+// From data/library_updates.json:
+//   experimental  updates gcsim only has from a patch in patches/ (gcsim key -> patch name)
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
@@ -89,6 +91,14 @@ const notSimulated = {
   stellar: inGame.stellar.filter((k) => known.has(k) && !stellarCode.has(k)),
 };
 
+const updates = JSON.parse(readFileSync('data/library_updates.json', 'utf8')).characters;
+const experimental = Object.fromEntries(
+  Object.entries(updates)
+    .filter(([, u]) => u.gcsim_patch)
+    .map(([name, u]) => [characters.find((c) => c.name === name).gcsim_key, u.gcsim_patch])
+    .sort(),
+);
+
 const sorted = (xs) => [...new Set(xs)].sort();
 const out = {
   gcsimVersion: version,
@@ -97,6 +107,7 @@ const out = {
   moonsign: sorted(moonsign),
   needs,
   notSimulated,
+  experimental,
 };
 writeFileSync('data/team_mechanics.json', JSON.stringify(out, null, 1) + '\n');
 console.log(JSON.stringify(out, null, 1));

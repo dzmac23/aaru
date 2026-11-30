@@ -34,6 +34,12 @@ describe('team mechanics warnings', () => {
     expect(w).toContainEqual(expect.stringMatching(/^Klee: Klee's Hexerei update isn't simulated by gcsim yet/));
   });
 
+  it('says when an update is simulated only from a patch (experimental)', () => {
+    const w = warnings('Venti', 'Mona');
+    expect(w).toContainEqual(expect.stringMatching(/^Venti: Venti's Hexerei update is experimental: .*patches\/venti\.patch/));
+    expect(w.some((x) => x.includes('need 2 Hexerei'))).toBe(false);
+  });
+
   it("says when a Stellar update isn't simulated yet", () => {
     expect(warnings('Beidou', 'Sandrone')).toEqual([expect.stringMatching(/^Beidou: Beidou's Stellar update isn't simulated by gcsim yet/)]);
   });

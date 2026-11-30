@@ -30,7 +30,8 @@
   "prune",
   "razor",
   "sucrose",
-  "varka"
+  "varka",
+  "venti"
  ],
  "moonsign": [
   "aino",
@@ -79,11 +80,13 @@
  "notSimulated": {
   "hexerei": [
    "albedo",
-   "klee",
-   "venti"
+   "klee"
   ],
   "stellar": [
    "beidou"
   ]
+ },
+ "experimental": {
+  "venti": "venti"
  }
 }

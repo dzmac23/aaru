@@ -34,7 +34,7 @@ export type Library = {
 };
 
 /** A later Hexerei or Stellar update to a character, with its in-game text where the app has it. */
-export type CharacterUpdate = { mechanic: 'Hexerei' | 'Stellar'; texts: { name: string; unlock: string; text: string }[] };
+export type CharacterUpdate = { mechanic: 'Hexerei' | 'Stellar'; gcsim_patch?: string; texts: { name: string; unlock: string; text: string }[] };
 
 let loading: Promise<Library> | undefined;
 

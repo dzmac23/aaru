@@ -219,6 +219,25 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect(result.statistics.character_dps[0].mean).toBeGreaterThan(0);
   });
 
+  it.skipIf(!enginePatches.includes('venti'))("simulates Venti's Hexerei update from patches/venti.patch, only with 2 Hexerei characters", () => {
+    const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;
+    const abilities = (partner: string) => {
+      const team = placeholderTeam(data);
+      team[0] = { ...team[0], character: partner, weapon: weapon('sacrificialjade') };
+      team[1] = { ...team[1], character: 'Venti', weapon: weapon('elegyfortheend') };
+      const first = partner.split(' ')[0];
+      const built = buildConfig(team, data, { opener: '', loop: `Venti E Q N6 > ${first} E > Furina tE d Q > Xilonen E N5 Q` }, table, DEFAULT_SETTINGS, 1);
+      expect(built.problems).toEqual([]);
+      const out = JSON.parse(sample(built.config!, '1'));
+      expect(out.error).toBeUndefined();
+      return new Set((out.logs as { msg: string }[]).map((l) => l.msg));
+    };
+    // With Mona (Hexerei), Hexerei: Secret Rite turns Venti's Normal Attacks into Windsunder Arrows
+    // during his burst; with Neuvillette (not Hexerei) they stay plain arrows.
+    expect([...abilities('Mona')].some((m) => m.includes('Windsunder Arrow'))).toBe(true);
+    expect([...abilities('Neuvillette')].some((m) => m.includes('Windsunder Arrow'))).toBe(false);
+  });
+
   it("runs Mavuika's Finisher (F) at the end of her bike Charged Attacks", () => {
     const team = placeholderTeam(data);
     const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;

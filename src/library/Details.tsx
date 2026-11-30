@@ -224,7 +224,7 @@ function UpdateNote({ character, data, lib }: { character: Character; data: Game
       </p>
       <p className={`small ${simulated ? 'ok-text' : 'warn'}`}>
         {simulated
-          ? `✔ gcsim simulates it${character.gcsim_patch ? ' (experimental)' : ''}.`
+          ? `✔ gcsim simulates it${character.gcsim_patch || mech.experimental[key] ? ' (experimental: this app adds it to gcsim from the in-game text)' : ''}.`
           : `✖ gcsim doesn't simulate it yet, so results with ${character.name} don't include it.`}
       </p>
       {update.texts.map((t) => (

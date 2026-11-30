@@ -3,6 +3,7 @@
 //   - bonuses that only work in Stellar or Lunar reactions, with nobody who enables them
 //   - Hexerei and Moonsign bonuses that need 2 such characters, with only one
 //   - Hexerei and Stellar updates gcsim doesn't simulate yet (results with them are too low)
+//   - Hexerei and Stellar updates this app adds to gcsim with a patch (experimental)
 // None of these block a run: the team is valid, it just doesn't get those bonuses.
 
 import type { GameData } from '../data/gameData';
@@ -16,6 +17,8 @@ export type TeamMechanics = {
   moonsign: string[];
   needs: Record<string, Reaction[]>;
   notSimulated: { hexerei: string[]; stellar: string[] };
+  /** Updates gcsim only has from a patch in patches/: gcsim key -> patch name. */
+  experimental: Record<string, string>;
 };
 
 const REACTION_NAME: Record<Reaction, string> = {
@@ -45,6 +48,16 @@ export function mechanicsProblems(team: Team, data: GameData, mech: TeamMechanic
   for (const { i, c } of members) {
     const key = c.gcsim_key;
     const name = c.name;
+
+    const patch = mech.experimental[key];
+    if (patch) {
+      const update = mech.hexerei.includes(key) ? 'Hexerei' : 'Stellar';
+      problems.push({
+        slot: i,
+        blocking: false,
+        message: `${name}'s ${update} update is experimental: gcsim doesn't include it yet, so this app adds it from the in-game text (see patches/${patch}.patch). Results may not match the game.`,
+      });
+    }
 
     if (mech.notSimulated.stellar.includes(key)) {
       problems.push({ slot: i, blocking: false, message: `${name}'s Stellar update isn't simulated by gcsim yet: those bonuses are missing, so results with ${name} are too low.` });

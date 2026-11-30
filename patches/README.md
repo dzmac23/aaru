@@ -14,6 +14,16 @@ in every result (gcsim has no such flag for weapons).
 | `starsealed.patch` | Starsealed Edict (5★ catalyst) | [genshinsim/gcsim#3279](https://github.com/genshinsim/gcsim/pull/3279) at 2b3320f (based on v2.50.0): only the weapon, without three unrelated gcsim fixes on that branch (see the top of the file). **Merged into gcsim main on 2026-11-20**: delete this patch when moving to the next gcsim release |
 | `vodyanitsa.patch` | Vodyanitsa | [genshinsim/gcsim#3274](https://github.com/genshinsim/gcsim/pull/3274) by a gcsim maintainer, at 5fb8aa6 (based on v2.50.0), applied after `nefer.patch`, plus: its Stellar Swirl timing change only in teams with her (other teams unchanged), marked incomplete (see the top of the file) |
 
+### Hexerei and Stellar updates
+
+Updates to characters gcsim already has, written by this project from the in-game text (gcsim
+doesn't have them yet). They're listed with `gcsim_patch` in `data/library_updates.json`; the Team
+check and the Library say they're experimental.
+
+| Patch | Update | Source |
+| --- | --- | --- |
+| `venti.patch` | Venti's Hexerei update: Hexerei: Secret Rite and enhanced C1, C2, C4, C6 | In-game text; [genshinsim/gcsim#2715](https://github.com/genshinsim/gcsim/pull/2715) (unmerged) as a starting point, with its mistakes fixed (see the top of the file) |
+
 ### Engine additions
 
 | Patch | What it adds | Why |
