@@ -9,6 +9,7 @@
 import { mechanicsProblems } from './mechanics';
 import type { GameData } from '../data/gameData';
 import { artifactsFromTotals, levelToGcsim, TOTAL_STATS, type ArtifactStatKey, type Slot, type Team } from './model';
+import { questParams } from './quests';
 import { artifactValue } from './stats';
 
 export type TeamProblem = { slot: number; message: string; blocking: boolean };
@@ -25,7 +26,7 @@ export function slotLines(slot: Slot, data: GameData, withStats = true): string[
   const character = data.character.get(slot.character!)!;
   const key = character.gcsim_key!;
   const talents = slot.talents.map((t) => Math.min(10, Math.max(1, Math.round(t)))).join(',');
-  const lines = [`${key} char lvl=${levelToGcsim(slot.level)} cons=${slot.constellation} talent=${talents};`];
+  const lines = [`${key} char lvl=${levelToGcsim(slot.level)} cons=${slot.constellation} talent=${talents}${questParams(slot, key)};`];
 
   const weapon = slot.weapon ? data.weapon.get(slot.weapon) : undefined;
   if (weapon?.gcsim_key) {

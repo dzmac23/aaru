@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { questDone, questFor } from '../team/quests';
 import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 import { NumberField, Segmented } from '../components/Fields';
 import Picker, { type PickerOption } from '../components/Picker';
@@ -147,6 +148,7 @@ function SlotEditor({
 }) {
   const character = slot.character ? data.character.get(slot.character) : undefined;
   const update = experimentalUpdate(character?.gcsim_key);
+  const quest = questFor(character?.gcsim_key);
   const weapon = slot.weapon ? data.weapon.get(slot.weapon) : undefined;
   const set = (patch: Partial<Slot>) => onChange({ ...slot, ...patch });
 
@@ -219,7 +221,7 @@ function SlotEditor({
           may not match the game.
         </p>
       )}
-      {character && update && <p className="warn small">Experimental: {experimentalUpdateText(character.name, update)}</p>}
+      {character && update && questDone(slot) && <p className="warn small">Experimental: {experimentalUpdateText(character.name, update)}</p>}
       {character && !character.gcsim_key && (
         <p className="warn small">{character.name} is not in gcsim yet. This slot will be skipped in simulations.</p>
       )}
@@ -230,6 +232,19 @@ function SlotEditor({
             <LevelInput label="Level" value={slot.level} max={MAX_CHARACTER_LEVEL} onChange={(level) => set({ level })} />
             <Segmented label="Constellation" value={slot.constellation} values={[0, 1, 2, 3, 4, 5, 6]} prefix="C" onChange={(constellation) => set({ constellation })} />
           </div>
+
+          {quest && (
+            <div className="field">
+              <label className="quest-check">
+                <input type="checkbox" checked={questDone(slot)} onChange={(e) => set({ questDone: e.target.checked ? undefined : false })} /> {quest.label}
+              </label>
+              <p className="muted small">
+                {questDone(slot)
+                  ? `Includes ${quest.update}. Untick if you haven't done it yet.`
+                  : `Not done: ${character.name} is simulated without ${quest.update}.`}
+              </p>
+            </div>
+          )}
 
           <div className="field">
             <span className="field-label">Talent levels (base, before C3/C5)</span>

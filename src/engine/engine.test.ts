@@ -275,6 +275,24 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect(updateLog(beidou, kazuha, 'Beidou E N3 > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q')).not.toContain('beidou polaris');
   });
 
+  it('accepts the "quest not done" switches (Hexerei, Stellar, the Traveler\'s Act VIII), and they change the result', () => {
+    const dps = (character: string, weapon: string, questDone?: boolean) => {
+      const team = placeholderTeam(data);
+      team[1] = { ...team[1], character, weapon, ...(questDone === false ? { questDone } : {}) };
+      const first = character.startsWith('Traveler') ? 'Traveler' : character.split(' ')[0];
+      const built = buildConfig(team, data, { opener: '', loop: `${first} E N3 Q > Furina tE d Q > Xilonen E N5 Q` }, table, DEFAULT_SETTINGS, 1);
+      expect(built.problems).toEqual([]);
+      const out = JSON.parse(sample(built.config!, '1'));
+      expect(out.error).toBeUndefined();
+      return (out.character_details[1].snapshot as number[]).join();
+    };
+    // The Traveler's Act VIII bonuses (ATK +20%, CRIT…) show in their stats; without the quest they don't.
+    const sword = data.weapons.find((x) => x.gcsim_key === 'favoniussword')!.name;
+    expect(dps('Traveler (Anemo)', sword)).not.toBe(dps('Traveler (Anemo)', sword, false));
+    const bow = data.weapons.find((x) => x.gcsim_key === 'elegyfortheend')!.name;
+    dps('Venti', bow, false); // accepted
+  });
+
   it("runs Mavuika's Finisher (F) at the end of her bike Charged Attacks", () => {
     const team = placeholderTeam(data);
     const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;
