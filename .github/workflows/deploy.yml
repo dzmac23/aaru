@@ -1,5 +1,5 @@
 # Builds the app on every push and pull request, and publishes it to GitHub Pages
-# when the push is to main.
+# when the push is to main (or when started by hand, or by the daily boss data update, on main).
 #
 # One-time setup (repository owner): Settings -> Pages -> Build and deployment ->
 # Source: "GitHub Actions". Until then the "deploy" job fails; the build still runs.
@@ -50,13 +50,13 @@ jobs:
         run: npm run build
 
       - name: Package for GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
