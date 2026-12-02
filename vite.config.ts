@@ -46,6 +46,10 @@ export default defineConfig({
         // Everything listed here is saved on the device on first visit, so the app works offline.
         // This includes the gcsim engine (public/gcsim/main.wasm, about 45 MB, 8 MB to download).
         globPatterns: ['**/*.{js,css,html,svg,png,ico,wasm,json}'],
+        // The boss data is updated every day without an app update (src/benchmarks): always ask the
+        // network first, and use the saved copy only offline.
+        globIgnores: ['**/benchmarks.json'],
+        runtimeCaching: [{ urlPattern: /benchmarks\.json$/, handler: 'NetworkFirst', options: { cacheName: 'benchmarks', networkTimeoutSeconds: 5 } }],
         // Workbox skips files over 2 MB by default; raise the limit so the engine is cached too.
         maximumFileSizeToCacheInBytes: 64 * 1024 * 1024,
       },

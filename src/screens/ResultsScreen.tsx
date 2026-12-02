@@ -2,6 +2,7 @@
 // sections that can be collapsed. Each character keeps its team-slot colour on every chart.
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { StackUp } from '../benchmarks/StackUp';
 import { ImproveSection } from '../improve/ImproveSection';
 import { Legend, LineChart, PieChart, SegmentedBar, slotClass, type Part, type Slice } from '../components/Charts';
 import { resistPercent, useGameData } from '../data/gameData';
@@ -22,6 +23,7 @@ const SOURCES_SHOWN = 10;
 
 const SECTIONS = [
   { id: 'who', title: 'Who does the damage' },
+  { id: 'stack-up', title: 'How does it stack up?' },
   { id: 'improve', title: 'What should I improve?' },
   { id: 'time-lost', title: 'Time lost' },
   { id: 'timing', title: 'Rotation timing' },
@@ -49,6 +51,7 @@ type Props = {
 
 export default function ResultsScreen({ run, name, label, onRename, olderRun, onShowLatest, onCompare, onGoToRun, actions }: Props) {
   const view = useMemo(() => (run ? summarize(run.result as GcsimResult) : undefined), [run]);
+  const data = useGameData();
 
   if (!run || !view) {
     return (
@@ -112,6 +115,11 @@ export default function ResultsScreen({ run, name, label, onRename, olderRun, on
       <Section id="who" title="Who does the damage">
         <WhoDoesTheDamage view={view} />
       </Section>
+      {data && (
+        <Section id="stack-up" title="How does this team stack up?">
+          <StackUp view={view} data={data} />
+        </Section>
+      )}
       <Section id="improve" title="What should I improve?">
         <ImproveSection config={run.config} />
       </Section>

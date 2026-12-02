@@ -1,0 +1,2285 @@
+{
+ "updated": "2026-12-02",
+ "note": "Made by scripts/fetch_benchmarks.mjs from Lunaris (lunaris.moe). Do not edit by hand.",
+ "source": "Lunaris (lunaris.moe)",
+ "liveVersion": "7.2",
+ "abyss": [
+  {
+   "id": 111,
+   "version": "6.0",
+   "open": "2025-09-16",
+   "close": "2025-10-16",
+   "blessing": {
+    "name": "Surging Moon",
+    "text": "When a character triggers Hydro-related reactions, a shockwave will be released at the opponent's position, dealing True DMG. This effect can be triggered once every 2s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 2453146,
+     "enemies": [
+      "Mirror Maiden",
+      "Battle-Hardened Pipilpan Idol"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 3092981,
+     "enemies": [
+      "Tainted Water-Spouting Phantasm",
+      "Hydro Tulpa"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 3817347,
+     "enemies": [
+      "Hydro Hilichurl Rogue",
+      "Radiant Moonfly"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 4210172,
+     "enemies": [
+      "Thundercraven Rifthound",
+      "Assault Specialist Mek - Ousia",
+      "Eremite Floral Ring-Dancer",
+      "Eremite Stone Enchanter"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 6447227,
+     "enemies": [
+      "Oprichniki Thunderblitz Gvardiya",
+      "Knuckle Duckle"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 9737346,
+     "enemies": [
+      "Shadowy Husk: Standard Bearer",
+      "Shadowy Husk: Line Breaker",
+      "Shadowy Husk: Defender",
+      "Maguu Kenki: Mask of Terror",
+      "Maguu Kenki: Lone Gale",
+      "Maguu Kenki: Galloping Frost"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "version": "6.0",
+   "open": "2025-10-16",
+   "close": "2025-11-16",
+   "blessing": {
+    "name": "Abundant Moon",
+    "text": "When a character triggers Dendro-related reactions, a shockwave will be released at the opponent's position, dealing True DMG. This effect can be triggered once every 3s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 3543434,
+     "enemies": [
+      "Tainted Water-Splitting Phantasm",
+      "Assault Specialist Mek - Pneuma",
+      "Radiant Antelope"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 1757122,
+     "enemies": [
+      "Battle-Hardened Lightkeeper"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 2781032,
+     "enemies": [
+      "Battle-Hardened Primordial Bathysmal Vishap"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 2008523,
+     "enemies": [
+      "Wilderness Hunter"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 4025383,
+     "enemies": [
+      "Battle-Scarred Rock Crab"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 4469006,
+     "enemies": [
+      "Battle-Hardened Fireblade Shock Trooper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "version": "6.1",
+   "open": "2025-11-16",
+   "close": "2025-12-16",
+   "blessing": {
+    "name": "Oathbound Moon",
+    "text": "When the active character's Bond of Life value increases or decreases, a shockwave will be unleashed, dealing True DMG to nearby opponents."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 12265861,
+     "enemies": [
+      "Sternshield Crab",
+      "Battle-Scarred Rock Crab"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 4429293,
+     "enemies": [
+      "Suppression Specialist Mek - Pneuma",
+      "Construction Specialist Mek - Ousia",
+      "Icewind Suite: Nemesis of Coppelius"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 4248798,
+     "enemies": [
+      "Frostnight Herra"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 5214435,
+     "enemies": [
+      "Gluttonous Yumkasaur Mountain King"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 2662080,
+     "enemies": [
+      "Wilderness Exile",
+      "Wilderness Hunter"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 5591901,
+     "enemies": [
+      "Secret Source Automaton: Hunter-Seeker",
+      "Primo Geovishap"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "version": "6.2",
+   "open": "2025-12-16",
+   "close": "2026-01-16",
+   "blessing": {
+    "name": "Whirlwind Moon",
+    "text": "When the active character triggers Swirl on an opponent, a shockwave will be unleashed at the opponent's position, dealing True DMG. This effect can be triggered once every 2s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 1985363,
+     "enemies": [
+      "Construction Specialist Mek - Pneuma",
+      "Recon Log Mek - Pneuma",
+      "Fatui Cryo Cicin Mage"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 1873932,
+     "enemies": [
+      "Furnace Shell Mountain Weasel"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 3901167,
+     "enemies": [
+      "Oprichniki Fireblade Shock Trooper",
+      "Oprichniki Line Trooper",
+      "Kairagi: Dancing Thunder",
+      "Kairagi: Fiery Might",
+      "Ruin Drake: Skywatch"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 5338035,
+     "enemies": [
+      "Veteran Tainted Water-Spouting Phantasm",
+      "Veteran Tainted Water-Splitting Phantasm"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 4575451,
+     "enemies": [
+      "Super-Heavy Landrover: Mechanized Fortress"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 2107480,
+     "enemies": [
+      "Veteran Arithmetic Enhancer Mek"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 115,
+   "version": "6.3",
+   "open": "2026-01-16",
+   "close": "2026-02-16",
+   "blessing": {
+    "name": "Surgestrike Moon",
+    "text": "When a character triggers a Lunar reaction (Lunar-Bloom, Lunar-Charged, or Lunar-Crystallize) on an opponent, a shockwave will be unleashed at the opponent's position, dealing True DMG. This effect can be triggered once every 3s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 2725719,
+     "enemies": [
+      "Perpetual Mechanical Array"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 2165979,
+     "enemies": [
+      "Wilderness Exile",
+      "Battle-Hardened Lightkeeper"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 2703780,
+     "enemies": [
+      "Construction Specialist Mek - Ousia",
+      "Burning-Aflame Wayob Manifestation"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 1622268,
+     "enemies": [
+      "Battle-Hardened Pipilpan Idol"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 4575450,
+     "enemies": [
+      "Radiant Antelope",
+      "Radiant Glacial Wolf"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 5615327,
+     "enemies": [
+      "Knuckle Duckle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "version": "6.3",
+   "open": "2026-02-16",
+   "close": "2026-03-16",
+   "blessing": {
+    "name": "Stonehold Moon",
+    "text": "When a character deals Lunar-Crystallize DMG to an opponent, a shockwave will be unleashed at the opponent's position, dealing True DMG. This effect can be triggered once every 3s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 511072,
+     "enemies": [
+      "Fisher of Hidden Depths"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 3747864,
+     "enemies": [
+      "Frostnight Herra"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 12565938,
+     "enemies": [
+      "Sternshield Crab",
+      "Emperor of Fire and Iron"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 2008523,
+     "enemies": [
+      "Wilderness Hunter"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 6612637,
+     "enemies": [
+      "Lord of the Hidden Depths: Whisperer of Nightmares"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 3244411,
+     "enemies": [
+      "Legatus Golem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "version": "6.4",
+   "open": "2026-03-16",
+   "close": "2026-04-16",
+   "blessing": {
+    "name": "Windlash Moon",
+    "text": "When a character triggers a Swirl reaction on an opponent, they gain 1 stack of Windlash, and when the stack count reaches 4, a shockwave is unleashed at the opponent's position, dealing True DMG and consuming all stacks of Windlash at the same time. Up to 1 stack of Windlash can be gained every 0.1s. A shockwave can be unleashed this way every 6s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 3543434,
+     "enemies": [
+      "Assault Specialist Mek - Ousia",
+      "Perpetual Mechanical Array"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 3918221,
+     "enemies": [
+      "Wind Operative",
+      "Radiant Moonfly"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 5214435,
+     "enemies": [
+      "Gluttonous Yumkasaur Mountain King"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 5894241,
+     "enemies": [
+      "Oprichniki Thunderblitz Gvardiya",
+      "Battle-Hardened Elite Treasure Hoarder"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 4488102,
+     "enemies": [
+      "Battle-Hardened Glacial Wolf"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 5138964,
+     "enemies": [
+      "Secret Source Automaton: Overseer Device"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "version": "6.5",
+   "open": "2026-04-16",
+   "close": "2026-05-16",
+   "blessing": {
+    "name": "Rumbling Moon",
+    "text": "When Moondrift Harmony is triggered, a shockwave is unleashed at the character's position, dealing True DMG to opponents. This effect can be triggered once every 4s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 681429,
+     "enemies": [
+      "Praetorian Golem"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 2146502,
+     "enemies": [
+      "Tenebrous Mimesis - Tepetlisaurus Warrior: Shard Striker",
+      "Tenebrous Mimesis - Anemo Hilichurl Rogue",
+      "Tenebrous Mimesis - Secret Source Automaton: Hunter-Seeker"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 2008523,
+     "enemies": [
+      "Wilderness Hunter"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 3265003,
+     "enemies": [
+      "Eremite Floral Ring-Dancer",
+      "Maguu Kenki"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 4367476,
+     "enemies": [
+      "Radiant Moongecko"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 3327601,
+     "enemies": [
+      "Tenebrous Papilla: Type II"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "version": "6.5",
+   "open": "2026-05-16",
+   "close": "2026-06-16",
+   "blessing": {
+    "name": "Shield-Shattering Moon",
+    "text": "While the active character is protected by a Shield, when they deal DMG to opponents, their attacks will unleash a shockwave at the opponent's position that deals True DMG. This can trigger once every 3s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 3747864,
+     "enemies": [
+      "Super-Heavy Landrover: Mechanized Fortress"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 6074864,
+     "enemies": [
+      "Hydro Hilichurl Rogue",
+      "Lord of the Hidden Depths: Whisperer of Nightmares"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 4645420,
+     "enemies": [
+      "Fatui Electro Cicin Mage",
+      "Ruin Drake: Earthguard",
+      "Primo Geovishap"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 4542352,
+     "enemies": [
+      "Battle-Hardened Grounded Geoshroom"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 3549441,
+     "enemies": [
+      "Hexadecatonic Battle-Hardened Mandragora"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 4025383,
+     "enemies": [
+      "Battle-Scarred Rock Crab"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "version": "6.6",
+   "open": "2026-06-16",
+   "close": "2026-07-16",
+   "blessing": {
+    "name": "Frost-Surging Moon",
+    "text": "When an off-field character triggers Cryo-related reactions to opponents, a shockwave will be released at the opponent's position, dealing True DMG. This effect can be triggered once every 3.5s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 4338012,
+     "enemies": [
+      "Hydro Hilichurl Rogue",
+      "Thundering Wayob Manifestation",
+      "Veteran Tainted Water-Splitting Phantasm"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 4038153,
+     "enemies": [
+      "Secret Source Automaton: Hunter-Seeker",
+      "Secret Source Automaton: Configuration Device"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 4368797,
+     "enemies": [
+      "Abyss Lector: Violet Lightning",
+      "Primo Geovishap"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 4364674,
+     "enemies": [
+      "Mirror Maiden",
+      "Solitary Suanni"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 5954236,
+     "enemies": [
+      "Watcher: Fallen Vigil"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 3535576,
+     "enemies": [
+      "Wayward Hermetic Spiritspeaker"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "version": "6.7",
+   "open": "2026-07-16",
+   "close": "2026-08-16",
+   "blessing": {
+    "name": "Ice-Surging Moon",
+    "text": "When the active character deals Cryo DMG to opponents with Charged Attacks, their attacks will unleash a shockwave at the opponent's position that deals True DMG. This can trigger once every 3s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 2930148,
+     "enemies": [
+      "Thundering Wayob Manifestation",
+      "Gleaming Charge: Frostnight Scion"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 3852879,
+     "enemies": [
+      "Wilderness Hunter",
+      "Maguu Kenki"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 3904690,
+     "enemies": [
+      "Ruin Drake: Earthguard",
+      "Aeonblight Drake"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 3630791,
+     "enemies": [
+      "Grounded Geoshroom",
+      "Grounded Hydroshroom",
+      "Jadeplume Terrorshroom"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 4469006,
+     "enemies": [
+      "Battle-Hardened Precursor's Secret Source Matrix of Overseer Network"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 2578890,
+     "enemies": [
+      "Iktomisaurus Warrior: Icy Tidebearer",
+      "Battle-Hardened Pipilpan Idol"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "version": "7.0",
+   "open": "2026-08-16",
+   "close": "2026-09-16",
+   "blessing": {
+    "name": "Luster-Piercing Moon",
+    "text": "While the active character is inside a Polestar Field, when they deal DMG to opponents, their attacks will unleash a shockwave at the opponent's position that deals True DMG. This can trigger once every 4s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 3952292,
+     "enemies": [
+      "Ruin Cruiser",
+      "Ruin Scout",
+      "Perpetual Mechanical Array"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 3747864,
+     "enemies": [
+      "Construction Specialist Mek - Pneuma",
+      "Icewind Suite: Nemesis of Coppelius"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 6524960,
+     "enemies": [
+      "Chimeric Horned Bear",
+      "Chimeric Winged Lion"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 2161208,
+     "enemies": [
+      "Cryo Abyss Mage",
+      "Iniquitous Baptist - Invoker of Fire, Frost, and Fulmination"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 5334976,
+     "enemies": [
+      "Battle-Hardened Chimeric Volkodlak Archer"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 7071152,
+     "enemies": [
+      "Secret Source Automaton: Hunter-Seeker",
+      "Gluttonous Yumkasaur Mountain King"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "version": "7.0",
+   "open": "2026-09-16",
+   "close": "2026-10-16",
+   "blessing": {
+    "name": "Cascading Moon",
+    "text": "When a character deals Swirl or Stellar Swirl DMG to an opponent, a shockwave will be unleashed at the opponent's position, dealing True DMG. This effect can be triggered once every 4s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 3452578,
+     "enemies": [
+      "Battle-Hardened Chimeric Burrowbeast"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 4069529,
+     "enemies": [
+      "Wilderness Exile",
+      "Battle-Hardened Fireblade Shock Trooper"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 5986943,
+     "enemies": [
+      "Immortal Construct"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 6719926,
+     "enemies": [
+      "Fisher of Hidden Depths",
+      "Lord of the Hidden Depths: Whisperer of Nightmares"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 5767841,
+     "enemies": [
+      "Battle-Hardened Domovoy Sculptor"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 2145122,
+     "enemies": [
+      "Battle-Hardened Lightkeeper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "version": "7.1",
+   "open": "2026-10-16",
+   "close": "2026-11-16",
+   "blessing": {
+    "name": "Stardread Moon",
+    "text": "When a character triggers a Superconduct, Stellar-Conduct, Cryo Swirl, Stellar Swirl, Frozen, or Shatter reaction on an opponent, or deals Stellar-Conduct or Stellar Swirl DMG to an opponent, a shockwave will be unleashed at the opponent's position, dealing True DMG. This effect can be triggered once every 2s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 1165335,
+     "enemies": [
+      "Battle-Hardened Chimeric Volkodlak Archer"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 863143,
+     "enemies": [
+      "Iniquitous Baptist - Caller of Flood, Flame, and Fulmination",
+      "Shadowy Husk: Standard Bearer",
+      "Shadowy Husk: Defender"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 824009,
+     "enemies": [
+      "Radiant Moonfly"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 1365795,
+     "enemies": [
+      "Battle-Hardened Elite Treasure Hoarder"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 1430082,
+     "enemies": [
+      "Chimeric Winged Lion"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 1370390,
+     "enemies": [
+      "Secret Source Automaton: Overseer Device"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "version": "7.2",
+   "open": "2026-11-16",
+   "close": "2026-12-16",
+   "blessing": {
+    "name": "Resounding Moon",
+    "text": "When a character triggers Superconduct or Stellar-Conduct reaction on an opponent, they gain 1 stack count, and when the stack count reaches 3, a shockwave is unleashed at the opponent's position, dealing True DMG and consuming all stack counts at the same time. Up to 1 stack count can be gained every 0.1s. A shockwave can be unleashed this way every 4s."
+   },
+   "secondsFor3Stars": 180,
+   "halves": [
+    {
+     "chamber": 1,
+     "half": 1,
+     "level": 95,
+     "hp": 5596811,
+     "enemies": [
+      "Battle-Hardened Prism Slime"
+     ]
+    },
+    {
+     "chamber": 1,
+     "half": 2,
+     "level": 95,
+     "hp": 1317431,
+     "enemies": [
+      "Wavebinder"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 1,
+     "level": 98,
+     "hp": 1133012,
+     "enemies": [
+      "Frostnight Herra"
+     ]
+    },
+    {
+     "chamber": 2,
+     "half": 2,
+     "level": 98,
+     "hp": 988811,
+     "enemies": [
+      "Guardian Blade of Drifting Snow"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 1,
+     "level": 100,
+     "hp": 1164660,
+     "enemies": [
+      "Radiant Moongecko"
+     ]
+    },
+    {
+     "chamber": 3,
+     "half": 2,
+     "level": 100,
+     "hp": 887360,
+     "enemies": [
+      "Perpetual Mechanical Array"
+     ]
+    }
+   ]
+  }
+ ],
+ "stygian": [
+  {
+   "id": 5269001,
+   "version": "5.7",
+   "bosses": [
+    {
+     "name": "Hydro Tulpa",
+     "title": "Hydro Tulpa: Turbulent Vortex",
+     "fearless": 7658830,
+     "dire": 17260005,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Cryo"
+      },
+      {
+       "kind": "element",
+       "name": "Hydro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Twin Half-Tulpas",
+      "Torrential Flurry"
+     ]
+    },
+    {
+     "name": "Lava Dragon Statue",
+     "title": "Lava Dragon Statue: Blazing Flame",
+     "fearless": 5690637,
+     "dire": 11183934,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Dendro"
+      },
+      {
+       "kind": "element",
+       "name": "Pyro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Dual Pyroclast",
+      "Cooldown Effect",
+      "Roiling Agglomeration"
+     ]
+    },
+    {
+     "name": "Secret Source Automaton",
+     "title": "Secret Source Automaton: Overseer Device - Obliterator Panoply",
+     "fearless": 7606009,
+     "dire": 14916723,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Preemptive Sweeper Mode",
+      "Forced Counterstrike Mode",
+      "Damage-Resistant Structure"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269002,
+   "version": "5.8",
+   "bosses": [
+    {
+     "name": "Tenebrous Papilla",
+     "title": "Tenebrous Papilla: Shadow Void Transfiguration",
+     "fearless": 6419729,
+     "dire": 11168066,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "High-frequency Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Nightsoul-aligned DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Tenebrous Mimesis",
+      "Attrition Assault",
+      "Shadow Void Aegis",
+      "Hatefully Beseech the Dark"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Tent Tortoise",
+     "title": "Battle-Hardened Tent Tortoise: Thunderous Aegis",
+     "fearless": 6350005,
+     "dire": 13283708,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Low-frequency DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "High-frequency DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.699999988079071,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.5
+     },
+     "mechanics": [
+      "Thunderthorn Ward",
+      "Thunderous Attrition"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Pipilpan Idol",
+     "title": "Battle-Hardened Pipilpan Idol: Hundred Deceptions",
+     "fearless": 6254996,
+     "dire": 10200307,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Shields"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Hat Show",
+      "Hat Denial"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269003,
+   "version": "6.0",
+   "bosses": [
+    {
+     "name": "Aeonblight Drake",
+     "title": "Aeonblight Drake: Annihilation Configuration",
+     "fearless": 6004430,
+     "dire": 13909262,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Multi Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Single Elemental DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.699999988079071
+     },
+     "mechanics": [
+      "Emergency Countermeasures",
+      "Multi-Combat Mechanics",
+      "Core Armor Compartment"
+     ]
+    },
+    {
+     "name": "Battle-Scarred Rock Crab",
+     "title": "Battle-Scarred Rock Crab: One Million Blasts",
+     "fearless": 5833716,
+     "dire": 10053991,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Cryo"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Stoneborne Seeds",
+      "Flammable Hermit",
+      "Almighty Tsarly Bombardment"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Fireblade Shock Trooper",
+     "title": "Battle-Hardened Fireblade Shock Trooper: Forlorn Hope",
+     "fearless": 9232639,
+     "dire": 17195518,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Electro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": -0.20000000298023224
+     },
+     "mechanics": [
+      "Multi-Shield",
+      "Thundering Barrage",
+      "Emergency Power Surge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269004,
+   "version": "6.1",
+   "bosses": [
+    {
+     "name": "Frostnight Herra",
+     "title": "Frostnight Herra: Hatred and Rage",
+     "fearless": 7996108,
+     "dire": 12718649,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "High-frequency Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Multi Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Lunar Reaction DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Gloomveiled",
+      "Purest Moonglow"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Lightkeeper",
+     "title": "Battle-Hardened Lightkeeper: Mourning Echoes",
+     "fearless": 3307214,
+     "dire": 8109043,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Moonsign: Ascendant Gleam"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Wandering Lament",
+      "Grief-Stricken",
+      "Exiles Surge"
+     ]
+    },
+    {
+     "name": "Veteran Frost Operative",
+     "title": "Veteran Frost Operative: Bloodsoaked Blade",
+     "fearless": 7135813,
+     "dire": 13969549,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Bond of Life"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Shield"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.5,
+      "geo": 0.10000000149011612,
+      "physical": -0.20000000298023224
+     },
+     "mechanics": [
+      "Rapid Kill",
+      "Bloody Pursuit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269005,
+   "version": "6.2",
+   "bosses": [
+    {
+     "name": "Iniquitous Baptist",
+     "title": "Iniquitous Baptist: Resonant Wrath",
+     "fearless": 5213725,
+     "dire": 10902915,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Elemental Ward: Frenzied Chaos"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Iktomisaurus",
+     "title": "Battle-Hardened Iktomisaurus: Frostbound Resolve",
+     "fearless": 4344257,
+     "dire": 7972064,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Cryo"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Ranged"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Crowd-control"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Melee"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Sonic Shockwave: Sonorous Sequence",
+      "Frosthail Execution: Sweeping Strike",
+      "Disruption Vortex"
+     ]
+    },
+    {
+     "name": "Experimental Field Generator",
+     "title": "Experimental Field Generator: Extreme Potential",
+     "fearless": 13231421,
+     "dire": 23020735,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Plunging-Attack"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.699999988079071,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Gravitational Core: Critical Depth",
+      "Resilient Core"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269006,
+   "version": "6.3",
+   "bosses": [
+    {
+     "name": "Lord of the Hidden Depths",
+     "title": "Lord of the Hidden Depths: Whisperer of Nightmares — Ravager's Edge",
+     "fearless": 12437830,
+     "dire": 23658108,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Lunar Reaction DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Deepdark Shield: Deeproot Blight",
+      "Rift Assault"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Fireblade Shock Trooper",
+     "title": "Battle-Hardened Fireblade Shock Trooper: Forlorn Hope",
+     "fearless": 9232639,
+     "dire": 17195518,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Electro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": -0.20000000298023224
+     },
+     "mechanics": [
+      "Multi-Shield",
+      "Thundering Barrage",
+      "Emergency Power Surge"
+     ]
+    },
+    {
+     "name": "Emperor of Fire and Iron",
+     "title": "Emperor of Fire and Iron: Ordained Conquest",
+     "fearless": 8552749,
+     "dire": 14042886,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Hydro"
+      },
+      {
+       "kind": "element",
+       "name": "Cryo"
+      }
+     ],
+     "res": {
+      "pyro": 0.6000000238418579,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Molten Crown",
+      "Shield Bearers",
+      "Radiant Coronation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269007,
+   "version": "6.4",
+   "bosses": [
+    {
+     "name": "Battle-Hardened Hexadecatonic Mandragora",
+     "title": "Battle-Hardened Hexadecatonic Mandragora: Stormvine",
+     "fearless": 6459516,
+     "dire": 11896648,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Cryo"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Crowd Control"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 1.350000023841858,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Powerful Agglomerated State",
+      "Split State",
+      "Hollow Structure"
+     ]
+    },
+    {
+     "name": "Knuckle Duckle",
+     "title": "Knuckle Duckle: Armored Arsenal",
+     "fearless": 13114773,
+     "dire": 25925712,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Electro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Heavy Duckstruction Mode",
+      "Low-Resistance Stamping Devices",
+      "Fast Frequency-Hopping System"
+     ]
+    },
+    {
+     "name": "Secret Source Automaton",
+     "title": "Secret Source Automaton: Overseer Device - Obliterator Panoply",
+     "fearless": 7606010,
+     "dire": 14743273,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Preemptive Sweeper Mode",
+      "Forced Counterstrike Mode",
+      "Damage-Resistant Structure"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269008,
+   "version": "6.5",
+   "bosses": [
+    {
+     "name": "Radiant Moongecko",
+     "title": "Radiant Moongecko: Entangled Fangs",
+     "fearless": 10253199,
+     "dire": 20950072,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Geo"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Healing"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.699999988079071,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Vagrant Reverberation",
+      "Unshakable Rock",
+      "Radiant Cocoon"
+     ]
+    },
+    {
+     "name": "Tenebrous Papilla",
+     "title": "Tenebrous Papilla: Shadow Void Transfiguration",
+     "fearless": 6419729,
+     "dire": 11168065,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "High-frequency Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Nightsoul-aligned DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Tenebrous Mimesis",
+      "Attrition Assault",
+      "Shadow Void Aegis",
+      "Hatefully Beseech the Dark"
+     ]
+    },
+    {
+     "name": "Frostnight Herra",
+     "title": "Frostnight Herra: Hatred and Rage",
+     "fearless": 7496352,
+     "dire": 12855408,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "High-frequency Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Multi Elemental DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Lunar Reaction DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Gloomveiled",
+      "Purest Moonglow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269009,
+   "version": "6.6",
+   "bosses": [
+    {
+     "name": "Battle-Hardened Glacial Wolf",
+     "title": "Battle-Hardened Glacial Wolf: Glacial Soul",
+     "fearless": 9996870,
+     "dire": 20201856,
+     "recommended": [],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.5,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Ancestral Wolf Spirit: Manifestation"
+     ]
+    },
+    {
+     "name": "Hydro Tulpa",
+     "title": "Hydro Tulpa: Turbulent Vortex",
+     "fearless": 7658830,
+     "dire": 17260005,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Cryo"
+      },
+      {
+       "kind": "element",
+       "name": "Hydro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Twin Half-Tulpas",
+      "Torrential Flurry"
+     ]
+    },
+    {
+     "name": "The Open-Eyed",
+     "title": "The Open-Eyed: Overbearing Contempt",
+     "fearless": 13586195,
+     "dire": 28537363,
+     "recommended": [],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Oversight of Vigil",
+      "Phenomena's Delirium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269010,
+   "version": "6.7",
+   "bosses": [
+    {
+     "name": "Battle-Hardened Pioneer Secret Source Control Array",
+     "title": "Battle-Hardened Pioneer Secret Source Control Array: Will of the Hive",
+     "fearless": 7541896,
+     "dire": 14480438,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Ranged"
+      },
+      {
+       "kind": "element",
+       "name": "Hydro"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Melee"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Suppression Field: Energy Cycler",
+      "Force Shield",
+      "Detection Device: Pressurized Component"
+     ]
+    },
+    {
+     "name": "Lord of the Hidden Depths",
+     "title": "Lord of the Hidden Depths: Whisperer of Nightmares — Ravager's Edge",
+     "fearless": 12437830,
+     "dire": 23658108,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Lunar Reaction DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Deepdark Shield: Deeproot Blight",
+      "Rift Assault"
+     ]
+    },
+    {
+     "name": "Secret Source Automaton",
+     "title": "Secret Source Automaton: Configuration Device - Lysis Shears",
+     "fearless": 11229712,
+     "dire": 25547593,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Nightsoul's Blessing"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Adaptive Countermeasures: Cold Start",
+      "Boltsphere Cannon: High-Pressure Pumps"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269011,
+   "version": "7.0",
+   "bosses": [
+    {
+     "name": "Chimeric Winged Lion",
+     "title": "Chimeric Winged Lion: Power Overwhelming",
+     "fearless": 10748446,
+     "dire": 23349702,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.5,
+      "anemo": 0.5,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Thundercall: Sturdy Shield",
+      "Galeforce: Fierce Assault"
+     ]
+    },
+    {
+     "name": "Veteran Wind Operative",
+     "title": "Veteran Wind Operative: Treacherous Blade",
+     "fearless": 8068956,
+     "dire": 17506996,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Bond of Life"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Shield"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.5,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": -0.20000000298023224
+     },
+     "mechanics": [
+      "Rapid Kill",
+      "Bloody Pursuit: Treacherous"
+     ]
+    },
+    {
+     "name": "Knuckle Duckle",
+     "title": "Knuckle Duckle: Armored Arsenal",
+     "fearless": 13114774,
+     "dire": 25925713,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Electro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Heavy Duckstruction Mode",
+      "Low-Resistance Stamping Devices",
+      "Fast Frequency-Hopping System"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269012,
+   "version": "7.1",
+   "bosses": [
+    {
+     "name": "Battle-Hardened Domovoy Sculptor",
+     "title": "Battle-Hardened Domovoy Sculptor: Gale Hewing",
+     "fearless": 13828562,
+     "dire": 32733500,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Stellar Glimmer"
+      },
+      {
+       "kind": "element",
+       "name": "Anemo"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.30000001192092896,
+      "cryo": 0.30000001192092896,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Big-Mouthed Jack Frost",
+      "Creative Frenzy"
+     ]
+    },
+    {
+     "name": "Secret Source Automaton",
+     "title": "Secret Source Automaton: Overseer Device - Obliterator Panoply",
+     "fearless": 7606010,
+     "dire": 14743274,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Preemptive Sweeper Mode",
+      "Forced Counterstrike Mode",
+      "Damage-Resistant Structure"
+     ]
+    },
+    {
+     "name": "Guardian Blade of Drifting Snow",
+     "title": "Guardian Blade of Drifting Snow: Endless Reverberation",
+     "fearless": 10335042,
+     "dire": 21871487,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Stellar Glimmer"
+      },
+      {
+       "kind": "element",
+       "name": "Electro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.5,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Ice Coffin: Twinned Crystal Lattice",
+      "Ice Coffin: Warped Crystal Lattice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269013,
+   "version": "7.2",
+   "bosses": [
+    {
+     "name": "Wavebinder",
+     "title": "Wavebinder: Stormfang",
+     "fearless": 15310194,
+     "dire": 33517378,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Stellar Glimmer"
+      },
+      {
+       "kind": "element",
+       "name": "Electro"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.699999988079071,
+      "dendro": 0.10000000149011612,
+      "electro": -0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Courage Against the Cold: Hearty Draught",
+      "Valiant Assault"
+     ]
+    },
+    {
+     "name": "Emperor of Fire and Iron",
+     "title": "Emperor of Fire and Iron: Ordained Conquest",
+     "fearless": 8552749,
+     "dire": 14042886,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Hydro"
+      },
+      {
+       "kind": "element",
+       "name": "Cryo"
+      }
+     ],
+     "res": {
+      "pyro": 0.6000000238418579,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Molten Crown",
+      "Shield Bearers",
+      "Radiant Coronation"
+     ]
+    },
+    {
+     "name": "Radiant Moongecko",
+     "title": "Radiant Moongecko: Entangled Fangs",
+     "fearless": 10253198,
+     "dire": 20950072,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Geo"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Healing"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.699999988079071,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Vagrant Reverberation",
+      "Unshakable Rock",
+      "Radiant Cocoon"
+     ]
+    }
+   ]
+  }
+ ]
+}

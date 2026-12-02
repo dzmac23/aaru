@@ -579,3 +579,11 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 @media (max-width: 480px) { .improve-priorities li { grid-template-columns: 1fr; } .improve-priorities li > .small { grid-column: 1; } }
 .improve-how { margin: 0.5rem 0 0.75rem; }
 .improve-how summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+
+/* How does this team stack up? (benchmarks/StackUp.tsx) */
+.stackup-list { list-style: none; padding: 0; margin: 0 0 0.5rem; }
+.stackup-list li { padding: 0.45rem 0; border-bottom: 1px solid #ffffff0d; }
+.stackup-list.compact li { padding: 0.25rem 0; }
+.stackup-table td, .stackup-table th { vertical-align: top; }
+.link-button { background: none; border: none; padding: 0; color: var(--accent, #6cc6ff); text-decoration: underline; cursor: pointer; font: inherit; }
+.link-button:disabled { opacity: 0.6; cursor: default; }
