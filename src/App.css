@@ -569,5 +569,13 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 /* What should I improve? (improve/ImproveSection.tsx) */
 .improve-progress { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .improve-progress progress { flex: 1; min-width: 8rem; }
-.improve-table td:last-child { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.improve-chip { cursor: default; }
+.improve-headline { font-size: 1.05rem; margin: 0.25rem 0 0.75rem; }
+.improve-heading { margin: 1rem 0 0.35rem; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+.improve-top .source-head { justify-content: space-between; }
+.improve-value { font-variant-numeric: tabular-nums; font-weight: 600; }
+.improve-priorities { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.improve-priorities li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.1rem 0.75rem; padding: 0.45rem 0; border-bottom: 1px solid #ffffff0d; }
+.improve-priorities li > .small { grid-column: 2; }
+@media (max-width: 480px) { .improve-priorities li { grid-template-columns: 1fr; } .improve-priorities li > .small { grid-column: 1; } }
+.improve-how { margin: 0.5rem 0 0.75rem; }
+.improve-how summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
