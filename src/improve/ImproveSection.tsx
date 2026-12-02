@@ -16,13 +16,13 @@ type State =
 const cache = new Map<string, Extract<State, { status: 'done' }>>();
 
 const signed = (x: number, digits = 1) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}%`;
-/** A gain worth showing: clear of the noise, and at least 0.05% (shown as ±0.1% or more). */
-const shows = (g: Gain) => g.clear && Math.abs(g.percent) >= 0.05;
+/** A gain worth listing: clear of the noise, and at least 0.2% team DPS per roll. */
+const WORTH = 0.2;
+const shows = (g: Gain) => g.clear && Math.abs(g.percent) >= WORTH;
 
 export function ImproveSection({ config }: { config: string }) {
   const [state, setState] = useState<State>(() => cache.get(config) ?? { status: 'idle' });
   const characters = configCharacters(config);
-  const versions = 1 + characters.length * ROLLS.length;
 
   const start = async () => {
     const list = variants(config);
@@ -42,13 +42,17 @@ export function ImproveSection({ config }: { config: string }) {
 
   return (
     <div className="improve">
-      <p className="muted small">
-        Tries one more average substat roll ({ROLLS.map((r) => `${r.label} ${r.shown}`).join(', ')}) on each character, on the same {FIGHTS} fights as
-        the team as it is, and shows how much team DPS each adds. It counts everything gcsim does: passives that turn one stat into another,
-        Energy Recharge that makes bursts ready sooner, reactions.
-      </p>
+      {state.status !== 'done' && (
+        <p className="muted small">Find out which substat rolls would add the most team DPS, for each character. Takes a few seconds.</p>
+      )}
       {state.status === 'idle' && (
-        <button onClick={start}>Find out ({versions * FIGHTS} fights)</button>
+        <>
+          <button onClick={start}>Find out</button>
+          <details className="improve-how">
+            <summary>How this works</summary>
+            <HowItWorks />
+          </details>
+        </>
       )}
       {state.status === 'running' && (
         <div className="improve-progress">
@@ -73,55 +77,93 @@ export function ImproveSection({ config }: { config: string }) {
 }
 
 function ImproveResults({ gains, characters, onAgain }: { gains: Gain[]; characters: string[]; onAgain: () => void }) {
-  const best = gains.filter((g) => shows(g) && g.percent > 0).sort((a, b) => b.percent - a.percent).slice(0, 3);
+  const helpful = gains.filter((g) => shows(g) && g.percent > 0).sort((a, b) => b.percent - a.percent);
+  const top = helpful.slice(0, 5);
+  const max = top[0]?.percent ?? 1;
+  // Characters in order of their best roll: who to invest in first.
+  const best = (c: string) => helpful.find((g) => g.character === c)?.percent ?? 0;
+  const order = [...characters].sort((a, b) => best(b) - best(a));
+  const short = (g: Gain) => (g.roll.stat === 'em' ? 'EM' : g.roll.stat === 'er' ? 'Energy Recharge' : g.roll.label);
   return (
     <>
-      {best.length > 0 ? (
-        <p>
-          <strong>Best rolls:</strong>{' '}
-          {best.map((g, i) => (
-            <span key={`${g.character}-${g.roll.stat}`}>
-              {i > 0 && ' · '}
-              {characterName(g.character)}'s {g.roll.label} ({signed(g.percent)})
-            </span>
-          ))}
+      {top.length ? (
+        <p className="improve-headline">
+          Best upgrade: <strong>{characterName(top[0].character)}'s {top[0].roll.label}</strong>. One more roll adds about{' '}
+          <strong>{signed(top[0].percent)}</strong> team DPS.
         </p>
       ) : (
-        <p>No single roll makes a clear difference: every gain is within the noise of {FIGHTS} fights.</p>
+        <p className="improve-headline">No single roll makes a clear difference for this team.</p>
       )}
-      <table className="improve-table">
-        <thead>
-          <tr>
-            <th>Character</th>
-            <th>One more roll of… (team DPS added)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {characters.map((c) => (
-            <tr key={c}>
-              <td>{characterName(c)}</td>
-              <td>
-                {gains
-                  .filter((g) => g.character === c)
-                  .sort((a, b) => b.percent - a.percent)
-                  .map((g) => (
-                    <span key={g.roll.stat} className={`chip improve-chip${shows(g) ? '' : ' muted'}`} title={`${signed(g.percent, 2)} ± ${g.margin.toFixed(2)}%`}>
-                      {g.roll.label} {shows(g) ? signed(g.percent) : '~0'}
+
+      {top.length > 1 && (
+        <>
+          <h4 className="improve-heading">Top upgrades (one roll each)</h4>
+          <ul className="sources improve-top">
+            {top.map((g) => (
+              <li key={`${g.character}-${g.roll.stat}`}>
+                <div className="source-head">
+                  <span>
+                    {characterName(g.character)} · <strong>{g.roll.label}</strong>
+                  </span>
+                  <span className="improve-value">{signed(g.percent)}</span>
+                </div>
+                <div className="bar thin" style={{ '--c': 'var(--accent, #6cc6ff)' } as React.CSSProperties}>
+                  <span style={{ width: `${(g.percent / max) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h4 className="improve-heading">What each character wants most</h4>
+      <ul className="improve-priorities">
+        {order.map((c) => {
+          const wants = helpful.filter((g) => g.character === c);
+          const rest = gains.filter((g) => g.character === c && !wants.includes(g));
+          return (
+            <li key={c}>
+              <strong>{characterName(c)}</strong>
+              <span>
+                {wants.length ? (
+                  wants.map((g, i) => (
+                    <span key={g.roll.stat} title={`${signed(g.percent, 2)} ± ${g.margin.toFixed(2)}%`}>
+                      {i > 0 && <span className="muted"> › </span>}
+                      {short(g)} <span className="muted small">{signed(g.percent)}</span>
                     </span>
-                  ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted small">
-        "~0" means under 0.05%, or too small to tell apart from luck in {FIGHTS} fights. Hover or long-press a gain for its margin (about 95%
-        sure). CRIT Rate is the hardest to pin down, since crits are random hit by hit. A roll's value changes as stats change: after a few
-        rolls, run this again.
-      </p>
+                  ))
+                ) : (
+                  <span className="muted">No roll makes a clear difference</span>
+                )}
+              </span>
+              {wants.length > 0 && rest.length > 0 && <span className="muted small">Barely matters: {rest.map(short).join(', ')}</span>}
+            </li>
+          );
+        })}
+      </ul>
+
+      <details className="improve-how">
+        <summary>How this works</summary>
+        <HowItWorks />
+        <p className="muted small">
+          Gains under {WORTH}% team DPS per roll, or too small to tell apart from luck in {FIGHTS} fights, count as "barely matters". Hover or long-press a gain for its
+          margin (about 95% sure). CRIT Rate is the hardest to pin down, since crits are random hit by hit. A roll's value changes as stats
+          change: after a few rolls, run this again.
+        </p>
+      </details>
       <button className="secondary small-button" onClick={onAgain}>
         Run it again
       </button>
     </>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <p className="muted small">
+      For each character, the app adds one average substat roll ({ROLLS.map((r) => `${r.label} ${r.shown}`).join(', ')}) and replays the same{' '}
+      {FIGHTS} fights as the team as it is, so the difference isn't luck. It counts everything gcsim does: passives that turn one stat into
+      another, Energy Recharge making bursts ready sooner, reactions.
+    </p>
   );
 }
