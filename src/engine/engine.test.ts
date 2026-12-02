@@ -14,6 +14,7 @@ import { energyTargets, standInRotation, type EnergyFight } from '../energy/ener
 import { placeholderTeam } from '../team/placeholderTeam.testutil';
 import { getBaseline, snapshotConfig, solveArtifacts, statsFromSnapshot } from '../team/baseline';
 import { interpolateStats } from '../team/level';
+import { FIGHTS, gains, randomSeeds, variants, withRoll } from '../improve/improve';
 import { type Slot } from '../team/model';
 
 const engineDir = resolve('public/gcsim');
@@ -306,6 +307,28 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     // Three Elemental Bursts give 3 Blades of Resounding Thunder: the next Charged Attack is Detonate.
     expect(log()).toContain('Detonate (Lightning)');
     expect(log(false)).not.toContain('Detonate');
+  });
+
+  it('measures what one more substat roll adds on the same fights ("What should I improve?")', () => {
+    const built = buildConfig(placeholderTeam(data), data, rotation, table, DEFAULT_SETTINGS, 1);
+    const config = built.config!;
+    const seeds = randomSeeds(FIGHTS);
+    const dps = (cfg: string) => JSON.parse(fightDps(cfg, seeds.join(','))).dps as number[];
+    const t0 = performance.now();
+    const base = dps(config);
+    const seconds = (performance.now() - t0) / 1000;
+    // The same seeds play the same fights.
+    expect(dps(config)).toEqual(base);
+    expect(base).toHaveLength(FIGHTS);
+    // Neuvillette (C0, the main damage dealer): one more CRIT DMG roll is a clear gain; a DEF% roll
+    // does nothing for him.
+    const neuv = variants(config).filter((v) => v.character === 'neuvillette');
+    const cd = neuv.find((v) => v.roll.stat === 'cd')!;
+    const def = neuv.find((v) => v.roll.stat === 'def%')!;
+    const [gCd, gDef] = gains(base, [dps(withRoll(config, 'neuvillette', cd.roll)), dps(withRoll(config, 'neuvillette', def.roll))], [cd, def]);
+    expect(gCd.clear && gCd.percent > 0.5).toBe(true);
+    expect(Math.abs(gDef.percent)).toBeLessThan(0.05);
+    console.log(`fightDps: ${FIGHTS} fights in ${seconds.toFixed(2)} s; CRIT DMG roll on Neuvillette ${gCd.percent.toFixed(2)}% ± ${gCd.margin.toFixed(2)}`);
   });
 
   it("runs Mavuika's Finisher (F) at the end of her bike Charged Attacks", () => {

@@ -87,6 +87,12 @@ async function handle(req: WorkerRequest): Promise<Omit<Extract<WorkerReply, { o
         }),
       };
     }
+    case 'fightDps': {
+      if (typeof fightDps !== 'function') throw new EngineError('This engine is too old for this: reload the app to update it.');
+      const out = fightDps(req.config, req.seeds.join(','));
+      throwIfError(out);
+      return { dps: JSON.parse(out).dps as number[] };
+    }
     case 'tryFights': {
       throwIfError(initializeWorker(req.config));
       let failures = 0;
