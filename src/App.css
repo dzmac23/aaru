@@ -565,3 +565,9 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 /* The "quest done" switch under a character's constellation (team/quests.ts). */
 .quest-check { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 .quest-check input { width: auto; margin: 0; }
+
+/* What should I improve? (improve/ImproveSection.tsx) */
+.improve-progress { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.improve-progress progress { flex: 1; min-width: 8rem; }
+.improve-table td:last-child { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.improve-chip { cursor: default; }

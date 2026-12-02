@@ -35,7 +35,7 @@ check and the Library say they're experimental.
 
 | Patch | What it adds | Why |
 | --- | --- | --- |
-| `wasm-energy.patch` | `energyNeeded(config, seed)` in the browser engine (`cmd/wasm/main.go`): one fight with gcsim's `ignore_burst_energy`, returning for every burst the particle energy before Energy Recharge, flat energy (both by source), the burst's cost and the character's ER | The Setup screen's Energy Recharge targets (`src/energy`). It measures energy the way gcsim's substat optimizer does (`pkg/optimization/optstats/energy_stats.go`), but per burst and fast enough to update live (gcsim's replay logs are about 50 times slower). It doesn't change anything else in the engine. |
+| `wasm-energy.patch` | `fightDps(config, seeds)` (each fight's team DPS for chosen seeds, for What should I improve?) and `energyNeeded(config, seed)` in the browser engine (`cmd/wasm/main.go`): one fight with gcsim's `ignore_burst_energy`, returning for every burst the particle energy before Energy Recharge, flat energy (both by source), the burst's cost and the character's ER | The Setup screen's Energy Recharge targets (`src/energy`). It measures energy the way gcsim's substat optimizer does (`pkg/optimization/optstats/energy_stats.go`), but per burst and fast enough to update live (gcsim's replay logs are about 50 times slower). It doesn't change anything else in the engine. |
 
 ## How they're used
 

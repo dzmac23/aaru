@@ -168,6 +168,52 @@ export class SimPool {
     );
   }
 
+  /**
+   * Runs every config on the same fights (one per seed) and returns each config's team DPS per
+   * fight: dps[config][fight]. The same seeds give the same random events, so differences between
+   * the configs aren't luck. Spread over the sim workers in small batches; Cancel stops it.
+   */
+  async pairedDps(configs: string[], seeds: string[], onProgress: (done: number, total: number) => void, batch = 5): Promise<number[][]> {
+    if (this.abort) throw new Error('A simulation is already running');
+    const aborted = new Promise<never>((_, reject) => {
+      this.abort = (error) => {
+        this.stop(error);
+        reject(error);
+      };
+    });
+    const work = async () => {
+      await this.start();
+      await this.aggregator!.call({ type: 'validate', config: configs[0] });
+      const tasks: { c: number; from: number }[] = [];
+      for (let c = 0; c < configs.length; c++) for (let from = 0; from < seeds.length; from += batch) tasks.push({ c, from });
+      const dps = configs.map(() => new Array<number>(seeds.length));
+      let next = 0;
+      let done = 0;
+      const total = configs.length * seeds.length;
+      onProgress(0, total);
+      const loop = async (sim: EngineWorker) => {
+        while (next < tasks.length) {
+          const { c, from } = tasks[next++];
+          const part = seeds.slice(from, from + batch);
+          const r = await sim.call({ type: 'fightDps', config: configs[c], seeds: part });
+          (r.dps ?? []).forEach((v, i) => (dps[c][from + i] = v));
+          done += part.length;
+          onProgress(done, total);
+        }
+      };
+      await Promise.all(this.sims.map(loop));
+      return dps;
+    };
+    const running = work();
+    running.catch(() => {});
+    try {
+      return await Promise.race([running, aborted]);
+    } finally {
+      this.abort = undefined;
+      aborted.catch(() => {});
+    }
+  }
+
   /** Stops the current run. Its run() promise rejects with CancelledError. */
   cancel() {
     this.abort?.(new CancelledError());

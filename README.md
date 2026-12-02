@@ -34,6 +34,7 @@ In the order you use it (the Home screen has the same steps with buttons):
 3. **Results** (one tab with the results, Compare and Run History; summary first, then sections you can fold away; on phones only the key ones start open):
    - With an enemy HP: **time to kill** first (average, how precise it is, fastest and slowest kill, DPS against that HP), a clear warning when some fights hit the time limit, and "Not killed" when none did. Damage over the fight stops at the fastest kill and rotation timing counts loops in each fight's real length.
    - Otherwise: **Team DPS** with the **total damage** over the fight under it, how precise it is ("accurate to about ±…"), the typical spread, and the worst and best fight
+   - **What should I improve?:** tap **Find out** to try one more average substat roll (CRIT DMG 6.6%, CRIT Rate 3.3%, ATK% 5.0%, HP% 5.0%, DEF% 6.2%, EM 20, Energy Recharge 5.5%) on each character and see how much team DPS each adds, best first. Every version of the team plays the same 40 fights (the same random seeds), so even a 1% gain is measured precisely (± about 0.01% in the placeholder team) and takes seconds (29 versions × 40 fights). It includes everything gcsim does: passives that convert stats (Nilou's C6, Xiphos' Moonlight), Energy Recharge making bursts ready sooner, reactions. Gains too small to tell from luck show "~0".
    - **Who does the damage:** each character's share of team damage and of time on field
    - **Time lost:** gcsim's warnings in plain English (who waited, how long, why) and any smaller delays
    - **Rotation timing:** opener and loop length, loops in the fight, a numbered pie chart of one loop, and every turn's time, with turns that vary a lot flagged
@@ -64,8 +65,12 @@ Added during Phase 1 at the owner's request: rotations with a Start of fight, al
 
 ### What's next
 
-- **Phase 2, sheet mode:** a real spreadsheet with formulas, templates from the original workbook (single hit, crit value, substat comparison, reactions, team buffs) and functions that read the current team.
-- **Phase 3, polish:** a buff reference screen with corrections, a scripted data update pipeline, and a documented gcsim upgrade procedure.
+The spreadsheet ("sheet mode") that was planned here is dropped: gcsim answers its templates (single hit, crit value, substat comparison, reactions, team buffs) better, with every buff, reaction and cooldown included. Instead, focused answers built on gcsim:
+
+- **What should I improve?** (done): on Results, what one more substat roll adds per character.
+- **Try alternatives:** rank the weapons (or artifact sets) a character can use in the same team, with the "could be luck" check Compare does.
+- **Why this number?:** tap a damage source in Results to see one hit taken apart from gcsim's fight log (stat, talent %, DMG Bonus, crit, resistance and DEF, active buffs).
+- Keeping the data current with each gcsim release (the update steps above).
 
 ## The placeholder test team
 

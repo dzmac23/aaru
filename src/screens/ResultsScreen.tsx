@@ -2,6 +2,7 @@
 // sections that can be collapsed. Each character keeps its team-slot colour on every chart.
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { ImproveSection } from '../improve/ImproveSection';
 import { Legend, LineChart, PieChart, SegmentedBar, slotClass, type Part, type Slice } from '../components/Charts';
 import { resistPercent, useGameData } from '../data/gameData';
 import { isPlaceholderConfig, PLACEHOLDER_LABEL, PLACEHOLDER_NOTE } from '../placeholder';
@@ -21,6 +22,7 @@ const SOURCES_SHOWN = 10;
 
 const SECTIONS = [
   { id: 'who', title: 'Who does the damage' },
+  { id: 'improve', title: 'What should I improve?' },
   { id: 'time-lost', title: 'Time lost' },
   { id: 'timing', title: 'Rotation timing' },
   { id: 'over-time', title: 'Damage over the fight' },
@@ -109,6 +111,9 @@ export default function ResultsScreen({ run, name, label, onRename, olderRun, on
 
       <Section id="who" title="Who does the damage">
         <WhoDoesTheDamage view={view} />
+      </Section>
+      <Section id="improve" title="What should I improve?">
+        <ImproveSection config={run.config} />
       </Section>
       <Section id="time-lost" title="Time lost">
         <TimeLost view={view} />

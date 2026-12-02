@@ -62,6 +62,8 @@ export type TimingRequest = {
 const TIMING_REPLAYS = 10;
 
 const pool = new SimPool();
+/** The engine workers runs use, for other jobs that need them all (improve/ImproveCard.tsx). */
+export const simPool = pool;
 
 /** A team without the saved stat working (long, and worked out again from the rest anyway). */
 export const stripBaselines = (team: unknown) => (Array.isArray(team) ? team.map((s) => (s && typeof s === 'object' ? { ...s, baseline: undefined } : s)) : team);
