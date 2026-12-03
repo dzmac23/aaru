@@ -15,6 +15,7 @@
 import type { GameData } from '../data/gameData';
 import { characterSnapshot } from '../engine/pool';
 import { slotLines } from './gcsim';
+import { withTravelerGender } from './traveler';
 import { baselineKey, TOTAL_STATS, totalsKey, type Baseline, type Slot, type TotalKey } from './model';
 
 // Positions in gcsim's stat list (pkg/core/attributes/stats.go).
@@ -24,6 +25,10 @@ const ELEMENT_INDEX: Record<string, number> = { Pyro: 12, Hydro: 13, Cryo: 14, E
 /** A one-character config whose snapshot is that character's stats at the start of a fight. */
 export function snapshotConfig(slot: Slot, data: GameData, withStats: boolean): string {
   const key = data.character.get(slot.character!)!.gcsim_key!;
+  return withTravelerGender(snapshotLines(slot, data, withStats, key), [slot], data);
+}
+
+function snapshotLines(slot: Slot, data: GameData, withStats: boolean, key: string): string {
   return [
     ...slotLines(slot, data, withStats),
     'options iteration=1 duration=1 swap_delay=12;',

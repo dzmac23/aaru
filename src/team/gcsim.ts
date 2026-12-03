@@ -10,6 +10,7 @@ import { mechanicsProblems } from './mechanics';
 import type { GameData } from '../data/gameData';
 import { artifactsFromTotals, levelToGcsim, TOTAL_STATS, type ArtifactStatKey, type Slot, type Team } from './model';
 import { questParams } from './quests';
+import { withTravelerGender } from './traveler';
 import { artifactValue } from './stats';
 
 export type TeamProblem = { slot: number; message: string; blocking: boolean };
@@ -122,8 +123,9 @@ export function checkTeam(team: Team, data: GameData): TeamProblem[] {
 
 /** The team part of a gcsim config. Unsupported characters are skipped (see checkTeam). */
 export function teamToGcsim(team: Team, data: GameData): string {
-  return team
+  const lines = team
     .filter((slot) => slot.character && data.character.get(slot.character)?.gcsim_key)
     .flatMap((slot) => slotLines(slot, data))
     .join('\n');
+  return withTravelerGender(lines, team, data);
 }
