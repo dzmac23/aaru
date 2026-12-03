@@ -99,6 +99,14 @@ describe('special characters', () => {
     expect(statements.join(' ')).toMatch(/noelle jump\[silver=1\], high_plunge;.*noelle jump, attack;/);
   });
 
+  it('Mizuki: Fill after her E is fine; Fill without Dreamdrifter gets a tip; attacks after Fill are fine', () => {
+    const team = ['Yumemizuki Mizuki', 'Bennett', 'Furina', 'Xiangling'];
+    expect(check('Mizuki E Q Fill > Bennett E', team)).toEqual([]);
+    expect(check('Mizuki E Fill N3', team)).toEqual([]);
+    expect(levels(check('Mizuki Fill', team))).toEqual(['tip']);
+    expect(levels(check('Mizuki E N3', team))).toEqual(['wait']);
+  });
+
   it('warns when Chasca swaps out mid-ride (gcsim waits), not when she ends it first', () => {
     const team = ['Chasca', 'Bennett', 'Furina', 'Kaedehara Kazuha'];
     expect(levels(check('Chasca E Aim > Bennett E', team))).toEqual(['wait']);
@@ -162,6 +170,11 @@ describe('shorthand: options and statement codes', () => {
     expect(turn('Zibai E N3 E > Bennett E', ['Zibai', 'Bennett']).statements?.[1]).toBe('while .zibai.radiance > 0 && .zibai.radiance < 70 { zibai attack; }');
     expect(turn('Mualani E Fill N', ['Mualani']).statements?.[1]).toBe('while .mualani.nightsoul.state && .mualani.momentum < 3 { mualani walk; }');
     expect(turn('Mualani E M N', ['Mualani']).statements).toEqual(turn('Mualani E Fill N', ['Mualani']).statements);
+    // Mizuki: stay in Dreamdrifter until it ends (her burst is allowed during it).
+    expect(turn('Mizuki E Q Fill > Bennett E', ['Yumemizuki Mizuki', 'Bennett']).statements).toEqual([
+      'yumemizukimizuki skill, burst;',
+      'while .yumemizukimizuki.status.dreamdrifter-state > 0 { wait(6); }',
+    ]);
     expect(turn('Kinich Fill2', ['Kinich']).error).toMatch(/already repeats until it's done/);
     expect(turn('Kirara sE', ['Kirara']).statements).toEqual(['kirara skill[short_hold=1];']);
     expect(turn('Neuvillette sC', ['Neuvillette']).statements).toEqual(['neuvillette charge[short=1];']);

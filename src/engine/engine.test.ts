@@ -331,6 +331,25 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     console.log(`fightDps: ${FIGHTS} fights in ${seconds.toFixed(2)} s; CRIT DMG roll on Neuvillette ${gCd.percent.toFixed(2)}% ± ${gCd.margin.toFixed(2)}`);
   });
 
+  it("keeps Mizuki in Dreamdrifter with Fill, so her skill attacks for its whole length", () => {
+    const hits = (loop: string) => {
+      const team = placeholderTeam(data);
+      team[1] = { ...team[1], character: 'Yumemizuki Mizuki', weapon: data.weapons.find((w) => w.gcsim_key === 'sacrificialjade')!.name };
+      const built = buildConfig(team, data, { opener: '', loop }, table, DEFAULT_SETTINGS, 1);
+      expect(built.problems).toEqual([]);
+      const out = JSON.parse(sample(built.config!, '1'));
+      expect(out.error).toBeUndefined();
+      const first = (out.logs as { event: string; char_index?: number; logs: { abil?: string } }[]).filter(
+        (l) => l.event === 'damage' && l.char_index === 1 && l.logs.abil === 'Dreamdrifter Continuous Attack',
+      );
+      return first.length;
+    };
+    // One loop each in a 20-second fight: swapping straight out ends Dreamdrifter after 1 hit.
+    const swap = hits('Mizuki E > Furina tE d Q > Xilonen E N5 Q > Neuvillette C C C');
+    const fill = hits('Mizuki E Q Fill > Furina tE d Q > Xilonen E N5 Q > Neuvillette C C C');
+    expect(fill).toBeGreaterThan(swap * 3);
+  });
+
   it("runs Mavuika's Finisher (F) at the end of her bike Charged Attacks", () => {
     const team = placeholderTeam(data);
     const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;

@@ -60,6 +60,8 @@ Mavuika: Dx = dash[charge_cancel=1]
 Kinich: Fill = !while .{key}.nightsoul.state && .{key}.nightsoul.points < 20 { {key} attack; }
 Zibai: Fill = !while .{key}.radiance > 0 && .{key}.radiance < 70 { {key} attack; }
 Mualani: Fill = !while .{key}.nightsoul.state && .{key}.momentum < 3 { {key} walk; }
+# Mizuki: stay in Dreamdrifter until it ends (her skill only attacks while she's on the field).
+Yumemizuki Mizuki: Fill = !while .{key}.status.dreamdrifter-state > 0 { wait(6); }
 # Earlier names, still understood.
 Kinich: L = !while .{key}.nightsoul.state && .{key}.nightsoul.points < 20 { {key} attack; }
 Mualani: M = !while .{key}.nightsoul.state && .{key}.momentum < 3 { {key} walk; }
@@ -220,6 +222,8 @@ export const OLD_DEFAULT_TOKEN_TABLES = [
   SPECIAL_CHARACTERS_TABLE,
   FILL_TABLE,
   FINISHER_TABLE,
+  // Before Mizuki's Fill (with Mavuika's Dx).
+  DEFAULT_TOKEN_TABLE.replace('# Mizuki: stay in Dreamdrifter until it ends (her skill only attacks while she\'s on the field).\n' + 'Yumemizuki Mizuki: Fill = !while .{key}.status.dreamdrifter-state > 0 { wait(6); }\n', ''),
 ];
 
 export type TokenTable = {
