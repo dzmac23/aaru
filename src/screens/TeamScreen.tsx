@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { isTravelerKey, travelerOf } from '../team/traveler';
-import { questDone, questFor } from '../team/quests';
+import { questDone, questFor, SKIRK_QUEST, skirkQuestDone } from '../team/quests';
 import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 import { NumberField, Segmented } from '../components/Fields';
 import Picker, { type PickerOption } from '../components/Picker';
@@ -255,6 +255,17 @@ function SlotEditor({
               </p>
             </div>
           )}
+          {quest?.kind === 'traveler' && (
+            <div className="field">
+              <label className="quest-check">
+                <input type="checkbox" checked={skirkQuestDone(slot)} onChange={(e) => set({ skirkQuestDone: e.target.checked ? undefined : false })} />{' '}
+                {SKIRK_QUEST.label}
+              </label>
+              <p className="muted small">
+                {skirkQuestDone(slot) ? `Includes ${SKIRK_QUEST.update}. Untick if you haven't done it yet.` : `Not done: simulated without ${SKIRK_QUEST.update}.`}
+              </p>
+            </div>
+          )}
 
           <div className="field">
             <span className="field-label">Talent levels (base, before C3/C5)</span>
@@ -423,6 +434,7 @@ function TotalsEntry({
   error?: string;
 }) {
   const fromArtifacts = artifactsFromTotals(slot);
+  const key = data.character.get(slot.character!)?.gcsim_key ?? '';
   const label = (key: TotalKey, l: string) => (key === 'elem%' ? `${element} DMG Bonus` : l);
   const show = (v: number, percent: boolean) => (percent ? `${v.toFixed(1)}%` : Math.round(v).toLocaleString());
   return (
@@ -433,6 +445,14 @@ function TotalsEntry({
         counts as artifact stats. Level, constellation, weapon, refinement and sets above must be right. Leave a box empty
         if artifacts add nothing to it.
       </p>
+      {isTravelerKey(key) && (
+        <p className="warn small">
+          For the Traveler, use the in-game character screen, not HoYoLAB: HoYoLAB leaves out the story-quest bonuses (Act VIII's stat bonuses,
+          Skirk's story quest), which the game and gcsim count.
+          {/cryo$/.test(key) &&
+            " The Cryo Traveler's EM includes her A4 (8% of ATK, up to 160), which the screen only updates after you leave the menu and move in the field: refresh it after changing gear."}
+        </p>
+      )}
       <div className="stat-grid">
         {TOTAL_STATS.map((s) => (
           <NumberField
