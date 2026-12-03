@@ -275,7 +275,10 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
       break;
     case 'yumemizukimizuki':
       if (isSkill) set('dd', flag('dd') === true ? false : true);
-      else if (['attack', 'charge', 'jump', 'aim'].includes(a) && flag('dd') === true && !move.conditional) add('wait', `During Dreamdrifter, Mizuki can only dash, walk, burst or cancel with E; this move makes gcsim wait until Dreamdrifter ends.`);
+      else if (isFill(move)) {
+        if (flag('dd') === false) add('tip', `Fill only works while Mizuki is in Dreamdrifter (after her E); here it does nothing.`);
+        set('dd', false);
+      } else if (['attack', 'charge', 'jump', 'aim'].includes(a) && flag('dd') === true && !move.conditional) add('wait', `During Dreamdrifter, Mizuki can only dash, walk, burst or cancel with E; this move makes gcsim wait until Dreamdrifter ends.`);
       break;
     case 'xianyun':
       if (isSkill) set('skill', true);
