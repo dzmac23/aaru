@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadGameData, type GameData } from '../data/gameData';
-import { formatParam, loadLibrary, refinedPassive, scalingLines, type Library } from './library';
+import { formatParam, loadLibrary, refinedPassive, scalingLines, unplacedUpdateTexts, updateTextsFor, type Library } from './library';
 
 let lib: Library;
 let data: GameData;
@@ -55,5 +55,52 @@ describe('the Library', () => {
     expect(refinedPassive(absolution, 1)).toMatch(/^CRIT DMG increased by \*\*20%\*\*/);
     expect(refinedPassive(absolution, 5)).toMatch(/^CRIT DMG increased by \*\*40%\*\*/);
   });
-});
 
+  it('puts each update text under the talent, passive or constellation it changes', () => {
+    expect(updateTextsFor(lib.updates.Venti, 'Normal Attack').map((t) => t.name)).toEqual(['Divine Marksmanship (Normal Attack, after enhancement)']);
+    expect(updateTextsFor(lib.updates.Venti, 'Constellation 2')[0].text).toMatch(/by 24% for 10s/);
+    expect(updateTextsFor(lib.updates.Albedo, 'Ascension 1').map((t) => t.name)).toEqual(['Calcite Might (Ascension Talent, updated)']);
+    // The introduction has no place of its own, so it stays in the update's section.
+    expect(unplacedUpdateTexts(lib.updates.Venti, lib.characters.Venti).map((t) => t.name)).toEqual(["Witch's Eve Rite: Temporal Wind's Eulogy"]);
+    expect(unplacedUpdateTexts(lib.updates.Qiqi, lib.characters.Qiqi).map((t) => t.name)).toEqual(['Radiance: Stellar Glimmer']);
+    // Every Traveler's Act VIII talent stays in its own section.
+    expect(unplacedUpdateTexts(lib.updates['Traveler (Pyro)'], lib.characters['Traveler (Pyro)'])).toHaveLength(1);
+  });
+
+  it('has well-formed hand-written details, each hidden number filed under a real place on the page', () => {
+    expect(Object.keys(lib.details).sort()).toEqual(['Bennett', 'Qiqi', 'Tartaglia', 'Venti']);
+    for (const [name, d] of Object.entries(lib.details)) {
+      const text = lib.characters[name];
+      expect(text, name).toBeDefined();
+      expect(d.role.length, name).toBeGreaterThan(20);
+      expect(d.gives.length, name).toBeGreaterThan(0);
+      const places = new Set([
+        ...text.talents.map((t) => t.kind),
+        ...text.passives.map((p) => p.unlock),
+        ...text.constellations.map((c) => `C${c.level}`),
+        ...(lib.updates[name] ? [lib.updates[name].mechanic] : []),
+      ]);
+      for (const place of Object.keys(d.hidden)) expect(places, `${name}: ${place}`).toContain(place);
+      for (const e of d.effects) {
+        expect(['buff', 'debuff', 'heal', 'energy'], `${name}: ${e.what}`).toContain(e.type);
+        expect(['yes', 'no', 'partly', 'experimental'], `${name}: ${e.what}`).toContain(e.sim);
+        expect(e.from, `${name}: ${e.what}`).toMatch(/^(A1|A4|C[1-6]|Skill|Burst|Passive|Stellar|Hexerei)$/);
+        if (e.sim === 'partly' || e.sim === 'no') expect(e.simNote ?? d.gaps.join(' '), `${name}: ${e.what}`).not.toBe('');
+      }
+    }
+  });
+
+  it('fixes what the old buff list got wrong for the pilot characters', () => {
+    const qiqi = lib.details.Qiqi.effects;
+    // C4 lowers the enemy's ATK: an enemy debuff gcsim doesn't simulate, not a party ATK buff.
+    expect(qiqi.find((e) => e.from === 'C4' && e.type === 'debuff')).toMatchObject({ who: 'Enemies marked by the Talisman', sim: 'no' });
+    // A1's healing bonus was missing.
+    expect(qiqi.find((e) => e.from === 'A1')?.what).toBe('Incoming Healing +20%');
+    // Venti's C2 lowers Anemo RES too, not only Physical.
+    expect(lib.details.Venti.effects.find((e) => e.from === 'C2')?.what).toMatch(/^Anemo and Physical RES/);
+    // Bennett's C6 is for melee weapons, and gcsim gives the Pyro DMG Bonus to everyone.
+    expect(lib.details.Bennett.effects.find((e) => e.from === 'C6')).toMatchObject({ who: 'Sword, Claymore and Polearm users in the field', sim: 'partly' });
+    // Tartaglia had no buffs at all.
+    expect(lib.details.Tartaglia.effects[0].what).toBe('Normal Attack level +1');
+  });
+});

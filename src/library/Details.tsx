@@ -7,7 +7,18 @@ import { experimentalUpdate, updateName } from '../team/experimental';
 import RichText from '../components/RichText';
 import type { ArtifactSet, Character, GameData, Weapon } from '../data/gameData';
 import { interpolateStats } from '../team/level';
-import { refinedPassive, scalingLines, SCALING_GROUP, type Library } from './library';
+import {
+  refinedPassive,
+  scalingLines,
+  SCALING_GROUP,
+  unplacedUpdateTexts,
+  updateTextsFor,
+  type CharacterDetailsData,
+  type CharacterUpdate,
+  type Effect,
+  type HiddenDetail,
+  type Library,
+} from './library';
 
 const stars = (n: number) => '★'.repeat(n);
 /** A stat value as the game shows it: Elemental Mastery flat, everything else as a percentage. */
@@ -65,6 +76,10 @@ export function CharacterDetails({
   const special = character.gcsim_key ? data.special.get(character.gcsim_key) : undefined;
   const scaling = lib.scaling[character.name] ?? {};
   const cons = build?.constellation;
+  const details = lib.details[character.name];
+  const update = lib.updates[character.name];
+  const hidden = (place: string) => <Hidden items={details?.hidden[place]} />;
+  const updated = (place: string) => <UpdatedTexts texts={updateTextsFor(update, place)} update={update} />;
   /** A talent's level for the scaling table: the slot's level plus C3/C5 in compact mode, else the picked one. */
   const levelOf = (kind: string): { level: number; boost: string } => {
     if (!compact || !build?.talents) return { level: talentLevel, boost: '' };
@@ -88,7 +103,10 @@ export function CharacterDetails({
       </div>
       )}
 
-      <UpdateNote character={character} data={data} lib={lib} />
+      {details && <AtAGlance details={details} />}
+      {details && <TeamEffects details={details} cons={cons} />}
+
+      <UpdateNote character={character} data={data} lib={lib} details={details} />
 
       {special && !compact && (
         <div className="special-note">
@@ -167,6 +185,8 @@ export function CharacterDetails({
                       </tbody>
                     </table>
                   )}
+                  {updated(t.kind)}
+                  {hidden(t.kind)}
                 </details>
               );
             })}
@@ -185,6 +205,8 @@ export function CharacterDetails({
                   <strong>{p.name}</strong> <span className="badge">{p.unlock === 'Always' ? 'Always on' : `Unlocks at ${p.unlock}`}</span>
                 </p>
                 <RichText text={p.text} />
+                {updated(p.unlock)}
+                {hidden(p.unlock)}
               </div>
             ))}
           </section>
@@ -198,6 +220,8 @@ export function CharacterDetails({
                   {cons !== undefined && c.level <= cons && <span className="muted small"> · unlocked</span>}
                 </p>
                 <RichText text={c.text} />
+                {updated(`Constellation ${c.level}`)}
+                {hidden(`C${c.level}`)}
               </div>
             ))}
           </section>
@@ -211,9 +235,11 @@ export function CharacterDetails({
  * A Hexerei or Stellar update the game data doesn't have yet: its in-game text where the app has
  * it, and whether gcsim simulates it.
  */
-function UpdateNote({ character, data, lib }: { character: Character; data: GameData; lib: Library }) {
+function UpdateNote({ character, data, lib, details }: { character: Character; data: GameData; lib: Library; details?: CharacterDetailsData }) {
   const update = lib.updates[character.name];
   if (!update) return null;
+  const own = unplacedUpdateTexts(update, lib.characters[character.name]);
+  const placed = update.texts.length - own.length;
   const key = character.gcsim_key ?? '';
   const mech = data.mechanics;
   const simulated =
@@ -230,15 +256,16 @@ function UpdateNote({ character, data, lib }: { character: Character; data: Game
           </>
         )}{' '}
         {update.texts.length
-          ? 'The game data this app uses doesn\'t have it yet, so its in-game text is shown here.'
+          ? `The game data this app uses doesn't have it yet, so its text is shown here${placed ? ', and each updated talent, passive and constellation below shows its new text under the old one' : ''}.`
           : 'The game data this app uses doesn\'t have its text yet, so the passives below are the older ones.'}
       </p>
+      {update.text_source === 'gcsim' && <GcsimWording />}
       <p className={`small ${simulated ? 'ok-text' : 'warn'}`}>
         {simulated
           ? `✔ gcsim simulates it${character.gcsim_patch || mech.experimental[key] ? ' (experimental: this app adds it to gcsim from the in-game text)' : ''}.`
           : `✖ gcsim doesn't simulate it yet, so results with ${character.name} don't include it.`}
       </p>
-      {update.texts.map((t) => (
+      {own.map((t) => (
         <div key={t.name} className="passive">
           <p>
             <strong>{t.name}</strong> <span className="badge">{t.unlock}</span>
@@ -246,6 +273,118 @@ function UpdateNote({ character, data, lib }: { character: Character; data: Game
           <RichText text={t.text} />
         </div>
       ))}
+      <Hidden items={details?.hidden[update.mechanic]} />
+    </section>
+  );
+}
+
+const GcsimWording = () => (
+  <p className="small warn">This wording comes from gcsim's code, not yet checked against the game.</p>
+);
+
+/** An update's new text, under the talent, passive or constellation it changes. */
+function UpdatedTexts({ texts, update }: { texts: { name: string; text: string }[]; update?: CharacterUpdate }) {
+  if (!update || !texts.length) return null;
+  return (
+    <>
+      {texts.map((t) => (
+        <div key={t.name} className="updated-text">
+          <p className="small">
+            <span className="badge gold">{update.mechanic === 'Act VIII' ? 'Act VIII' : `${update.mechanic} update`}</span> <strong>{t.name}</strong>
+          </p>
+          <RichText text={t.text} />
+          {update.text_source === 'gcsim' && <GcsimWording />}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Numbers the in-game text leaves out, from gcsim's code. */
+function Hidden({ items }: { items?: HiddenDetail[] }) {
+  if (!items?.length) return null;
+  return (
+    <div className="hidden-details">
+      <p className="small">
+        <strong>Not in the game text</strong>
+      </p>
+      <ul className="small">
+        {items.map((i) => (
+          <li key={i.text}>
+            {i.text}
+            {i.est && <span className="badge">gcsim's estimate</span>}
+            {i.check && <span className="badge warn-badge">worth checking in-game</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function AtAGlance({ details }: { details: CharacterDetailsData }) {
+  return (
+    <section className="details-section glance">
+      <h3>At a glance</h3>
+      <p>{details.role}</p>
+      <ul className="small">
+        {details.gives.map((g) => (
+          <li key={g}>{g}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const SIM_BADGE: Record<Effect['sim'], { text: string; cls: string } | undefined> = {
+  yes: undefined,
+  no: { text: 'Not simulated', cls: 'warn-badge' },
+  partly: { text: 'gcsim differs', cls: 'warn-badge' },
+  experimental: { text: 'Experimental', cls: 'gold' },
+};
+
+const EFFECT_GROUPS: { title: string; types: Effect['type'][] }[] = [
+  { title: 'Buffs', types: ['buff'] },
+  { title: 'On enemies', types: ['debuff'] },
+  { title: 'Healing and Energy', types: ['heal', 'energy'] },
+];
+
+/** Every buff, debuff, heal and Energy effect in one list, grouped; constellations above the slot's are dimmed. */
+function TeamEffects({ details, cons }: { details: CharacterDetailsData; cons?: number }) {
+  return (
+    <section className="details-section">
+      <h3>Buffs, debuffs, healing and Energy</h3>
+      {EFFECT_GROUPS.map((g) => {
+        const rows = details.effects.filter((e) => g.types.includes(e.type));
+        if (!rows.length) return null;
+        return (
+          <div key={g.title} className="effect-group">
+            <p className="muted small effect-group-title">{g.title}</p>
+            <ul className="effects">
+              {rows.map((e, i) => {
+                const level = /^C(\d)$/.exec(e.from)?.[1];
+                const locked = cons !== undefined && level !== undefined && Number(level) > cons;
+                const badge = SIM_BADGE[e.sim];
+                return (
+                  <li key={i} className={`effect${locked ? ' locked' : ''}`}>
+                    <p>
+                      <span className="badge cons-badge">{e.from}</span> <strong>{e.what}</strong>
+                      {badge && <span className={`badge sim-badge ${badge.cls}`}>{badge.text}</span>}
+                    </p>
+                    <p className="muted small">{[e.who, e.lasts, e.often].filter(Boolean).join(' · ')}</p>
+                    {e.needs && <p className="small">Needs: {e.needs}</p>}
+                    {e.simNote && <p className="small warn">{e.simNote}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+      {details.gaps.length > 0 && (
+        <p className="small warn">
+          <strong>Not simulated:</strong> {details.gaps.join(' ')}
+        </p>
+      )}
     </section>
   );
 }
