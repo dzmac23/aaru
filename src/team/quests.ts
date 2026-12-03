@@ -42,8 +42,18 @@ export function questFor(key: string | null | undefined): Quest | undefined {
 /** Whether the slot's quest counts as done (the default, as gcsim assumes). */
 export const questDone = (slot: Pick<Slot, 'questDone'>) => slot.questDone !== false;
 
-/** The +params=[…] gcsim gets for the slot: the update off when the quest isn't done. */
-export function questParams(slot: Pick<Slot, 'questDone'>, key: string | null | undefined): string {
+/**
+ * The Traveler's second story bonus: Skirk's story quest (Crystallina Chapter: Act I) gives +15
+ * Elemental Mastery, +7 base ATK and +50 base HP. gcsim adds it by default (skirk_story_buff).
+ */
+export const SKIRK_QUEST = { param: 'skirk_story_buff', label: "Skirk's story quest done", update: '+15 Elemental Mastery, +7 base ATK and +50 base HP (Crystallina Chapter: Act I)' };
+export const skirkQuestDone = (slot: Pick<Slot, 'skirkQuestDone'>) => slot.skirkQuestDone !== false;
+
+/** The +params=[…] gcsim gets for the slot: each update off when its quest isn't done. */
+export function questParams(slot: Pick<Slot, 'questDone' | 'skirkQuestDone'>, key: string | null | undefined): string {
   const quest = questFor(key);
-  return quest && !questDone(slot) ? ` +params=[${quest.param}=0]` : '';
+  const off: string[] = [];
+  if (quest && !questDone(slot)) off.push(`${quest.param}=0`);
+  if (quest?.kind === 'traveler' && !skirkQuestDone(slot)) off.push(`${SKIRK_QUEST.param}=0`);
+  return off.length ? ` +params=[${off.join(',')}]` : '';
 }

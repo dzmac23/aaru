@@ -449,6 +449,33 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect(Math.abs(est - h81) / h81).toBeLessThan(0.005);
   });
 
+  it("shows a Traveler's stats as the in-game character screen does (the user's Cryo Lumine, Skirk's quest not done)", () => {
+    const shown = (weaponLine?: string) => {
+      const slot: Slot = {
+        ...placeholderTeam(data)[1],
+        character: 'Traveler (Cryo)',
+        traveler: 'lumine',
+        level: '81',
+        constellation: 5,
+        weapon: data.weapons.find((w) => w.gcsim_key === 'exaiphanesblade')!.name,
+        weaponLevel: '90',
+        refinement: 5,
+        sets: { mode: 'none' },
+        skirkQuestDone: false,
+      };
+      // The Dull Blade isn't in the app's weapon list (1★), so it's swapped into the config.
+      let config = snapshotConfig(slot, data, false);
+      if (weaponLine) config = config.replace(/add weapon="exaiphanesblade"[^;]*;/, weaponLine);
+      const out = JSON.parse(sample(config, '1'));
+      expect(out.error).toBeUndefined();
+      return statsFromSnapshot(out.character_details[0].snapshot, 'Cryo');
+    };
+    // In-game, no artifacts, Exaiphanes Blade 90 R5 (EM after the screen refreshed its A4 part).
+    expect(shown()).toMatchObject({ hp: 12237, atk: 1167, def: 768, em: 153, cr: 48.1, cd: 112, er: 120 });
+    // In-game, no artifacts, Dull Blade level 1: ATK 325, EM 86 (60 from Act VIII + 8% of ATK).
+    expect(shown('add weapon="dullblade" refine=1 lvl=1/20;')).toMatchObject({ hp: 12237, atk: 325, def: 768, em: 86, cr: 15, cd: 70, er: 120 });
+  });
+
   it('gives the same stats from character totals as from the artifact stats they came from', async () => {
     const plan = { opener: '', loop: 'Neuvillette tE > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q > Neuvillette C tE Q C2' };
     const engine = async (config: string): Promise<number[]> => {

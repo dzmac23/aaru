@@ -27,6 +27,11 @@ describe('"quest done" switches', () => {
     expect(slotLines(slot('Beidou', false), data, false)[0]).toMatch(/\+params=\[revelation=0\];$/);
     expect(slotLines(slot('Traveler (Cryo)', false), data, false)[0]).toMatch(/\+params=\[true_moon_story_buff=0\];$/);
     expect(slotLines(slot('Furina', false), data, false)[0]).not.toMatch(/params/);
+    // The Traveler's second story bonus, Skirk's story quest, has its own switch.
+    const lumine = { ...slot('Traveler (Cryo)'), skirkQuestDone: false };
+    expect(slotLines(lumine, data, false)[0]).toMatch(/\+params=\[skirk_story_buff=0\];$/);
+    expect(slotLines({ ...lumine, questDone: false }, data, false)[0]).toMatch(/\+params=\[true_moon_story_buff=0,skirk_story_buff=0\];$/);
+    expect(slotLines({ ...slot('Furina'), skirkQuestDone: false }, data, false)[0]).not.toMatch(/params/);
   });
 
   it("doesn't count a character as Hexerei, or warn about their update, without the quest", () => {

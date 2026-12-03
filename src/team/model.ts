@@ -87,6 +87,8 @@ export type Slot = {
    * Witch's Revelation, Act VIII for the Traveler). Unset means done, as gcsim assumes.
    */
   questDone?: boolean;
+  /** For a Traveler: whether Skirk's story quest is done (team/quests.ts). Unset means done, as gcsim assumes. */
+  skirkQuestDone?: boolean;
   /** For a Traveler: Aether or Lumine (unset means Aether). They differ in Charged Attacks and timings. */
   traveler?: 'aether' | 'lumine';
 };
@@ -101,7 +103,7 @@ export function baselineKey(slot: Slot): string {
   const { character, level, constellation, talents, weapon, weaponLevel, refinement, sets } = slot;
   // A quest that isn't done can change stats (the Traveler's Act VIII bonuses); only then is it in
   // the key, so baselines saved before the switch existed stay valid.
-  const quest = slot.questDone === false ? { questDone: false } : {};
+  const quest = { ...(slot.questDone === false ? { questDone: false } : {}), ...(slot.skirkQuestDone === false ? { skirkQuestDone: false } : {}) };
   const gender = slot.traveler === 'lumine' ? { traveler: 'lumine' } : {};
   // `v` changes when the app changes how the baseline is worked out, so baselines saved on a device
   // are worked out again (2: Linnea's party buff left out, see NOT_ON_CHARACTER_SCREEN in baseline.ts).
