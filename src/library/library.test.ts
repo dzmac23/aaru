@@ -62,7 +62,8 @@ describe('the Library', () => {
     expect(updateTextsFor(lib.updates.Albedo, 'Ascension 1').map((t) => t.name)).toEqual(['Calcite Might (Ascension Talent, updated)']);
     // The introduction has no place of its own, so it stays in the update's section.
     expect(unplacedUpdateTexts(lib.updates.Venti, lib.characters.Venti).map((t) => t.name)).toEqual(["Witch's Eve Rite: Temporal Wind's Eulogy"]);
-    expect(unplacedUpdateTexts(lib.updates.Qiqi, lib.characters.Qiqi).map((t) => t.name)).toEqual(['Radiance: Stellar Glimmer']);
+    expect(unplacedUpdateTexts(lib.updates.Qiqi, lib.characters.Qiqi).map((t) => t.name)).toEqual(['Seven Sacred Treasures']);
+    expect(updateTextsFor(lib.updates.Qiqi, 'Elemental Burst')[0].text).toMatch(/also considered Stellar-Conduct DMG/);
     // Every Traveler's Act VIII talent stays in its own section.
     expect(unplacedUpdateTexts(lib.updates['Traveler (Pyro)'], lib.characters['Traveler (Pyro)'])).toHaveLength(1);
   });

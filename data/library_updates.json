@@ -1,5 +1,5 @@
 {
- "note": "Hexerei and Stellar updates to older characters, and the Traveler's Act VIII \"True Moon\" talents,, which the open game data (genshin-db) doesn't have yet. 'text' is the in-game text where we have it (copied from the game by the app's owner), or, where 'text_source' is 'gcsim', the wording in gcsim's code comments until it's checked in-game; characters without it are listed so the Library can say the update exists. Which of these gcsim simulates comes from data/team_mechanics.json; 'gcsim_patch' names the patch in patches/ that adds the update to gcsim (experimental). Remove an entry's text once scripts/export_library_text.mjs brings the official text in.",
+ "note": "Hexerei and Stellar updates to older characters, and the Traveler's Act VIII \"True Moon\" talents,, which the open game data (genshin-db) doesn't have yet. 'text' is the in-game text where we have it (copied from the game by the app's owner); characters without it are listed so the Library can say the update exists. Which of these gcsim simulates comes from data/team_mechanics.json; 'gcsim_patch' names the patch in patches/ that adds the update to gcsim (experimental). Remove an entry's text once scripts/export_library_text.mjs brings the official text in.",
  "characters": {
   "Albedo": {
    "mechanic": "Hexerei",
@@ -163,42 +163,46 @@
   },
   "Qiqi": {
    "mechanic": "Stellar",
-   "text_source": "gcsim",
    "texts": [
     {
+     "name": "Seven Sacred Treasures",
+     "unlock": "Additional Talent (Witch's Revelation)",
+     "text": "The cooldown of the Elemental Skill **Adeptus Art: Herald of Frost** is reduced to 15s.\n**Radiance: Stellar Glimmer:** While the Herald of Frost is on the field, Qiqi's own party members will have the DMG they deal via the corresponding reactions enhanced:\n**Radiance: Stellar-Conduct:** Superconduct and Stellar-Conduct reaction DMG is increased by 50%.\n**Radiance: Stellar Swirl:** Cryo Swirl and Stellar Swirl reaction DMG dealt is increased by 50%.\nAdditionally, Qiqi will also enter the **Radiance: Stellar-Conduct** state when she is inside a **Polestar Field**, or the **Radiance: Stellar Swirl** state for 8s after a nearby party character triggers a Stellar Swirl reaction."
+    },
+    {
+     "name": "Adeptus Art: Herald of Frost (Elemental Skill, updated)",
      "unlock": "Elemental Skill",
-     "name": "Adeptus Art: Herald of Frost (updated)",
-     "text": "If your current active character hits an opponent with an attack, the **Herald of Frost** will perform a coordinated attack on the opponent, dealing **Cryo DMG**."
+     "text": "Using the Icevein Talisman, Qiqi brings forth the Herald of Frost, dealing **Cryo DMG** to surrounding opponents.\n\n**Herald of Frost**\n· On hit, Qiqi's Normal and Charged Attacks regenerate HP for your own party members and nearby teammates, with healing scaled based on Qiqi's ATK.\n· Periodically regenerates your active character's HP.\n· Follows the character around, dealing **Cryo DMG** to opponents in the character's path.\nIf your current active character hits an opponent with an attack, the Herald of Frost will perform a coordinated attack on the opponent, dealing **Cryo DMG**."
     },
     {
-     "unlock": "Witch's Revelation",
-     "name": "Radiance: Stellar Glimmer",
-     "text": "The cooldown of the Elemental Skill **Adeptus Art: Herald of Frost** is reduced to 15s.\n**Radiance: Stellar Glimmer:** While the Herald of Frost is on the field, Qiqi's own party members will have the DMG they deal via the corresponding reactions enhanced:\n· **Radiance: Stellar-Conduct:** Superconduct and Stellar-Conduct reaction DMG is increased by 50%.\n· **Radiance: Stellar Swirl:** Cryo Swirl and Stellar Swirl reaction DMG dealt is increased by 50%.\nAdditionally, Qiqi will also enter the Radiance: Stellar-Conduct state when she is inside a Polestar Field, or the Radiance: Stellar Swirl state for 8s after a nearby party character triggers a Stellar Swirl reaction."
+     "name": "Adeptus Art: Preserver of Fortune (Elemental Burst, updated)",
+     "unlock": "Elemental Burst",
+     "text": "Qiqi releases the Adeptal power sealed within her body, marking nearby opponents with a Fortune-Preserving Talisman that deals **Cryo DMG**.\n**Radiance: Stellar-Conduct:** Deals an additional instance of **Cryo DMG** that is also considered Stellar-Conduct DMG.\n\n**Fortune-Preserving Talisman**\nWhen opponents affected by this Talisman take DMG, the character that dealt this DMG regenerates HP."
     },
     {
+     "name": "A Glimpse Into Arcanum (Ascension Talent, updated)",
      "unlock": "Ascension 4",
-     "name": "A Glimpse Into Arcanum (updated)",
-     "text": "**Radiance: Stellar Glimmer:** The effect now has a 100% chance to trigger, and cooldown time is reduced to 15s."
+     "text": "When Qiqi hits opponents with her Normal and Charged Attacks, she has a 50% chance to apply a Fortune-Preserving Talisman to them for 6s. This effect can only occur once every 30s.\n**Radiance: Stellar Glimmer:** The effect now has a 100% chance to trigger, and cooldown time is reduced to 15s."
     },
     {
+     "name": "Ascetics of Frost (Constellation 1, updated)",
      "unlock": "Constellation 1",
-     "name": "Ascetics of Frost (updated)",
-     "text": "**Radiance: Stellar Glimmer:** Qiqi also regenerates 6 Elemental Energy when the Herald of Frost's attacks and coordinated attacks hit opponents. This effect can trigger once every 6s."
+     "text": "Qiqi regenerates 2 Energy when the Herald of Frost hits an opponent marked by a Fortune-Preserving Talisman.\n**Radiance: Stellar Glimmer:** Qiqi also regenerates 6 Elemental Energy when the Herald of Frost's attacks and coordinated attacks hit opponents. This effect can trigger once every 6s."
     },
     {
+     "name": "Frozen to the Bone (Constellation 2, updated)",
      "unlock": "Constellation 2",
-     "name": "Frozen to the Bone (updated)",
-     "text": "**Radiance: Stellar Glimmer:** Qiqi's ATK is increased by 50%."
+     "text": "Qiqi's Normal and Charged Attack DMG against opponents affected by **Cryo** is increased by 15%.\n**Radiance: Stellar Glimmer:** Qiqi's ATK is increased by 50%."
     },
     {
+     "name": "Divine Suppression (Constellation 4, updated)",
      "unlock": "Constellation 4",
-     "name": "Divine Suppression (updated)",
-     "text": "Additionally, when the healing effect of **Fortune-Preserving Talisman** triggers, the nearby party member with the lowest HP percentage remaining will also receive an additional instance of healing for 180% of Qiqi's ATK."
+     "text": "Targets marked by a Fortune-Preserving Talisman have their ATK reduced by 20%.\nAdditionally, when the healing effect of Fortune-Preserving Talisman triggers, the nearby party member with the lowest HP percentage remaining will also receive an additional instance of healing for 180% of Qiqi's ATK."
     },
     {
+     "name": "Rite of Resurrection (Constellation 6, updated)",
      "unlock": "Constellation 6",
-     "name": "Rite of Resurrection (updated)",
-     "text": "Additionally, after using **Adeptus Art: Preserver of Fortune**, Qiqi will also gain 4 stacks of **Glimpse of Mystery**, and when your current active character (other than Qiqi) deals Stellar-Conduct or Stellar Swirl reaction DMG with their Talent or skill, 1 stack of Glimpse of Mystery is consumed, and DMG dealt is increased by 600% of Qiqi's ATK. The Glimpse of Mystery effect lasts up to 12s, and unleashing Adeptus Art: Preserver of Fortune refreshes the stack count."
+     "text": "Using **Adeptus Art: Preserver of Fortune** revives all fallen party members nearby and regenerates 50% of their HP.\nThis effect can only occur once every 15 mins.\nAdditionally, after using **Adeptus Art: Preserver of Fortune**, Qiqi will also gain 4 stacks of **Glimpse of Mystery**, and when your current active character (other than Qiqi) deals Stellar-Conduct or Stellar Swirl reaction DMG with their Talent or skill, 1 stack of **Glimpse of Mystery** is consumed, and DMG dealt is increased by 600% of Qiqi's ATK. The **Glimpse of Mystery** effect lasts up to 12s, and unleashing **Adeptus Art: Preserver of Fortune** refreshes the stack count."
     }
    ]
   },

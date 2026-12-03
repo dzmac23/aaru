@@ -28,14 +28,12 @@
           { "text": "Heals the active character on cast, then about every 4.5 s.", "est": true },
           { "text": "Cryo: its hits follow the standard rule: Cryo on the 1st hit, then every 3rd hit or once 2.5 s have passed." },
           { "text": "Coordinated attack (Stellar update): its 2.2 s CD is per character, so each party member has their own timer. Burning, Electro-Charged and Hydro Swirl damage don't trigger it." },
-          { "text": "Energy: 2 Cryo particles, at most once every 6 s. gcsim gives them only with the Stellar update.", "check": true }
+          { "text": "Energy: 2 Cryo particles, at most once every 6 s, and only with the Stellar update (before it, her Skill gave none)." }
         ],
         "Elemental Burst": [
-          { "text": "Talisman healing: at most once per second per enemy, healing whoever dealt the damage. It uses Qiqi's ATK at that moment (it doesn't lock in)." },
-          { "text": "Stellar update: in Radiance: Stellar-Conduct, the Burst also deals a Stellar-Conduct hit." }
+          { "text": "Talisman healing: at most once per second per enemy, healing whoever dealt the damage. It uses Qiqi's ATK at that moment (it doesn't lock in)." }
         ],
         "Ascension 4": [
-          { "text": "Stellar update, in a Radiance state: a 100% chance, once every 15 s (instead of 50%, once every 30 s)." },
           { "text": "The 6 s Talisman doesn't replace a longer one. gcsim then doesn't start the 30 s timer either (gcsim's guess).", "est": true }
         ],
         "Stellar": [
