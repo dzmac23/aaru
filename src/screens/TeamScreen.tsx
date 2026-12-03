@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { isTravelerKey, travelerOf } from '../team/traveler';
 import { questDone, questFor } from '../team/quests';
 import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 import { NumberField, Segmented } from '../components/Fields';
@@ -233,6 +234,15 @@ function SlotEditor({
             <Segmented label="Constellation" value={slot.constellation} values={[0, 1, 2, 3, 4, 5, 6]} prefix="C" onChange={(constellation) => set({ constellation })} />
           </div>
 
+          {isTravelerKey(character.gcsim_key) && (
+            <Segmented
+              label="Traveler"
+              value={travelerOf(slot)}
+              values={['aether', 'lumine'] as const}
+              names={{ aether: 'Aether', lumine: 'Lumine' }}
+              onChange={(g) => set({ traveler: g === 'lumine' ? 'lumine' : undefined })}
+            />
+          )}
           {quest && (
             <div className="field">
               <label className="quest-check">

@@ -6,6 +6,7 @@
 
 import gcsimKeys from '../../data/gcsim_keys.json';
 import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
+import { aetherKey } from '../team/traveler';
 
 export type Stat = { mean: number; min: number; max: number; sd: number };
 
@@ -222,7 +223,7 @@ const charNames = new Map(Object.entries(gcsimKeys.char).map(([name, key]) => [k
 
 /** "kaedeharakazuha" -> "Kaedehara Kazuha", using data/gcsim_keys.json. */
 export function characterName(key: string): string {
-  return charNames.get(key) ?? key.charAt(0).toUpperCase() + key.slice(1);
+  return charNames.get(aetherKey(key)) ?? key.charAt(0).toUpperCase() + key.slice(1);
 }
 
 const REACTION_NAMES: Record<string, string> = {
@@ -259,7 +260,8 @@ const zero: Stat = { mean: 0, min: 0, max: 0, sd: 0 };
 
 export function summarize(result: GcsimResult): ResultsView {
   const s = result.statistics;
-  const details = result.character_details ?? [];
+  // Lumine's gcsim keys read as the app's (Aether) keys: same character in the app's data.
+  const details = (result.character_details ?? []).map((c) => ({ ...c, name: aetherKey(c.name) }));
   const teamMean = s.dps.mean || 1;
   const duration = s.duration?.mean ?? 0;
   const names = details.map((c) => characterName(c.name));

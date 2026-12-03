@@ -15,6 +15,7 @@
 // ends the rotation, which ends the fight (a turn already started still finishes).
 
 import { ENEMY_ELEMENTS, type Enemy, type GameData } from '../data/gameData';
+import { withTravelerGender } from '../team/traveler';
 import { checkRotation, type Check } from '../rotation/checks';
 import { rotationBoxes, translateRotation, turnLabel, type RotationText, type TeamMember, type Translation, type Turn } from '../rotation/notation';
 import type { TokenTable } from '../rotation/tokens';
@@ -134,7 +135,8 @@ export function buildConfig(
       '}',
     ].join('\n');
   };
-  return { config: make(false), timingConfig: make(true), problems, notes, translation, checks };
+  const gendered = (c: string) => withTravelerGender(c, team, data);
+  return { config: gendered(make(false)), timingConfig: gendered(make(true)), problems, notes, translation, checks };
 }
 
 /**
