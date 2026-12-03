@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadGameData, type GameData } from '../data/gameData';
-import { formatParam, loadLibrary, refinedPassive, scalingLines, unplacedUpdateTexts, updateTextsFor, type Library } from './library';
+import { effectCounts, formatParam, loadLibrary, refinedPassive, scalingLines, unplacedUpdateTexts, updateTextsFor, type Library } from './library';
 
 let lib: Library;
 let data: GameData;
@@ -103,5 +103,10 @@ describe('the Library', () => {
     expect(lib.details.Bennett.effects.find((e) => e.from === 'C6')).toMatchObject({ who: 'Sword, Claymore and Polearm users in the field', sim: 'partly' });
     // Tartaglia had no buffs at all.
     expect(lib.details.Tartaglia.effects[0].what).toBe('Normal Attack level +1');
+  });
+
+  it('counts a character\'s effects for the pointer under At a glance', () => {
+    expect(effectCounts(lib.details.Qiqi.effects)).toBe('10 effects: 6 buffs · 1 on enemies · 3 healing and Energy · 1 not simulated');
+    expect(effectCounts(lib.details.Bennett.effects)).toBe('5 effects: 4 buffs · 1 healing and Energy · 1 simulated differently');
   });
 });

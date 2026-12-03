@@ -604,11 +604,16 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 .effect:first-child { border-top: 0; }
 .effect p { margin: 0.1rem 0; }
 .effect.locked { opacity: 0.55; }
-.hidden-details { background: #5ec8f20f; border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.3rem 0.6rem; margin: 0.4rem 0; }
+.hidden-details { border-left: 2px solid #5ec8f266; padding: 0.1rem 0 0.1rem 0.6rem; margin: 0.5rem 0; }
+.hidden-details > summary strong { color: var(--accent); font-weight: 600; }
 .hidden-details p { margin: 0.1rem 0; }
 .hidden-details .badge, .effect .sim-badge { margin-left: 0.35rem; white-space: nowrap; }
-.updated-text { border-left: 3px solid var(--gold); padding-left: 0.6rem; margin: 0.4rem 0; }
-.updated-text p { margin: 0.15rem 0; }
+.update-addition { margin: 0.5rem 0; }
+.update-addition p { margin: 0.15rem 0; }
+.before-update { margin: 0.2rem 0 0.4rem; }
+.before-update > summary { cursor: pointer; }
+.effects-pointer { margin: 0.5rem 0 0; }
+.effects-pointer .link { padding: 0; }
 /* Foldable Library sections: the heading is the toggle */
 details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; }
 details.fold > summary::-webkit-details-marker, .hidden-details > summary::-webkit-details-marker { display: none; }
@@ -618,3 +623,14 @@ details.fold > summary h3 { margin: 0 0 0.4rem; }
 details.fold:not([open]) > summary h3 { margin-bottom: 0; }
 .hidden-details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; margin: 0.1rem 0; }
 .badge.ok-badge { background: #5ed39a22; color: #5ed39a; }
+/* Game-text highlights: gold only for what's worth noting, element terms in their colour, the rest bold */
+.rich-text strong.hl-bold { color: var(--text); }
+.rich-text strong.hl-heading { color: var(--gold); font-weight: 700; }
+.rich-text strong.hl-el-pyro { color: #f28b5e; }
+.rich-text strong.hl-el-hydro { color: #5eb4f2; }
+.rich-text strong.hl-el-electro { color: #c49bf2; }
+.rich-text strong.hl-el-cryo { color: #9fdcef; }
+.rich-text strong.hl-el-anemo { color: #74d6b6; }
+.rich-text strong.hl-el-geo { color: #e8c066; }
+.rich-text strong.hl-el-dendro { color: #a8d45a; }
+.rich-text strong.hl-el-physical { color: var(--text); }

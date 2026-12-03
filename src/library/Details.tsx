@@ -2,7 +2,7 @@
 // Setup screen's ⓘ panels: each takes optional build values (level, talent levels, constellation,
 // refinement) to start from and to highlight what applies.
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { experimentalUpdate, updateName } from '../team/experimental';
 import RichText from '../components/RichText';
 import type { ArtifactSet, Character, GameData, Weapon } from '../data/gameData';
@@ -12,9 +12,9 @@ import {
   scalingLines,
   SCALING_GROUP,
   unplacedUpdateTexts,
+  effectCounts,
   updateTextsFor,
   type CharacterDetailsData,
-  type CharacterUpdate,
   type Effect,
   type HiddenDetail,
   type Library,
@@ -77,9 +77,55 @@ export function CharacterDetails({
   const scaling = lib.scaling[character.name] ?? {};
   const cons = build?.constellation;
   const details = lib.details[character.name];
+  const effectsId = useId();
   const update = lib.updates[character.name];
   const hidden = (place: string) => <Hidden items={details?.hidden[place]} />;
-  const updated = (place: string) => <UpdatedTexts texts={updateTextsFor(update, place)} update={update} />;
+  const updateLabel = update ? (update.mechanic === 'Act VIII' ? 'Act VIII' : `${update.mechanic} update`) : '';
+  // Talent, passive and constellation names are just bold in the text; gold is for named mechanics.
+  const plain = new Set(
+    [...(text?.talents.map((t) => t.name) ?? []), ...(text?.passives.map((p) => p.name) ?? []), ...(text?.constellations.map((c) => c.name) ?? []), ...(update?.texts.map((t) => t.name.replace(/ \(.*\)$/, '')) ?? [])].map((n) =>
+      n.toLowerCase(),
+    ),
+  );
+  /** Update texts that replace the old text ("… (Constellation 2, updated)"), rather than add to it. */
+  const replacing = (place: string) => updateTextsFor(update, place).filter((t) => / updated\)$/.test(t.name));
+  const updateBadge = (place: string) => (replacing(place).length ? <span className="badge gold">{updateLabel}</span> : null);
+  /**
+   * A talent's, passive's or constellation's text: an update's new text in its place, with the old
+   * one folded away under "Before the update"; or the old text with an update's addition below it
+   * (Venti's Normal Attack during his Hexerei rite).
+   */
+  const body = (original: string, place: string) => {
+    const all = updateTextsFor(update, place);
+    const replaced = replacing(place);
+    const added = all.filter((t) => !replaced.includes(t));
+    return (
+      <>
+        {replaced.length ? (
+          <>
+            {replaced.map((t) => (
+              <RichText key={t.name} text={t.text} plain={plain} />
+            ))}
+            <details className="before-update">
+              <summary className="small muted">Before the {updateLabel}</summary>
+              <RichText text={original} className="muted" plain={plain} />
+            </details>
+          </>
+        ) : (
+          <RichText text={original} plain={plain} />
+        )}
+        {added.map((t) => (
+          <div key={t.name} className="update-addition">
+            <p className="small">
+              <span className="badge gold">{updateLabel}</span> <strong>{t.name}</strong>
+            </p>
+            <RichText text={t.text} plain={plain} />
+          </div>
+        ))}
+        {all.length > 0 && update?.text_source === 'gcsim' && <GcsimWording />}
+      </>
+    );
+  };
   /** A talent's level for the scaling table: the slot's level plus C3/C5 in compact mode, else the picked one. */
   const levelOf = (kind: string): { level: number; boost: string } => {
     if (!compact || !build?.talents) return { level: talentLevel, boost: '' };
@@ -103,7 +149,7 @@ export function CharacterDetails({
       </div>
       )}
 
-      {details && <AtAGlance details={details} />}
+      {details && <AtAGlance details={details} effectsId={effectsId} />}
 
       <UpdateNote character={character} data={data} lib={lib} details={details} />
 
@@ -165,9 +211,9 @@ export function CharacterDetails({
               return (
                 <details key={t.kind} className="talent">
                   <summary>
-                    <span className="muted small">{t.kind}</span> <strong>{t.name}</strong>
+                    <span className="muted small">{t.kind}</span> <strong>{t.name}</strong> {updateBadge(t.kind)}
                   </summary>
-                  <RichText text={t.text} />
+                  {body(t.text, t.kind)}
                   {rows.length > 0 && (
                     <table className="table scaling">
                       <caption className="muted small">
@@ -184,7 +230,6 @@ export function CharacterDetails({
                       </tbody>
                     </table>
                   )}
-                  {updated(t.kind)}
                   {hidden(t.kind)}
                 </details>
               );
@@ -203,10 +248,9 @@ export function CharacterDetails({
             {text.passives.map((p) => (
               <div key={p.name} className="passive">
                 <p>
-                  <strong>{p.name}</strong> <span className="badge">{p.unlock === 'Always' ? 'Always on' : `Unlocks at ${p.unlock}`}</span>
+                  <strong>{p.name}</strong> <span className="badge">{p.unlock === 'Always' ? 'Always on' : `Unlocks at ${p.unlock}`}</span> {updateBadge(p.unlock)}
                 </p>
-                <RichText text={p.text} />
-                {updated(p.unlock)}
+                {body(p.text, p.unlock)}
                 {hidden(p.unlock)}
               </div>
             ))}
@@ -220,10 +264,9 @@ export function CharacterDetails({
               <div key={c.level} className={`constellation${cons !== undefined ? (c.level <= cons ? ' unlocked' : ' locked') : ''}`}>
                 <p>
                   <span className="badge cons-badge">C{c.level}</span> <strong>{c.name}</strong>
-                  {cons !== undefined && c.level <= cons && <span className="muted small"> · unlocked</span>}
+                  {cons !== undefined && c.level <= cons && <span className="muted small"> · unlocked</span>} {updateBadge(`Constellation ${c.level}`)}
                 </p>
-                <RichText text={c.text} />
-                {updated(`Constellation ${c.level}`)}
+                {body(c.text, `Constellation ${c.level}`)}
                 {hidden(`C${c.level}`)}
               </div>
             ))}
@@ -231,7 +274,7 @@ export function CharacterDetails({
         </>
       )}
 
-      {details && <TeamEffects details={details} cons={cons} />}
+      {details && <TeamEffects details={details} cons={cons} id={effectsId} />}
     </div>
   );
 }
@@ -261,7 +304,7 @@ function UpdateNote({ character, data, lib, details }: { character: Character; d
           </>
         )}{' '}
         {update.texts.length
-          ? `The game data this app uses doesn't have it yet, so its text is shown here${placed ? ', and each updated talent, passive and constellation below shows its new text under the old one' : ''}.`
+          ? `The game data this app uses doesn't have it yet, so its text is shown here${placed ? ', and each updated talent, passive and constellation below shows its new text, with the old one folded under "Before the update"' : ''}.`
           : 'The game data this app uses doesn\'t have its text yet, so the passives below are the older ones.'}
       </p>
       {update.text_source === 'gcsim' && <GcsimWording />}
@@ -286,24 +329,6 @@ function UpdateNote({ character, data, lib, details }: { character: Character; d
 const GcsimWording = () => (
   <p className="small warn">This wording comes from gcsim's code, not yet checked against the game.</p>
 );
-
-/** An update's new text, under the talent, passive or constellation it changes. */
-function UpdatedTexts({ texts, update }: { texts: { name: string; text: string }[]; update?: CharacterUpdate }) {
-  if (!update || !texts.length) return null;
-  return (
-    <>
-      {texts.map((t) => (
-        <div key={t.name} className="updated-text">
-          <p className="small">
-            <span className="badge gold">{update.mechanic === 'Act VIII' ? 'Act VIII' : `${update.mechanic} update`}</span> <strong>{t.name}</strong>
-          </p>
-          <RichText text={t.text} />
-          {update.text_source === 'gcsim' && <GcsimWording />}
-        </div>
-      ))}
-    </>
-  );
-}
 
 /** What these boxes are called on the page. */
 const HIDDEN_TITLE = "What the game doesn't tell you";
@@ -330,7 +355,13 @@ function Hidden({ items }: { items?: HiddenDetail[] }) {
   );
 }
 
-function AtAGlance({ details }: { details: CharacterDetailsData }) {
+function AtAGlance({ details, effectsId }: { details: CharacterDetailsData; effectsId: string }) {
+  const jump = () => {
+    const el = document.getElementById(effectsId) as HTMLDetailsElement | null;
+    if (!el) return;
+    el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   return (
     <section className="details-section glance">
       <h3>At a glance</h3>
@@ -340,6 +371,14 @@ function AtAGlance({ details }: { details: CharacterDetailsData }) {
           <li key={g}>{g}</li>
         ))}
       </ul>
+      {details.effects.length > 0 && (
+        <p className="small effects-pointer">
+          <strong>{effectCounts(details.effects)}</strong>{' '}
+          <button type="button" className="link" onClick={jump}>
+            See all effects ↓
+          </button>
+        </p>
+      )}
     </section>
   );
 }
@@ -361,9 +400,9 @@ const EFFECT_GROUPS: { title: string; types: Effect['type'][] }[] = [
  * Every buff, debuff, heal and Energy effect in one list, grouped; constellations above the slot's
  * are dimmed. At the bottom of the page: a summary of what the sections above explain.
  */
-function TeamEffects({ details, cons }: { details: CharacterDetailsData; cons?: number }) {
+function TeamEffects({ details, cons, id }: { details: CharacterDetailsData; cons?: number; id: string }) {
   return (
-    <details open className="details-section fold">
+    <details open className="details-section fold" id={id}>
       <summary>
         <h3>All effects in one place</h3>
       </summary>
