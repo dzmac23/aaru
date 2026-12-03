@@ -104,7 +104,6 @@ export function CharacterDetails({
       )}
 
       {details && <AtAGlance details={details} />}
-      {details && <TeamEffects details={details} cons={cons} />}
 
       <UpdateNote character={character} data={data} lib={lib} details={details} />
 
@@ -197,8 +196,10 @@ export function CharacterDetails({
             </p>
           </section>
 
-          <section className="details-section">
-            <h3>Passives</h3>
+          <details open className="details-section fold">
+            <summary>
+              <h3>Passives</h3>
+            </summary>
             {text.passives.map((p) => (
               <div key={p.name} className="passive">
                 <p>
@@ -209,10 +210,12 @@ export function CharacterDetails({
                 {hidden(p.unlock)}
               </div>
             ))}
-          </section>
+          </details>
 
-          <section className="details-section">
-            <h3>Constellations</h3>
+          <details open className="details-section fold">
+            <summary>
+              <h3>Constellations</h3>
+            </summary>
             {text.constellations.map((c) => (
               <div key={c.level} className={`constellation${cons !== undefined ? (c.level <= cons ? ' unlocked' : ' locked') : ''}`}>
                 <p>
@@ -224,9 +227,11 @@ export function CharacterDetails({
                 {hidden(`C${c.level}`)}
               </div>
             ))}
-          </section>
+          </details>
         </>
       )}
+
+      {details && <TeamEffects details={details} cons={cons} />}
     </div>
   );
 }
@@ -300,24 +305,28 @@ function UpdatedTexts({ texts, update }: { texts: { name: string; text: string }
   );
 }
 
-/** Numbers the in-game text leaves out, from gcsim's code. */
+/** What these boxes are called on the page. */
+const HIDDEN_TITLE = "What the game doesn't tell you";
+
+/** Numbers the in-game text leaves out, from gcsim's code: open, but foldable. */
 function Hidden({ items }: { items?: HiddenDetail[] }) {
   if (!items?.length) return null;
   return (
-    <div className="hidden-details">
-      <p className="small">
-        <strong>Not in the game text</strong>
-      </p>
+    <details open className="hidden-details">
+      <summary className="small">
+        <strong>{HIDDEN_TITLE}</strong>
+      </summary>
       <ul className="small">
         {items.map((i) => (
           <li key={i.text}>
             {i.text}
             {i.est && <span className="badge">gcsim's estimate</span>}
             {i.check && <span className="badge warn-badge">worth checking in-game</span>}
+            {i.verified && <span className="badge ok-badge">✔ checked in-game</span>}
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
 
@@ -348,11 +357,17 @@ const EFFECT_GROUPS: { title: string; types: Effect['type'][] }[] = [
   { title: 'Healing and Energy', types: ['heal', 'energy'] },
 ];
 
-/** Every buff, debuff, heal and Energy effect in one list, grouped; constellations above the slot's are dimmed. */
+/**
+ * Every buff, debuff, heal and Energy effect in one list, grouped; constellations above the slot's
+ * are dimmed. At the bottom of the page: a summary of what the sections above explain.
+ */
 function TeamEffects({ details, cons }: { details: CharacterDetailsData; cons?: number }) {
   return (
-    <section className="details-section">
-      <h3>Buffs, debuffs, healing and Energy</h3>
+    <details open className="details-section fold">
+      <summary>
+        <h3>All effects in one place</h3>
+      </summary>
+      <p className="muted small">Every buff, debuff, heal and Energy effect from the sections above, and whether gcsim simulates it.</p>
       {EFFECT_GROUPS.map((g) => {
         const rows = details.effects.filter((e) => g.types.includes(e.type));
         if (!rows.length) return null;
@@ -385,7 +400,7 @@ function TeamEffects({ details, cons }: { details: CharacterDetailsData; cons?: 
           <strong>Not simulated:</strong> {details.gaps.join(' ')}
         </p>
       )}
-    </section>
+    </details>
   );
 }
 

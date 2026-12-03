@@ -609,3 +609,12 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 .hidden-details .badge, .effect .sim-badge { margin-left: 0.35rem; white-space: nowrap; }
 .updated-text { border-left: 3px solid var(--gold); padding-left: 0.6rem; margin: 0.4rem 0; }
 .updated-text p { margin: 0.15rem 0; }
+/* Foldable Library sections: the heading is the toggle */
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; }
+details.fold > summary::-webkit-details-marker, .hidden-details > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after, .hidden-details > summary::after { content: '▾'; color: var(--muted); font-size: 0.8rem; transition: transform 0.15s; }
+details.fold:not([open]) > summary::after, .hidden-details:not([open]) > summary::after { transform: rotate(-90deg); }
+details.fold > summary h3 { margin: 0 0 0.4rem; }
+details.fold:not([open]) > summary h3 { margin-bottom: 0; }
+.hidden-details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; margin: 0.1rem 0; }
+.badge.ok-badge { background: #5ed39a22; color: #5ed39a; }

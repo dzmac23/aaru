@@ -53,8 +53,8 @@ export type Effect = {
   simNote?: string;
 };
 
-/** A number the in-game text leaves out. est = gcsim's own estimate; check = worth checking in-game. */
-export type HiddenDetail = { text: string; est?: boolean; check?: boolean };
+/** A number the in-game text leaves out. est = gcsim's own estimate; check = worth checking in-game; verified = checked in-game. */
+export type HiddenDetail = { text: string; est?: boolean; check?: boolean; verified?: boolean };
 
 export type CharacterDetailsData = {
   role: string;
