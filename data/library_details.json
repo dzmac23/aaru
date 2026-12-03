@@ -1,5 +1,5 @@
 {
-  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text. Pilot: Qiqi, Venti, Bennett, Tartaglia.",
+  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text. Pilot: Qiqi, Venti, Bennett, Tartaglia.",
   "characters": {
     "Qiqi": {
       "role": "Off-field Cryo healer. Her Herald of Frost follows the active character, heals them and applies Cryo.",
@@ -25,7 +25,7 @@
         "Elemental Skill": [
           { "text": "Its damage and healing lock in when cast: buffs that arrive later don't change them." },
           { "text": "About 9 hits over 15 s: one shortly after casting, then pairs about 1 s apart, a pair every 2.25 s.", "est": true },
-          { "text": "Heals the active character on cast, then about every 4.5 s.", "est": true },
+          { "text": "Heals the active character on cast, then every 5 s by the game's numbers: about 4.5–5 s in practice, depending on hitlag and where you start counting. gcsim uses 4.5 s.", "verified": true },
           { "text": "Cryo: its hits follow the standard rule: Cryo on the 1st hit, then every 3rd hit or once 2.5 s have passed." },
           { "text": "Coordinated attack (Stellar update): its 2.2 s CD is per character, so each party member has their own timer. Burning, Electro-Charged and Hydro Swirl damage don't trigger it." },
           { "text": "Energy: 2 Cryo particles, at most once every 6 s, and only with the Stellar update (before it, her Skill gave none)." }
@@ -74,7 +74,8 @@
         "Elemental Burst": [
           { "text": "The Stormeye hits 20 times, every 0.4 s." },
           { "text": "Anemo: on the 1st hit, then every 3rd hit or once 1 s has passed (a shorter timer than most)." },
-          { "text": "Elemental Absorption is checked every 0.3 s, starting after the 4th Anemo hit. Once absorbed: 15 extra hits of that element, every 0.4 s, in a larger area. Only one element per Burst; gcsim checks Pyro, Hydro, Electro, then Cryo." },
+          { "text": "Elemental Absorption takes about 1 s after the Stormeye appears, even if the element is already there (gcsim: from the 4th hit, 1.2 s after the first, then checked every 0.3 s).", "verified": true },
+          { "text": "Once absorbed: 15 extra hits of that element, every 0.4 s, in a larger area. Only one element per Burst; gcsim checks Pyro, Hydro, Electro, then Cryo." },
           { "text": "Its damage locks in about 1.7 s after casting (around the first hit), not at the cast." },
           { "text": "A4's Energy arrives when the Stormeye ends, about 9.5 s after casting." }
         ],
@@ -111,6 +112,7 @@
         ],
         "Elemental Burst": [
           { "text": "The field pulses every 1 s: 13 pulses, the first right at the cast. The first pulse only buffs; later ones heal or buff." },
+          { "text": "The ATK bonus stays exactly 2.1 s after leaving the field (or after it ends).", "verified": true },
           { "text": "The ATK bonus uses only Base ATK (character + weapon), so artifacts and ATK% don't raise it." },
           { "text": "Abilities that lock in stats when cast (Xiangling's Pyronado, for example) keep Bennett's bonus for their whole duration if cast inside the field." },
           { "text": "Healing uses Bennett's Max HP at each pulse; his Healing Bonus locks in when the Burst is cast." },
@@ -139,11 +141,11 @@
         ],
         "Elemental Skill": [
           { "text": "Swapping out ends Melee Stance." },
-          { "text": "His Skill's CD depends on how long he stayed in Melee Stance: under 2 s → 7 s; 2–4 s → 8 s; 4–5 s → 9 s; 5–8 s → 5 s + the time spent; 8–30 s → 6 s + the time spent; the full 30 s → 45 s. C1 cuts it 20%." },
+          { "text": "His Skill's CD is about the time he stayed in Melee Stance + 6 s, and 45 s if he stays the full 30 s. C1 cuts it 20%.", "verified": true },
+          { "text": "For short stays, the datamined table gcsim uses differs: under 2 s → 7 s; 2–4 s → 8 s; 4–5 s → 9 s; 5–8 s → the time + 5 s. gcsim counts the exact time, with no rounding to whole seconds; whether the game rounds (6.5 s → 7 s?) isn't known.", "check": true },
           { "text": "Riptide Slash's 1.5 s timer is per enemy, and every Slash applies Hydro (no element cooldown)." }
         ],
         "Elemental Burst": [
-          { "text": "Ranged Stance refunds 20 of its 60 Energy right after the cast. Melee Stance's Riptide Blast clears Riptide from the enemies it hits." },
           { "text": "In gcsim, Riptide Blast doesn't trigger while that enemy's 1.5 s Riptide Slash timer is running (gcsim's guess).", "est": true }
         ],
         "C4": [

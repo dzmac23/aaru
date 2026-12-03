@@ -53,8 +53,8 @@ export type Effect = {
   simNote?: string;
 };
 
-/** A number the in-game text leaves out. est = gcsim's own estimate; check = worth checking in-game. */
-export type HiddenDetail = { text: string; est?: boolean; check?: boolean };
+/** A number the in-game text leaves out. est = gcsim's own estimate; check = worth checking in-game; verified = checked in-game. */
+export type HiddenDetail = { text: string; est?: boolean; check?: boolean; verified?: boolean };
 
 export type CharacterDetailsData = {
   role: string;
@@ -173,3 +173,17 @@ export function refinedPassive(weapon: Weapon & { passive_template?: string }, r
 
 /** An entry of the Library: a kind and a name. */
 export type LibraryItem = { kind: 'characters' | 'weapons' | 'sets'; name: string };
+
+/** "10 effects: 6 buffs · 1 on enemies · 3 healing and Energy · 1 not simulated". */
+export function effectCounts(effects: Effect[]): string {
+  const n = (f: (e: Effect) => boolean) => effects.filter(f).length;
+  const plural = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
+  const parts = [
+    n((e) => e.type === 'buff') && plural(n((e) => e.type === 'buff'), 'buff'),
+    n((e) => e.type === 'debuff') && `${n((e) => e.type === 'debuff')} on enemies`,
+    n((e) => e.type === 'heal' || e.type === 'energy') && `${n((e) => e.type === 'heal' || e.type === 'energy')} healing and Energy`,
+    n((e) => e.sim === 'no') && `${n((e) => e.sim === 'no')} not simulated`,
+    n((e) => e.sim === 'partly') && `${n((e) => e.sim === 'partly')} simulated differently`,
+  ].filter(Boolean);
+  return `${plural(effects.length, 'effect')}: ${parts.join(' · ')}`;
+}
