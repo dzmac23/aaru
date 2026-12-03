@@ -449,22 +449,6 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect(Math.abs(est - h81) / h81).toBeLessThan(0.005);
   });
 
-  it("matches the Traveler's character screen: no story-quest bonuses, no Cryo A4 EM (HoYoLAB shows only artifact EM)", async () => {
-    const engine = async (config: string): Promise<number[]> => {
-      const out = JSON.parse(sample(config, '1'));
-      expect(out.error).toBeUndefined();
-      return out.character_details[0].snapshot;
-    };
-    // The user's Cryo Lumine: 19 + 16 EM from artifacts, 35 EM on HoYoLAB.
-    const sword = data.weapons.find((w) => w.gcsim_key === 'favoniussword')!.name;
-    const slot: Slot = { ...placeholderTeam(data)[1], character: 'Traveler (Cryo)', traveler: 'lumine', weapon: sword, sets: { mode: 'none' }, statMode: 'totals', totals: { em: 35 } };
-    const baseline = await getBaseline(slot, data, engine);
-    expect(baseline.stats.em).toBe(0);
-    expect(baseline.stats.cr).toBeCloseTo(5, 1); // no Act VIII CRIT Rate +10%
-    const solved = await solveArtifacts(slot, data, baseline, engine);
-    expect(solved.solved!.artifacts.em).toBeCloseTo(35, 0);
-  });
-
   it('gives the same stats from character totals as from the artifact stats they came from', async () => {
     const plan = { opener: '', loop: 'Neuvillette tE > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q > Neuvillette C tE Q C2' };
     const engine = async (config: string): Promise<number[]> => {

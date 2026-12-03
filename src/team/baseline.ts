@@ -15,8 +15,7 @@
 import type { GameData } from '../data/gameData';
 import { characterSnapshot } from '../engine/pool';
 import { slotLines } from './gcsim';
-import { isTravelerKey, withTravelerGender } from './traveler';
-import { MAX_ASCENSION, parseLevel } from './level';
+import { withTravelerGender } from './traveler';
 import { baselineKey, TOTAL_STATS, totalsKey, type Baseline, type Slot, type TotalKey } from './model';
 
 // Positions in gcsim's stat list (pkg/core/attributes/stats.go).
@@ -29,25 +28,9 @@ export function snapshotConfig(slot: Slot, data: GameData, withStats: boolean): 
   return withTravelerGender(snapshotLines(slot, data, withStats, key), [slot], data);
 }
 
-// The Traveler's story-quest bonuses (gcsim's true_moon_story_buff: the Act VIII stat bonuses;
-// skirk_story_buff; base_atk_buff) aren't on the character screen or HoYoLAB: a Cryo Lumine with
-// 19 + 16 EM from artifacts shows 35 EM there, without Act VIII's +60 or Skirk's +15. So the
-// snapshot that's compared with the typed totals leaves them out (the fight still has them).
-const HIDDEN_STORY_BUFFS = ['true_moon_story_buff=0', 'skirk_story_buff=0', 'base_atk_buff=0'];
-function withoutStoryBuffs(line: string): string {
-  const params = line.match(/\+params=\[([^\]]*)\]/);
-  if (!params) return line.replace(/;$/, ` +params=[${HIDDEN_STORY_BUFFS.join(',')}];`);
-  const have = params[1].split(',').map((p) => p.trim()).filter(Boolean);
-  const names = new Set(have.map((p) => p.split('=')[0]));
-  const all = [...have, ...HIDDEN_STORY_BUFFS.filter((p) => !names.has(p.split('=')[0]))];
-  return line.replace(params[0], `+params=[${all.join(',')}]`);
-}
-
 function snapshotLines(slot: Slot, data: GameData, withStats: boolean, key: string): string {
-  const lines = slotLines(slot, data, withStats);
-  if (isTravelerKey(key)) lines[0] = withoutStoryBuffs(lines[0]);
   return [
-    ...lines,
+    ...slotLines(slot, data, withStats),
     'options iteration=1 duration=1 swap_delay=12;',
     'target lvl=100 resist=0.1 radius=2 pos=2.4,0;',
     `active ${key};`,
@@ -60,13 +43,7 @@ function snapshotLines(slot: Slot, data: GameData, withStats: boolean, key: stri
  * aren't part of the typed totals: the snapshot without them, by gcsim character key. gcsim still
  * applies them during the fight.
  */
-const travelerCryoA4 = (s: number[], ascension: number) =>
-  // The Cryo Traveler's A4 ("Elemental Mastery is increased by 8% of their ATK, up to 160") isn't on
-  // the character screen either (HoYoLAB shows only the artifacts' EM).
-  ascension >= 4 ? s.map((v, i) => (i === SNAPSHOT_INDEX.em ? v - Math.min(0.08 * s[SNAPSHOT_INDEX.atk], 160) : v)) : s;
-const NOT_ON_CHARACTER_SCREEN: Record<string, (snapshot: number[], ascension: number) => number[]> = {
-  aethercryo: travelerCryoA4,
-  luminecryo: travelerCryoA4,
+const NOT_ON_CHARACTER_SCREEN: Record<string, (snapshot: number[]) => number[]> = {
   // Linnea's passive gives Moonsign party members (and herself) Elemental Mastery equal to 5% of her
   // DEF. It's a party buff that depends on who is on the field, so the game leaves it out of her
   // character screen (checked against two players' Linneas: the screen shows only the 2-piece set
@@ -79,9 +56,9 @@ const NOT_ON_CHARACTER_SCREEN: Record<string, (snapshot: number[], ascension: nu
  * like the game shows them unless `exact`. `character` is the gcsim key, for buffs the character
  * screen doesn't show.
  */
-export function statsFromSnapshot(snapshot: number[], element: string, exact = false, character?: string, ascension = MAX_ASCENSION): Record<TotalKey, number> {
+export function statsFromSnapshot(snapshot: number[], element: string, exact = false, character?: string): Record<TotalKey, number> {
   const hidden = character ? NOT_ON_CHARACTER_SCREEN[character] : undefined;
-  if (hidden) snapshot = hidden(snapshot, ascension);
+  if (hidden) snapshot = hidden(snapshot);
   const stats = {} as Record<TotalKey, number>;
   for (const { key, percent } of TOTAL_STATS) {
     const index = key === 'elem%' ? ELEMENT_INDEX[element] : SNAPSHOT_INDEX[key];
@@ -109,7 +86,6 @@ function snapshotOf(config: string): Promise<number[]> {
 
 const elementOf = (slot: Slot, data: GameData) => data.character.get(slot.character!)!.element;
 const keyOf = (slot: Slot, data: GameData) => data.character.get(slot.character!)!.gcsim_key ?? undefined;
-const ascensionOf = (slot: Slot) => parseLevel(slot.level)?.ascension ?? MAX_ASCENSION;
 
 /** Asks gcsim for a one-character config's snapshot. Tests pass the engine directly. */
 export type Snapshotter = (config: string) => Promise<number[]>;
@@ -117,12 +93,12 @@ export type Snapshotter = (config: string) => Promise<number[]>;
 /** The character's stats with the given artifact stats (in game units: percentages as percentages). */
 async function statsWith(slot: Slot, data: GameData, artifacts: Record<TotalKey, number>, snap: Snapshotter): Promise<Record<TotalKey, number>> {
   const s: Slot = { ...slot, statMode: 'artifacts', artifacts: { ...artifacts, 'atk%': 0, 'hp%': 0, 'def%': 0 } };
-  return statsFromSnapshot(await snap(snapshotConfig(s, data, true)), elementOf(slot, data), true, keyOf(slot, data), ascensionOf(slot));
+  return statsFromSnapshot(await snap(snapshotConfig(s, data, true)), elementOf(slot, data), true, keyOf(slot, data));
 }
 
 /** The character's stats without artifacts, for this build. */
 export async function getBaseline(slot: Slot, data: GameData, snap: Snapshotter = snapshotOf): Promise<Baseline> {
-  return { key: baselineKey(slot), stats: statsFromSnapshot(await snap(snapshotConfig(slot, data, false)), elementOf(slot, data), false, keyOf(slot, data), ascensionOf(slot)) };
+  return { key: baselineKey(slot), stats: statsFromSnapshot(await snap(snapshotConfig(slot, data, false)), elementOf(slot, data), false, keyOf(slot, data)) };
 }
 
 const MAX_ROUNDS = 8;
@@ -154,7 +130,7 @@ export async function solveArtifacts(slot: Slot, data: GameData, baseline: Basel
 /** The totals gcsim works out from the slot's artifact stats (to fill in the totals boxes). */
 export async function totalsFromArtifacts(slot: Slot, data: GameData): Promise<Record<TotalKey, number>> {
   const s: Slot = { ...slot, statMode: 'artifacts' };
-  return statsFromSnapshot(await snapshotOf(snapshotConfig(s, data, true)), elementOf(slot, data), false, keyOf(slot, data), ascensionOf(slot));
+  return statsFromSnapshot(await snapshotOf(snapshotConfig(s, data, true)), elementOf(slot, data), false, keyOf(slot, data));
 }
 
 /** The slot can be sent to gcsim on its own: a supported character with a supported weapon. */
