@@ -1,0 +1,159 @@
+{
+  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text. Pilot: Qiqi, Venti, Bennett, Tartaglia.",
+  "characters": {
+    "Qiqi": {
+      "role": "Off-field Cryo healer. Her Herald of Frost follows the active character, heals them and applies Cryo.",
+      "gives": [
+        "Healing: the active character (Herald of Frost) and whoever hits an enemy marked by her Talisman (Burst).",
+        "Steady off-field Cryo from Herald of Frost.",
+        "Stellar update: +50% Superconduct / Stellar-Conduct or Cryo Swirl / Stellar Swirl DMG for the party while Herald of Frost is out.",
+        "C4: enemies marked by her Talisman deal 20% less damage."
+      ],
+      "effects": [
+        { "from": "A1", "type": "buff", "what": "Incoming Healing +20%", "who": "The active character", "lasts": "8 s", "often": "Each reaction they trigger refreshes it", "needs": "Herald of Frost on the field", "sim": "yes" },
+        { "from": "Stellar", "type": "buff", "what": "Superconduct and Stellar-Conduct DMG +50%", "who": "Party", "lasts": "While Herald of Frost is out", "needs": "Witch's Revelation done; Qiqi in Radiance: Stellar-Conduct (inside a Polestar Field)", "sim": "yes" },
+        { "from": "Stellar", "type": "buff", "what": "Cryo Swirl and Stellar Swirl DMG +50%", "who": "Party", "lasts": "While Herald of Frost is out", "needs": "Witch's Revelation done; Qiqi in Radiance: Stellar Swirl (8 s after anyone triggers a Stellar Swirl)", "sim": "yes" },
+        { "from": "C1", "type": "energy", "what": "+2 Energy", "who": "Qiqi", "often": "Each Herald of Frost hit on a Talisman-marked enemy", "sim": "yes" },
+        { "from": "C1", "type": "energy", "what": "+6 Energy (Stellar)", "who": "Qiqi", "often": "Once every 6 s, when Herald of Frost hits", "needs": "Witch's Revelation done; Qiqi in a Radiance state", "sim": "yes" },
+        { "from": "C2", "type": "buff", "what": "Normal and Charged Attack DMG +15%", "who": "Qiqi", "needs": "Enemy affected by Cryo (Frozen counts)", "sim": "yes" },
+        { "from": "C2", "type": "buff", "what": "ATK +50% (Stellar)", "who": "Qiqi", "needs": "Witch's Revelation done; Qiqi in a Radiance state", "sim": "yes" },
+        { "from": "C4", "type": "debuff", "what": "ATK −20% (enemies deal less damage)", "who": "Enemies marked by the Talisman", "lasts": "While marked (15 s from her Burst, 6 s from A4)", "sim": "no", "simNote": "gcsim doesn't simulate enemy attacks." },
+        { "from": "C4", "type": "heal", "what": "Extra heal: 180% of Qiqi's ATK (Stellar)", "who": "The party member with the lowest HP %", "often": "Each time the Talisman heals", "needs": "Witch's Revelation done", "sim": "yes" },
+        { "from": "C6", "type": "buff", "what": "+600% of Qiqi's ATK added to a hit (Stellar), 4 stacks", "who": "The active character (not Qiqi)", "lasts": "12 s after her Burst", "often": "One stack per Stellar-Conduct or Stellar Swirl hit", "needs": "Witch's Revelation done", "sim": "yes" }
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          { "text": "Its damage and healing lock in when cast: buffs that arrive later don't change them." },
+          { "text": "About 9 hits over 15 s: one shortly after casting, then pairs about 1 s apart, a pair every 2.25 s.", "est": true },
+          { "text": "Heals the active character on cast, then about every 4.5 s.", "est": true },
+          { "text": "Cryo: its hits follow the standard rule: Cryo on the 1st hit, then every 3rd hit or once 2.5 s have passed." },
+          { "text": "Coordinated attack (Stellar update): its 2.2 s CD is per character, so each party member has their own timer. Burning, Electro-Charged and Hydro Swirl damage don't trigger it." },
+          { "text": "Energy: 2 Cryo particles, at most once every 6 s, and only with the Stellar update (before it, her Skill gave none)." }
+        ],
+        "Elemental Burst": [
+          { "text": "Talisman healing: at most once per second per enemy, healing whoever dealt the damage. It uses Qiqi's ATK at that moment (it doesn't lock in)." }
+        ],
+        "Ascension 4": [
+          { "text": "The 6 s Talisman doesn't replace a longer one. gcsim then doesn't start the 30 s timer either (gcsim's guess).", "est": true }
+        ],
+        "Stellar": [
+          { "text": "\"Inside a Polestar Field\": in gcsim, while the active character stands in it (off-field party members follow the active character)." },
+          { "text": "In gcsim the Stellar update is on unless the slot's \"Witch's Revelation done\" box is unticked (revelation=0)." }
+        ]
+      },
+      "gaps": [
+        "C6's revive isn't simulated: party members don't fall in gcsim."
+      ]
+    },
+    "Venti": {
+      "role": "Anemo crowd control and support. His Burst pulls enemies together, Swirls an element, and his constellations lower enemy RES.",
+      "gives": [
+        "Grouping: the Stormeye pulls enemies in, and its Elemental Absorption deals that element's DMG.",
+        "15 Energy back to party members of the absorbed element (A4).",
+        "C2: Anemo and Physical RES −12% (−24% with the Hexerei update). C6: Anemo and the absorbed element's RES −20%.",
+        "Hexerei update, with 2+ Hexerei characters: +50% DMG for the active character for 4 s after they Swirl during the Stormeye."
+      ],
+      "effects": [
+        { "from": "A4", "type": "energy", "what": "+15 Energy", "who": "Venti, and party members of the absorbed element", "often": "When the Stormeye ends", "sim": "yes" },
+        { "from": "Hexerei", "type": "buff", "what": "DMG +50%", "who": "The active character", "lasts": "4 s", "often": "After each Swirl or Stellar Swirl they trigger", "needs": "Stormeye active; Witch's Homework done; 2+ Hexerei characters", "sim": "experimental" },
+        { "from": "Hexerei", "type": "buff", "what": "Stormeye DMG ×1.35", "who": "Venti", "lasts": "4 s", "often": "After a Swirl, as above", "needs": "As above", "sim": "experimental" },
+        { "from": "C2", "type": "debuff", "what": "Anemo and Physical RES −12% (−24% with the Hexerei update)", "who": "Enemies hit by his Skill", "lasts": "10 s", "sim": "partly", "simNote": "The extra −12% while airborne (before the update) isn't simulated." },
+        { "from": "C4", "type": "buff", "what": "Anemo DMG +25%", "who": "Venti", "lasts": "10 s", "often": "After he picks up a particle or orb (on the field)", "needs": "Before the Hexerei update", "sim": "yes" },
+        { "from": "C4", "type": "buff", "what": "Anemo DMG +25% (Hexerei)", "who": "Venti and the active character", "lasts": "10 s", "often": "After his Skill or Burst", "needs": "Witch's Homework done", "sim": "experimental" },
+        { "from": "C6", "type": "debuff", "what": "Anemo RES −20%, and the absorbed element's RES −20%", "who": "Enemies hit by the Stormeye", "lasts": "10 s after the last hit", "sim": "yes" },
+        { "from": "C6", "type": "buff", "what": "CRIT DMG +100% (Hexerei)", "who": "Venti", "needs": "Enemy has his C6 RES decrease; Witch's Homework done", "sim": "experimental" }
+      ],
+      "hidden": {
+        "Normal Attack": [
+          { "text": "Hexerei update: a Windsunder Arrow deals the Normal Attack's DMG × 160% at Normal Attack level 1, +10% per level (250% at level 10)." }
+        ],
+        "Elemental Skill": [
+          { "text": "Energy: Press gives 3 Anemo particles, Hold gives 4. Press hits at the enemy; Hold hits a larger area around Venti." },
+          { "text": "Applies strong Anemo (2 units)." }
+        ],
+        "Elemental Burst": [
+          { "text": "The Stormeye hits 20 times, every 0.4 s." },
+          { "text": "Anemo: on the 1st hit, then every 3rd hit or once 1 s has passed (a shorter timer than most)." },
+          { "text": "Elemental Absorption is checked every 0.3 s, starting after the 4th Anemo hit. Once absorbed: 15 extra hits of that element, every 0.4 s, in a larger area. Only one element per Burst; gcsim checks Pyro, Hydro, Electro, then Cryo." },
+          { "text": "Its damage locks in about 1.7 s after casting (around the first hit), not at the cast." },
+          { "text": "A4's Energy arrives when the Stormeye ends, about 9.5 s after casting." }
+        ],
+        "C2": [
+          { "text": "Hexerei update: the 25% chance is rolled once per Windsunder Arrow, even if it pierces several enemies." }
+        ],
+        "C4": [
+          { "text": "Before the update, only particles caught while Venti is on the field count." }
+        ]
+      },
+      "gaps": [
+        "A1's upcurrent isn't simulated."
+      ]
+    },
+    "Bennett": {
+      "role": "Pyro support and healer. His Burst field gives a large flat ATK bonus and heals.",
+      "gives": [
+        "A large flat ATK bonus from his Burst: his Base ATK × the Burst's ATK Bonus Ratio (+20% more of his Base ATK at C1).",
+        "Healing for whoever stands in the field at 70% HP or less.",
+        "Pyro application, and at C6 +15% Pyro DMG and a Pyro infusion for Sword, Claymore and Polearm users."
+      ],
+      "effects": [
+        { "from": "Burst", "type": "buff", "what": "ATK + (Bennett's Base ATK × ATK Bonus Ratio: 100.8% at Burst level 10)", "who": "The active character in the field", "lasts": "Refreshed every 1 s in the field; stays 2.1 s after leaving it", "needs": "HP above 70% (no HP condition at C1)", "sim": "yes" },
+        { "from": "Burst", "type": "heal", "what": "Heals 10.8% of Bennett's Max HP + 1,270 per second (Burst level 10)", "who": "The active character in the field", "often": "Every 1 s for 12 s", "needs": "HP at 70% or less", "sim": "yes" },
+        { "from": "C1", "type": "buff", "what": "+20% of Bennett's Base ATK on top of the Burst's bonus; the 70% HP condition is removed", "who": "As the Burst", "sim": "yes" },
+        { "from": "C2", "type": "buff", "what": "Energy Recharge +30%", "who": "Bennett", "needs": "Bennett below 70% HP", "sim": "yes" },
+        { "from": "C6", "type": "buff", "what": "Pyro DMG +15% and Pyro infusion", "who": "Sword, Claymore and Polearm users in the field", "lasts": "As the Burst's ATK bonus", "sim": "partly", "simNote": "gcsim gives the +15% Pyro DMG to every character in the field, including Bow and Catalyst users (the infusion is correctly melee only)." }
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          { "text": "CD with A1 (−20%): Press 4 s, Charge Level 1 6 s, Level 2 8 s. Inside his Burst field A4 halves that: 2 / 3 / 4 s." },
+          { "text": "Energy: Press gives 2 Pyro particles (25% chance of 3), Hold gives 3." },
+          { "text": "C4's follow-up attack is written in gcsim as Bennett skill[hold_c4=1]." }
+        ],
+        "Elemental Burst": [
+          { "text": "The field pulses every 1 s: 13 pulses, the first right at the cast. The first pulse only buffs; later ones heal or buff." },
+          { "text": "The ATK bonus uses only Base ATK (character + weapon), so artifacts and ATK% don't raise it." },
+          { "text": "Abilities that lock in stats when cast (Xiangling's Pyronado, for example) keep Bennett's bonus for their whole duration if cast inside the field." },
+          { "text": "Healing uses Bennett's Max HP at each pulse; his Healing Bonus locks in when the Burst is cast." },
+          { "text": "Each pulse applies Pyro to the character standing in the field (on the character, not their attacks). Before C6 it doesn't change their attacks' element." },
+          { "text": "Its hit applies strong Pyro (2 units)." }
+        ]
+      },
+      "gaps": []
+    },
+    "Tartaglia": {
+      "role": "Hydro main DPS. His Melee Stance turns his attacks into strong Hydro hits, and Riptide adds extra AoE hits.",
+      "gives": [
+        "+1 Normal Attack level for every party member, himself included.",
+        "Frequent Hydro application from Riptide Slash and his Melee Stance attacks."
+      ],
+      "effects": [
+        { "from": "Passive", "type": "buff", "what": "Normal Attack level +1", "who": "Every party member, Tartaglia included", "lasts": "Always", "sim": "yes" },
+        { "from": "Burst", "type": "energy", "what": "Refunds 20 Energy", "who": "Tartaglia", "often": "Each Ranged Stance Burst", "sim": "yes" },
+        { "from": "C2", "type": "energy", "what": "+4 Energy", "who": "Tartaglia", "often": "Each enemy with Riptide defeated", "sim": "yes", "simNote": "gcsim's usual fight has one enemy that isn't defeated, so it rarely applies." }
+      ],
+      "hidden": {
+        "Normal Attack": [
+          { "text": "Riptide lasts 10 s (18 s with A1). Fully charged Aimed Shots, the Ranged Stance Burst and (A4) CRIT Normal or Charged hits in Melee Stance apply it." },
+          { "text": "Riptide Flash is 3 hits, and its 0.7 s timer is per enemy." },
+          { "text": "Riptide Flash and Riptide Slash give 1 Hydro particle, at most once every 3 s." }
+        ],
+        "Elemental Skill": [
+          { "text": "Swapping out ends Melee Stance." },
+          { "text": "His Skill's CD depends on how long he stayed in Melee Stance: under 2 s → 7 s; 2–4 s → 8 s; 4–5 s → 9 s; 5–8 s → 5 s + the time spent; 8–30 s → 6 s + the time spent; the full 30 s → 45 s. C1 cuts it 20%." },
+          { "text": "Riptide Slash's 1.5 s timer is per enemy, and every Slash applies Hydro (no element cooldown)." }
+        ],
+        "Elemental Burst": [
+          { "text": "Ranged Stance refunds 20 of its 60 Energy right after the cast. Melee Stance's Riptide Blast clears Riptide from the enemies it hits." },
+          { "text": "In gcsim, Riptide Blast doesn't trigger while that enemy's 1.5 s Riptide Slash timer is running (gcsim's guess).", "est": true }
+        ],
+        "C4": [
+          { "text": "About every 4 s (gcsim: 3.9 s) after Riptide is newly applied: a Riptide Slash in Melee Stance, a Riptide Flash otherwise, on each enemy with Riptide. Separate from the usual 0.7 s / 1.5 s timers." }
+        ],
+        "C6": [
+          { "text": "After a Melee Stance Burst, his Skill's CD resets when he leaves Melee Stance." }
+        ]
+      },
+      "gaps": []
+    }
+  }
+}

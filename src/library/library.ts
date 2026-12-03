@@ -32,18 +32,84 @@ export type Library = {
   sets: ArtifactSet[];
   /** Hexerei and Stellar updates the game data doesn't have yet (data/library_updates.json), by character name. */
   updates: Record<string, CharacterUpdate>;
+  /** Hand-written details (data/library_details.json), by character name: only some characters so far. */
+  details: Record<string, CharacterDetailsData>;
+};
+
+/** Whether gcsim simulates an effect: partly = with a difference noted; experimental = this app adds it. */
+export type SimStatus = 'yes' | 'no' | 'partly' | 'experimental';
+
+/** One buff, debuff, heal or Energy effect, as a row of the "Team effects" list. */
+export type Effect = {
+  /** Where it comes from: "A1", "C2", "Burst", "Passive", "Stellar", "Hexerei"… */
+  from: string;
+  type: 'buff' | 'debuff' | 'heal' | 'energy';
+  what: string;
+  who: string;
+  lasts?: string;
+  often?: string;
+  needs?: string;
+  sim: SimStatus;
+  simNote?: string;
+};
+
+/** A number the in-game text leaves out. est = gcsim's own estimate; check = worth checking in-game. */
+export type HiddenDetail = { text: string; est?: boolean; check?: boolean };
+
+export type CharacterDetailsData = {
+  role: string;
+  gives: string[];
+  effects: Effect[];
+  /** By talent kind ("Elemental Skill"), passive unlock ("Ascension 4"), constellation ("C2") or update ("Stellar"). */
+  hidden: Record<string, HiddenDetail[]>;
+  gaps: string[];
 };
 
 /** A later Hexerei or Stellar update to a character, with its in-game text where the app has it. */
-export type CharacterUpdate = { mechanic: UpdateMechanic; gcsim_patch?: string; texts: { name: string; unlock: string; text: string }[] };
+export type CharacterUpdate = {
+  mechanic: UpdateMechanic;
+  gcsim_patch?: string;
+  /** 'gcsim': the texts are gcsim's code comments, not yet checked against the game. */
+  text_source?: 'gcsim';
+  texts: UpdateText[];
+};
+export type UpdateText = { name: string; unlock: string; text: string };
+
+/**
+ * Whether an update text belongs under a talent, passive or constellation: its unlock is that place
+ * ("Ascension 4", "Constellation 2", "Elemental Skill"), or its name says so ("… (Normal Attack, after enhancement)").
+ */
+const belongsTo = (t: UpdateText, place: string) => t.unlock === place || t.name.includes(`(${place}`);
+
+/** The update texts shown under a talent, passive or constellation. */
+export function updateTextsFor(update: CharacterUpdate | undefined, place: string): UpdateText[] {
+  return update?.texts.filter((t) => belongsTo(t, place)) ?? [];
+}
+
+/** The places on a character's page that update texts can go under. */
+export function updatePlaces(text: CharacterText): string[] {
+  return [...text.talents.map((t) => t.kind), ...text.passives.map((p) => p.unlock), ...text.constellations.map((c) => `Constellation ${c.level}`)];
+}
+
+/** Update texts with no place of their own (the update's introduction, for example): shown in the update's section. */
+export function unplacedUpdateTexts(update: CharacterUpdate, text: CharacterText | undefined): UpdateText[] {
+  const places = text ? updatePlaces(text) : [];
+  return update.texts.filter((t) => !places.some((p) => belongsTo(t, p)));
+}
 
 let loading: Promise<Library> | undefined;
 
 export function loadLibrary(): Promise<Library> {
-  loading ??= Promise.all([import('../../data/library.json'), import('../../data/artifact_sets.json'), import('../../data/library_updates.json')]).then(([l, s, u]) => ({
-    ...(l.default as unknown as Omit<Library, 'sets' | 'updates'>),
+  loading ??= Promise.all([
+    import('../../data/library.json'),
+    import('../../data/artifact_sets.json'),
+    import('../../data/library_updates.json'),
+    import('../../data/library_details.json'),
+  ]).then(([l, s, u, d]) => ({
+    ...(l.default as unknown as Omit<Library, 'sets' | 'updates' | 'details'>),
     sets: (s.default as ArtifactSet[]).slice().sort((a, b) => a.name.localeCompare(b.name)),
     updates: u.default.characters as Record<string, CharacterUpdate>,
+    details: d.default.characters as unknown as Record<string, CharacterDetailsData>,
   }));
   loading.catch(() => (loading = undefined));
   return loading;

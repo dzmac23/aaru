@@ -593,3 +593,19 @@ label.file-button { display: inline-flex; align-items: center; cursor: pointer; 
 @media (max-width: 520px) { .stackup-goals li { grid-template-columns: 1.4rem 1fr; } .stackup-goals li > .small { grid-column: 2; } }
 .warn-soft { color: #f0c36b; }
 .stackup-mode { margin-top: 0.5rem; }
+
+/* Library details: at a glance, effects list, hidden numbers, updated texts under the old ones */
+.glance p { margin: 0.2rem 0; }
+.glance ul, .hidden-details ul { margin: 0.2rem 0; padding-left: 1.1rem; }
+.glance li, .hidden-details li { margin: 0.15rem 0; }
+.effect-group-title { margin: 0.5rem 0 0.2rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.effects { list-style: none; margin: 0; padding: 0; }
+.effect { border-top: 1px solid #ffffff0d; padding: 0.35rem 0; }
+.effect:first-child { border-top: 0; }
+.effect p { margin: 0.1rem 0; }
+.effect.locked { opacity: 0.55; }
+.hidden-details { background: #5ec8f20f; border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.3rem 0.6rem; margin: 0.4rem 0; }
+.hidden-details p { margin: 0.1rem 0; }
+.hidden-details .badge, .effect .sim-badge { margin-left: 0.35rem; white-space: nowrap; }
+.updated-text { border-left: 3px solid var(--gold); padding-left: 0.6rem; margin: 0.4rem 0; }
+.updated-text p { margin: 0.15rem 0; }
