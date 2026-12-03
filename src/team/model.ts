@@ -104,9 +104,8 @@ export function baselineKey(slot: Slot): string {
   const quest = slot.questDone === false ? { questDone: false } : {};
   const gender = slot.traveler === 'lumine' ? { traveler: 'lumine' } : {};
   // `v` changes when the app changes how the baseline is worked out, so baselines saved on a device
-  // are worked out again (2: Linnea's party buff left out; 3: the Traveler's story bonuses and Cryo A4
-  // left out; see baseline.ts).
-  return JSON.stringify({ v: 3, character, level, constellation, talents, weapon, weaponLevel, refinement, sets, ...quest, ...gender });
+  // are worked out again (2: Linnea's party buff left out, see NOT_ON_CHARACTER_SCREEN in baseline.ts).
+  return JSON.stringify({ v: 2, character, level, constellation, talents, weapon, weaponLevel, refinement, sets, ...quest, ...gender });
 }
 
 /** Totals mode with gcsim's stats without artifacts for this build. */
