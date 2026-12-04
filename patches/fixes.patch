@@ -21,6 +21,10 @@ Found while writing the Library details (data/library_details.json); each line i
 - Mizuki C6: the Stellar Swirl CRIT Rate/CRIT DMG on her direct Stellar Swirl hits needs Dreamdrifter,
   as for the reaction (gcsim gave it at all times); the Stellar update's CRIT from EM is capped at
   20%/80% (gcsim used max instead of min: always at least 20%/80%, with no cap).
+- Mizuki's Stellar update (Vast Be the Dream): the 1,000% of EM bonus is readied only by a Swirl she
+  triggers while in Dreamdrifter, and goes on the next periodic Dreamdrifter attack in that same
+  state (gcsim readied it on any of her Swirls, also gave it to the Skill's cast hit, and carried it
+  into her next Dreamdrifter).
 
 diff --git a/internal/characters/columbina/cons.go b/internal/characters/columbina/cons.go
 index 977d81b..4b7f989 100644
@@ -172,6 +176,55 @@ index d208f03..3436a48 100644
  
  	c.QueueCharTask(func() {
  		c.c6RevelationUpdate()
+diff --git a/internal/characters/mizuki/mizuki.go b/internal/characters/mizuki/mizuki.go
+index 9977863..c278e85 100644
+--- a/internal/characters/mizuki/mizuki.go
++++ b/internal/characters/mizuki/mizuki.go
+@@ -25,6 +25,7 @@ type char struct {
+ 	c6Buff                          []float64
+ 	c6revelationBuff                []float64
+ 	revelation                      bool
++	revelationBuffSrc               int // kairi: the Dreamdrifter state the Stellar bonus was readied in
+ 	revelationBuff                  []float64
+ }
+ 
+diff --git a/internal/characters/mizuki/stellar.go b/internal/characters/mizuki/stellar.go
+index 96cc3ec..7c3e380 100644
+--- a/internal/characters/mizuki/stellar.go
++++ b/internal/characters/mizuki/stellar.go
+@@ -43,6 +43,12 @@ func (c *char) revelationInit() {
+ 		if !c.StatusIsActive(dreamDrifterBuffKey) {
+ 			return
+ 		}
++		// kairi: "the next instance of periodic AoE Anemo DMG she deals ... during that same state":
++		// only Dreamdrifter's periodic attacks, in the state it was readied in (gcsim also gave it to
++		// the cast hit and carried it into her next Dreamdrifter).
++		if atk.Info.Abil != cloudDmgName || !c.StatusIsActive(dreamDrifterStateKey) || c.revelationBuffSrc != c.cloudSrc {
++			return
++		}
+ 		c.QueueCharTask(func() {
+ 			c.DeleteStatus(dreamDrifterBuffKey)
+ 		}, 0.25*60)
+@@ -72,11 +78,19 @@ func (c *char) revelationInit() {
+ 			return
+ 		}
+ 
++		// kairi: "When Yumemizuki Mizuki triggers a Swirl or Stellar Swirl reaction while in the
++		// Dreamdrifter state" (gcsim readied it on any of her Swirls).
++		if !c.StatusIsActive(dreamDrifterStateKey) {
++			return
++		}
++
+ 		if c.StatusIsActive(dreamDrifterBuffICDKey) {
+ 			return
+ 		}
+ 		c.AddStatus(dreamDrifterBuffICDKey, 2.5*60, true)
++		src := c.cloudSrc
+ 		c.QueueCharTask(func() {
++			c.revelationBuffSrc = src
+ 			c.AddStatus(dreamDrifterBuffKey, -1, false)
+ 			c.Core.Log.NewEvent("Dream Drifter state enhanced", glog.LogCharacterEvent, c.Index())
+ 		}, 0.25*60)
 diff --git a/internal/characters/noelle/asc.go b/internal/characters/noelle/asc.go
 index 1f996e5..4e9144f 100644
 --- a/internal/characters/noelle/asc.go

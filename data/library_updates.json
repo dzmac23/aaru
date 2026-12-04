@@ -139,7 +139,18 @@
   },
   "Sucrose": {
    "mechanic": "Hexerei",
-   "texts": []
+   "texts": [
+    {
+     "name": "Witch's Eve Rite: Sevenfold Transmutation",
+     "unlock": "Additional Talent (Witch's Homework)",
+     "text": "After completing **Witch's Homework: Of Wonderland Flowers**, Sucrose will become a **Hexerei** character. When the party includes at least 2 Hexerei characters, you will gain the **Hexerei: Secret Rite** effect, which enhances Hexerei characters.\n\n**Hexerei: Secret Rite**\n· After Sucrose creates a Small Wind Spirit, nearby party members' Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG are increased by 5.71428% for 15s.\n· After Sucrose creates a Large Wind Spirit, nearby Hexerei party members' Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG are increased by 7.14285% for 20s."
+    },
+    {
+     "name": "Chaotic Entropy (Constellation 6, updated)",
+     "unlock": "Constellation 6",
+     "text": "If **Forbidden Creation - Isomer 75 / Type II** triggers an Elemental Absorption, all party members gain a 20% Elemental DMG Bonus for the corresponding absorbed element during the skill's duration, while nearby Hexerei characters in the party gain an additional 8.57142% Elemental DMG Bonus for the corresponding absorbed element."
+    }
+   ]
   },
   "Yae Miko": {
    "mechanic": "Stellar",
@@ -155,7 +166,33 @@
   },
   "Yumemizuki Mizuki": {
    "mechanic": "Stellar",
-   "texts": []
+   "texts": [
+    {
+     "name": "Vast Be the Dream",
+     "unlock": "Additional Talent (Witch's Revelation)",
+     "text": "When Yumemizuki Mizuki triggers a Swirl or Stellar Swirl reaction while in the Dreamdrifter state, the next instance of periodic **AoE Anemo DMG** she deals to nearby enemies during that same state will be increased by 1,000% of her Elemental Mastery. The aforementioned effect can trigger once every 2.5s.\n**Radiance: Stellar Swirl:** When Yumemizuki Mizuki deals to an opponent the above enhanced **AoE Anemo DMG**, she will also deal an additional instance of **Anemo DMG** at 1,000% of her Elemental Mastery. This DMG is considered Stellar Swirl reaction DMG.\n\nAdditionally, while Yumemizuki Mizuki is in the Dreamdrifter state, the Elemental Mastery of nearby party characters is also increased by 10% of her Elemental Mastery.\nYumemizuki Mizuki will also enter the **Radiance: Stellar Swirl** state for 8s when a nearby party member triggers a Stellar Swirl reaction."
+    },
+    {
+     "name": "In Mist-Like Waters (Constellation 1, updated)",
+     "unlock": "Constellation 1",
+     "text": "When Yumemizuki Mizuki is in the Dreamdrifter state, she will continuously apply the \"Twenty-Three Nights' Awaiting\" effect to nearby opponents for 3s every 3.5s. When an opponent has a Swirl or Stellar Swirl reaction triggered against them by Anemo DMG while the aforementioned effect is active, the effect will be canceled, and this Swirl or Stellar Swirl instance has its DMG against this opponent increased by 1,100% and 550% of Mizuki's Elemental Mastery respectively. She also launches an additional attack on the same opponent, dealing **Anemo DMG** at 1,000% of Yumemizuki Mizuki's Elemental Mastery.\n**Radiance: Stellar Swirl:** The aforementioned additional DMG is changed to **Anemo DMG** at 400% of Yumemizuki Mizuki's Elemental Mastery. This DMG is considered Stellar Swirl reaction DMG."
+    },
+    {
+     "name": "Your Echo I Meet in Dreams (Constellation 2, updated)",
+     "unlock": "Constellation 2",
+     "text": "When Yumemizuki Mizuki enters the Dreamdrifter state, every Elemental Mastery point she has will increase all nearby party members' **Pyro**, **Hydro**, **Cryo**, and **Electro** DMG Bonuses by 0.04% until the Dreamdrifter state ends.\nAdditionally, while Yumemizuki Mizuki is in the Dreamdrifter state, the **Pyro RES**, **Hydro RES**, **Cryo RES**, **Electro RES**, and **Anemo RES** of nearby opponents are lowered by 20%."
+    },
+    {
+     "name": "Buds Warm Lucid Springs (Constellation 4, updated)",
+     "unlock": "Constellation 4",
+     "text": "Picking up a **Yumemi Style Special Snack** from the Elemental Burst **Anraku Secret Spring Therapy** will both deal DMG and heal. It will also heal a nearby party member with lower HP for 266% of Yumemizuki Mizuki's Elemental Mastery, as well as regenerate 5 Energy for Yumemizuki Mizuki. Energy can be restored this way 4 times per **Anraku Secret Spring Therapy** duration."
+    },
+    {
+     "name": "The Heart Lingers Long (Constellation 6, updated)",
+     "unlock": "Constellation 6",
+     "text": "While Yumemizuki Mizuki is in the Dreamdrifter state, Swirl DMG dealt by nearby party members can score CRIT Hits, with CRIT Rate fixed at 30%, and CRIT DMG fixed at 100%. The CRIT Rate of any Stellar Swirl DMG dealt by these party members is also increased by 10%, while CRIT DMG is increased by 20%.\nEvery point of Elemental Mastery Yumemizuki Mizuki has in excess of 500 increases her CRIT Rate by 0.04% and her CRIT DMG by 0.16%. Yumemizuki Mizuki's CRIT Rate and CRIT DMG can be increased by up to 20% and 80% in this way, respectively."
+    }
+   ]
   },
   "Diona": {
    "mechanic": "Stellar",
