@@ -31,6 +31,17 @@ check and the Library say they're experimental.
 | `traveler.patch` | The Act VIII "True Moon" Additional Talents of the Anemo, Geo, Electro, Dendro, Hydro and Pyro Travelers (special Charged Attacks: Whirlwind, Rockfell, Detonate, Verdessence, Tidebound, Inferno); gcsim has the Cryo one and the stat bonuses | In-game text (see the top of the file) |
 | `venti.patch` | Venti's Hexerei update: Hexerei: Secret Rite and enhanced C1, C2, C4, C6 | In-game text; [genshinsim/gcsim#2715](https://github.com/genshinsim/gcsim/pull/2715) (unmerged) as a starting point, with its mistakes fixed (see the top of the file) |
 
+### Fixes
+
+Corrections to characters gcsim already has, where its code differs from the in-game text. Found while
+writing the Library details; each changed line is marked `kairi:`. Unlike the updates above, these
+aren't labelled experimental: they make gcsim follow the game text it was written from. The Library
+marks the effects they touch "Fixed in this app".
+
+| Patch | Fixes | Source |
+| --- | --- | --- |
+| `fixes.patch` | Lauma A4 (0.04% Skill DMG per EM, not 0.4%, from her current EM) and C4 (4 Energy, not 5); Mavuika C1 (8 s, not 10 s) and C6 (Scorching Ring 500% of ATK, not 400%); Ineffa C4 (its 4 s cooldown is now checked); Columbina C4 (4 Energy once per Gravity Interference, not per hit; its Max HP bonus on every hit) and C6 (Hydro CRIT DMG from different Lunar reactions doesn't stack) | In-game text (see the top of the file). If a later gcsim release fixes one of these, the patch stops applying: remove that part. |
+
 ### Engine additions
 
 | Patch | What it adds | Why |

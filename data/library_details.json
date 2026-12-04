@@ -1,5 +1,5 @@
 {
-  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text. Done so far: the pilot (Qiqi, Venti, Bennett, Tartaglia) and batch 1 (Furina, Neuvillette, Mavuika, Skirk, Columbina, Escoffier, Ineffa, Lauma).",
+  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text, fixed = gcsim v2.50.0 got it wrong and this app fixes it (patches/fixes.patch). Done so far: the pilot (Qiqi, Venti, Bennett, Tartaglia) and batch 1 (Furina, Neuvillette, Mavuika, Skirk, Columbina, Escoffier, Ineffa, Lauma).",
   "characters": {
     "Qiqi": {
       "role": "Off-field Cryo healer. Her Herald of Frost follows the active character, heals them and applies Cryo.",
@@ -10,16 +10,16 @@
         "C4: enemies marked by her Talisman deal 20% less damage."
       ],
       "effects": [
-        {"from":  "A1", "type":  "buff", "what":  "Incoming Healing +20%", "who":  "The active character", "lasts":  "8 s", "often":  "Each reaction they trigger refreshes it", "needs":  "Herald of Frost on the field", "sim":  "yes"},
-        {"from":  "Stellar", "type":  "buff", "what":  "Superconduct and Stellar-Conduct DMG +50%", "who":  "Party", "lasts":  "While Herald of Frost is out", "needs":  "Witch's Revelation done; Qiqi in Radiance: Stellar-Conduct (inside a Polestar Field)", "sim":  "yes"},
-        {"from":  "Stellar", "type":  "buff", "what":  "Cryo Swirl and Stellar Swirl DMG +50%", "who":  "Party", "lasts":  "While Herald of Frost is out", "needs":  "Witch's Revelation done; Qiqi in Radiance: Stellar Swirl (8 s after anyone triggers a Stellar Swirl)", "sim":  "yes"},
-        {"from":  "C1", "type":  "energy", "what":  "+2 Energy", "who":  "Qiqi", "often":  "Each Herald of Frost hit on a Talisman-marked enemy", "sim":  "yes"},
-        {"from":  "C1", "type":  "energy", "what":  "+6 Energy (Stellar)", "who":  "Qiqi", "often":  "Once every 6 s, when Herald of Frost hits", "needs":  "Witch's Revelation done; Qiqi in a Radiance state", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Normal and Charged Attack DMG +15%", "who":  "Qiqi", "needs":  "Enemy affected by Cryo (Frozen counts)", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "ATK +50% (Stellar)", "who":  "Qiqi", "needs":  "Witch's Revelation done; Qiqi in a Radiance state", "sim":  "yes"},
-        {"from":  "C4", "type":  "debuff", "what":  "ATK −20% (enemies deal less damage)", "who":  "Enemies marked by the Talisman", "lasts":  "While marked (15 s from her Burst, 6 s from A4)", "sim":  "no", "simNote":  "gcsim doesn't simulate enemy attacks."},
-        {"from":  "C4", "type":  "heal", "what":  "Extra heal: 180% of Qiqi's ATK (Stellar)", "who":  "The party member with the lowest HP %", "often":  "Each time the Talisman heals", "needs":  "Witch's Revelation done", "sim":  "yes"},
-        {"from":  "C6", "type":  "buff", "what":  "+600% of Qiqi's ATK added to a hit (Stellar), 4 stacks", "who":  "The active character (not Qiqi)", "lasts":  "12 s after her Burst", "often":  "One stack per Stellar-Conduct or Stellar Swirl hit", "needs":  "Witch's Revelation done", "sim":  "yes"}
+        {"from": "A1", "type": "buff", "what": "Incoming Healing +20%", "who": "The active character", "lasts": "8 s", "often": "Each reaction they trigger refreshes it", "needs": "Herald of Frost on the field", "sim": "yes"},
+        {"from": "Stellar", "type": "buff", "what": "Superconduct and Stellar-Conduct DMG +50%", "who": "Party", "lasts": "While Herald of Frost is out", "needs": "Witch's Revelation done; Qiqi in Radiance: Stellar-Conduct (inside a Polestar Field)", "sim": "yes"},
+        {"from": "Stellar", "type": "buff", "what": "Cryo Swirl and Stellar Swirl DMG +50%", "who": "Party", "lasts": "While Herald of Frost is out", "needs": "Witch's Revelation done; Qiqi in Radiance: Stellar Swirl (8 s after anyone triggers a Stellar Swirl)", "sim": "yes"},
+        {"from": "C1", "type": "energy", "what": "+2 Energy", "who": "Qiqi", "often": "Each Herald of Frost hit on a Talisman-marked enemy", "sim": "yes"},
+        {"from": "C1", "type": "energy", "what": "+6 Energy (Stellar)", "who": "Qiqi", "often": "Once every 6 s, when Herald of Frost hits", "needs": "Witch's Revelation done; Qiqi in a Radiance state", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Normal and Charged Attack DMG +15%", "who": "Qiqi", "needs": "Enemy affected by Cryo (Frozen counts)", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "ATK +50% (Stellar)", "who": "Qiqi", "needs": "Witch's Revelation done; Qiqi in a Radiance state", "sim": "yes"},
+        {"from": "C4", "type": "debuff", "what": "ATK −20% (enemies deal less damage)", "who": "Enemies marked by the Talisman", "lasts": "While marked (15 s from her Burst, 6 s from A4)", "sim": "no", "simNote": "gcsim doesn't simulate enemy attacks."},
+        {"from": "C4", "type": "heal", "what": "Extra heal: 180% of Qiqi's ATK (Stellar)", "who": "The party member with the lowest HP %", "often": "Each time the Talisman heals", "needs": "Witch's Revelation done", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "+600% of Qiqi's ATK added to a hit (Stellar), 4 stacks", "who": "The active character (not Qiqi)", "lasts": "12 s after her Burst", "often": "One stack per Stellar-Conduct or Stellar Swirl hit", "needs": "Witch's Revelation done", "sim": "yes"}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -52,14 +52,14 @@
         "Hexerei update, with 2+ Hexerei characters: +50% DMG for the active character for 4 s after they Swirl during the Stormeye."
       ],
       "effects": [
-        {"from":  "A4", "type":  "energy", "what":  "+15 Energy", "who":  "Venti, and party members of the absorbed element", "often":  "When the Stormeye ends", "sim":  "yes"},
-        {"from":  "Hexerei", "type":  "buff", "what":  "DMG +50%", "who":  "The active character", "lasts":  "4 s", "often":  "After each Swirl or Stellar Swirl they trigger", "needs":  "Stormeye active; Witch's Homework done; 2+ Hexerei characters", "sim":  "experimental"},
-        {"from":  "Hexerei", "type":  "buff", "what":  "Stormeye DMG ×1.35", "who":  "Venti", "lasts":  "4 s", "often":  "After a Swirl, as above", "needs":  "As above", "sim":  "experimental"},
-        {"from":  "C2", "type":  "debuff", "what":  "Anemo and Physical RES −12% (−24% with the Hexerei update)", "who":  "Enemies hit by his Skill", "lasts":  "10 s", "sim":  "partly", "simNote":  "The extra −12% while airborne (before the update) isn't simulated."},
-        {"from":  "C4", "type":  "buff", "what":  "Anemo DMG +25%", "who":  "Venti", "lasts":  "10 s", "often":  "After he picks up a particle or orb (on the field)", "needs":  "Before the Hexerei update", "sim":  "yes"},
-        {"from":  "C4", "type":  "buff", "what":  "Anemo DMG +25% (Hexerei)", "who":  "Venti and the active character", "lasts":  "10 s", "often":  "After his Skill or Burst", "needs":  "Witch's Homework done", "sim":  "experimental"},
-        {"from":  "C6", "type":  "debuff", "what":  "Anemo RES −20%, and the absorbed element's RES −20%", "who":  "Enemies hit by the Stormeye", "lasts":  "10 s after the last hit", "sim":  "yes"},
-        {"from":  "C6", "type":  "buff", "what":  "CRIT DMG +100% (Hexerei)", "who":  "Venti", "needs":  "Enemy has his C6 RES decrease; Witch's Homework done", "sim":  "experimental"}
+        {"from": "A4", "type": "energy", "what": "+15 Energy", "who": "Venti, and party members of the absorbed element", "often": "When the Stormeye ends", "sim": "yes"},
+        {"from": "Hexerei", "type": "buff", "what": "DMG +50%", "who": "The active character", "lasts": "4 s", "often": "After each Swirl or Stellar Swirl they trigger", "needs": "Stormeye active; Witch's Homework done; 2+ Hexerei characters", "sim": "experimental"},
+        {"from": "Hexerei", "type": "buff", "what": "Stormeye DMG ×1.35", "who": "Venti", "lasts": "4 s", "often": "After a Swirl, as above", "needs": "As above", "sim": "experimental"},
+        {"from": "C2", "type": "debuff", "what": "Anemo and Physical RES −12% (−24% with the Hexerei update)", "who": "Enemies hit by his Skill", "lasts": "10 s", "sim": "partly", "simNote": "The extra −12% while airborne (before the update) isn't simulated."},
+        {"from": "C4", "type": "buff", "what": "Anemo DMG +25%", "who": "Venti", "lasts": "10 s", "often": "After he picks up a particle or orb (on the field)", "needs": "Before the Hexerei update", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Anemo DMG +25% (Hexerei)", "who": "Venti and the active character", "lasts": "10 s", "often": "After his Skill or Burst", "needs": "Witch's Homework done", "sim": "experimental"},
+        {"from": "C6", "type": "debuff", "what": "Anemo RES −20%, and the absorbed element's RES −20%", "who": "Enemies hit by the Stormeye", "lasts": "10 s after the last hit", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "CRIT DMG +100% (Hexerei)", "who": "Venti", "needs": "Enemy has his C6 RES decrease; Witch's Homework done", "sim": "experimental"}
       ],
       "hidden": {
         "Normal Attack": [
@@ -94,11 +94,11 @@
         "Pyro application, and at C6 +15% Pyro DMG and a Pyro infusion for Sword, Claymore and Polearm users."
       ],
       "effects": [
-        {"from":  "Burst", "type":  "buff", "what":  "ATK + (Bennett's Base ATK × ATK Bonus Ratio: 100.8% at Burst level 10)", "who":  "The active character in the field", "lasts":  "Refreshed every 1 s in the field; stays 2.1 s after leaving it", "needs":  "HP above 70% (no HP condition at C1)", "sim":  "yes"},
-        {"from":  "Burst", "type":  "heal", "what":  "Heals 10.8% of Bennett's Max HP + 1,270 per second (Burst level 10)", "who":  "The active character in the field", "often":  "Every 1 s for 12 s", "needs":  "HP at 70% or less", "sim":  "yes"},
-        {"from":  "C1", "type":  "buff", "what":  "+20% of Bennett's Base ATK on top of the Burst's bonus; the 70% HP condition is removed", "who":  "As the Burst", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Energy Recharge +30%", "who":  "Bennett", "needs":  "Bennett below 70% HP", "sim":  "yes"},
-        {"from":  "C6", "type":  "buff", "what":  "Pyro DMG +15% and Pyro infusion", "who":  "Sword, Claymore and Polearm users in the field", "lasts":  "As the Burst's ATK bonus", "sim":  "partly", "simNote":  "gcsim gives the +15% Pyro DMG to every character in the field, including Bow and Catalyst users (the infusion is correctly melee only)."}
+        {"from": "Burst", "type": "buff", "what": "ATK + (Bennett's Base ATK × ATK Bonus Ratio: 100.8% at Burst level 10)", "who": "The active character in the field", "lasts": "Refreshed every 1 s in the field; stays 2.1 s after leaving it", "needs": "HP above 70% (no HP condition at C1)", "sim": "yes"},
+        {"from": "Burst", "type": "heal", "what": "Heals 10.8% of Bennett's Max HP + 1,270 per second (Burst level 10)", "who": "The active character in the field", "often": "Every 1 s for 12 s", "needs": "HP at 70% or less", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "+20% of Bennett's Base ATK on top of the Burst's bonus; the 70% HP condition is removed", "who": "As the Burst", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Energy Recharge +30%", "who": "Bennett", "needs": "Bennett below 70% HP", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Pyro DMG +15% and Pyro infusion", "who": "Sword, Claymore and Polearm users in the field", "lasts": "As the Burst's ATK bonus", "sim": "partly", "simNote": "gcsim gives the +15% Pyro DMG to every character in the field, including Bow and Catalyst users (the infusion is correctly melee only)."}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -125,9 +125,9 @@
         "Frequent Hydro application from Riptide Slash and his Melee Stance attacks."
       ],
       "effects": [
-        {"from":  "Passive", "type":  "buff", "what":  "Normal Attack level +1", "who":  "Every party member, Tartaglia included", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "Burst", "type":  "energy", "what":  "Refunds 20 Energy", "who":  "Tartaglia", "often":  "Each Ranged Stance Burst", "sim":  "yes"},
-        {"from":  "C2", "type":  "energy", "what":  "+4 Energy", "who":  "Tartaglia", "often":  "Each enemy with Riptide defeated", "sim":  "yes", "simNote":  "gcsim's usual fight has one enemy that isn't defeated, so it rarely applies."}
+        {"from": "Passive", "type": "buff", "what": "Normal Attack level +1", "who": "Every party member, Tartaglia included", "lasts": "Always", "sim": "yes"},
+        {"from": "Burst", "type": "energy", "what": "Refunds 20 Energy", "who": "Tartaglia", "often": "Each Ranged Stance Burst", "sim": "yes"},
+        {"from": "C2", "type": "energy", "what": "+4 Energy", "who": "Tartaglia", "often": "Each enemy with Riptide defeated", "sim": "yes", "simNote": "gcsim's usual fight has one enemy that isn't defeated, so it rarely applies."}
       ],
       "hidden": {
         "Normal Attack": [
@@ -162,19 +162,19 @@
         "C2: much faster Fanfare gain and up to +140% Max HP for Furina."
       ],
       "effects": [
-        {"from":  "Burst", "type":  "buff", "what":  "DMG + (Fanfare × 0.25% at Burst level 10), counting up to 300 Fanfare (400 at C1)", "who":  "Party", "lasts":  "While the Burst lasts", "often":  "Updates as Fanfare changes", "sim":  "partly", "simNote":  "gcsim has no enemy attacks, so Fanfare comes only from healing and HP costs, never from damage taken."},
-        {"from":  "Burst", "type":  "buff", "what":  "Incoming Healing Bonus + (Fanfare × 0.10% at Burst level 10), counting up to 300 Fanfare (400 at C1)", "who":  "Party", "lasts":  "While the Burst lasts", "often":  "Updates as Fanfare changes", "sim":  "partly", "simNote":  "As above: no Fanfare from damage taken."},
-        {"from":  "Skill", "type":  "heal", "what":  "Heals 8.64% of Furina's Max HP + 1,017 (Skill level 10)", "who":  "The active character", "often":  "Every 2 s (about 1.7 s with A4's full 16%)", "needs":  "Singer of Many Waters out (Pneuma)", "sim":  "yes"},
-        {"from":  "A1", "type":  "heal", "what":  "Heals 2% of each member's Max HP", "who":  "Party", "often":  "Every 2 s for 4 s", "needs":  "The active character's healing overflows, from a healer other than Furina", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "Salon Members' DMG +0.7% per 1,000 of Furina's Max HP (max +28% at 40,000)", "who":  "Furina's Salon Members", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "Singer heals 0.4% faster per 1,000 of Furina's Max HP (max 16% at 40,000)", "who":  "The Singer of Many Waters", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "C1", "type":  "buff", "what":  "+150 Fanfare when the Burst is cast; Fanfare limit 400", "who":  "Party (through Fanfare)", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Fanfare gain +250%", "who":  "Party (through Fanfare)", "lasts":  "While the Burst lasts", "sim":  "partly", "simNote":  "As the Burst: no Fanfare from damage taken."},
-        {"from":  "C2", "type":  "buff", "what":  "Max HP +0.35% per Fanfare above 400 (max +140%)", "who":  "Furina", "lasts":  "While the Burst lasts", "needs":  "More than 400 Fanfare", "sim":  "yes"},
-        {"from":  "C4", "type":  "energy", "what":  "+4 Energy", "who":  "Furina", "often":  "Once every 5 s, when a Salon Member hits or the Singer heals", "sim":  "yes"},
-        {"from":  "C6", "type":  "buff", "what":  "Hydro infusion (can't be overridden); Normal, Charged and Plunging Attack DMG + 18% of Furina's Max HP", "who":  "Furina", "lasts":  "10 s after her Skill, or until 6 triggers", "sim":  "yes"},
-        {"from":  "C6", "type":  "buff", "what":  "A further + 25% of Furina's Max HP on those hits", "who":  "Furina", "lasts":  "As above", "needs":  "Pneuma", "sim":  "yes"},
-        {"from":  "C6", "type":  "heal", "what":  "Heals 4% of Furina's Max HP every 1 s", "who":  "Party", "lasts":  "2.9 s, extended by each trigger", "often":  "Each Normal, Charged or Plunging hit, at most every 0.1 s (6 triggers)", "needs":  "Ousia", "sim":  "yes"}
+        {"from": "Burst", "type": "buff", "what": "DMG + (Fanfare × 0.25% at Burst level 10), counting up to 300 Fanfare (400 at C1)", "who": "Party", "lasts": "While the Burst lasts", "often": "Updates as Fanfare changes", "sim": "partly", "simNote": "gcsim has no enemy attacks, so Fanfare comes only from healing and HP costs, never from damage taken."},
+        {"from": "Burst", "type": "buff", "what": "Incoming Healing Bonus + (Fanfare × 0.10% at Burst level 10), counting up to 300 Fanfare (400 at C1)", "who": "Party", "lasts": "While the Burst lasts", "often": "Updates as Fanfare changes", "sim": "partly", "simNote": "As above: no Fanfare from damage taken."},
+        {"from": "Skill", "type": "heal", "what": "Heals 8.64% of Furina's Max HP + 1,017 (Skill level 10)", "who": "The active character", "often": "Every 2 s (about 1.7 s with A4's full 16%)", "needs": "Singer of Many Waters out (Pneuma)", "sim": "yes"},
+        {"from": "A1", "type": "heal", "what": "Heals 2% of each member's Max HP", "who": "Party", "often": "Every 2 s for 4 s", "needs": "The active character's healing overflows, from a healer other than Furina", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Salon Members' DMG +0.7% per 1,000 of Furina's Max HP (max +28% at 40,000)", "who": "Furina's Salon Members", "lasts": "Always", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Singer heals 0.4% faster per 1,000 of Furina's Max HP (max 16% at 40,000)", "who": "The Singer of Many Waters", "lasts": "Always", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "+150 Fanfare when the Burst is cast; Fanfare limit 400", "who": "Party (through Fanfare)", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Fanfare gain +250%", "who": "Party (through Fanfare)", "lasts": "While the Burst lasts", "sim": "partly", "simNote": "As the Burst: no Fanfare from damage taken."},
+        {"from": "C2", "type": "buff", "what": "Max HP +0.35% per Fanfare above 400 (max +140%)", "who": "Furina", "lasts": "While the Burst lasts", "needs": "More than 400 Fanfare", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+4 Energy", "who": "Furina", "often": "Once every 5 s, when a Salon Member hits or the Singer heals", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Hydro infusion (can't be overridden); Normal, Charged and Plunging Attack DMG + 18% of Furina's Max HP", "who": "Furina", "lasts": "10 s after her Skill, or until 6 triggers", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "A further + 25% of Furina's Max HP on those hits", "who": "Furina", "lasts": "As above", "needs": "Pneuma", "sim": "yes"},
+        {"from": "C6", "type": "heal", "what": "Heals 4% of Furina's Max HP every 1 s", "who": "Party", "lasts": "2.9 s, extended by each trigger", "often": "Each Normal, Charged or Plunging hit, at most every 0.1 s (6 triggers)", "needs": "Ousia", "sim": "yes"}
       ],
       "hidden": {
         "Normal Attack": [
@@ -231,12 +231,12 @@
         "He gets stronger when the party triggers Hydro reactions (A1)."
       ],
       "effects": [
-        {"from":  "A1", "type":  "buff", "what":  "Equitable Judgment deals 110% / 125% / 160% of its DMG at 1 / 2 / 3 stacks", "who":  "Neuvillette", "lasts":  "30 s per stack", "often":  "One stack per reaction type, triggered by any party member", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "Hydro DMG +0.6% per 1% of current HP above 30% (max +30% at 80% HP)", "who":  "Neuvillette", "lasts":  "While his HP is above 30%", "sim":  "yes"},
-        {"from":  "C1", "type":  "buff", "what":  "+1 Past Draconic Glories stack", "who":  "Neuvillette", "needs":  "A1 unlocked", "sim":  "partly", "simNote":  "gcsim gives this stack permanently from the start of the fight, not when he takes the field."},
-        {"from":  "C2", "type":  "buff", "what":  "Equitable Judgment CRIT DMG +14% per Past Draconic Glories stack (max +42%)", "who":  "Neuvillette", "needs":  "A1 stacks", "sim":  "yes"},
-        {"from":  "Skill", "type":  "heal", "what":  "Heals 16% of Neuvillette's Max HP per Sourcewater Droplet", "who":  "Neuvillette", "often":  "Each droplet absorbed while charging (droplets come from his Skill, Burst and C4)", "sim":  "yes"},
-        {"from":  "C4", "type":  "heal", "what":  "+1 Sourcewater Droplet (another 16% Max HP heal once absorbed)", "who":  "Neuvillette", "often":  "Once every 4 s, when he is healed", "needs":  "Neuvillette on the field", "sim":  "yes"}
+        {"from": "A1", "type": "buff", "what": "Equitable Judgment deals 110% / 125% / 160% of its DMG at 1 / 2 / 3 stacks", "who": "Neuvillette", "lasts": "30 s per stack", "often": "One stack per reaction type, triggered by any party member", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Hydro DMG +0.6% per 1% of current HP above 30% (max +30% at 80% HP)", "who": "Neuvillette", "lasts": "While his HP is above 30%", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "+1 Past Draconic Glories stack", "who": "Neuvillette", "needs": "A1 unlocked", "sim": "partly", "simNote": "gcsim gives this stack permanently from the start of the fight, not when he takes the field."},
+        {"from": "C2", "type": "buff", "what": "Equitable Judgment CRIT DMG +14% per Past Draconic Glories stack (max +42%)", "who": "Neuvillette", "needs": "A1 stacks", "sim": "yes"},
+        {"from": "Skill", "type": "heal", "what": "Heals 16% of Neuvillette's Max HP per Sourcewater Droplet", "who": "Neuvillette", "often": "Each droplet absorbed while charging (droplets come from his Skill, Burst and C4)", "sim": "yes"},
+        {"from": "C4", "type": "heal", "what": "+1 Sourcewater Droplet (another 16% Max HP heal once absorbed)", "who": "Neuvillette", "often": "Once every 4 s, when he is healed", "needs": "Neuvillette on the field", "sim": "yes"}
       ],
       "hidden": {
         "Normal Attack": [
@@ -281,16 +281,16 @@
         "5 Pyro particles per Skill cast."
       ],
       "effects": [
-        {"from":  "Burst", "type":  "buff", "what":  "Sunfell Slice and Flamestrider Normal and Charged Attacks deal extra DMG: ATK × the per-Fighting-Spirit ratio × Fighting Spirit at the cast", "who":  "Mavuika", "lasts":  "Crucible of Death and Life (ends if she leaves the field)", "sim":  "yes"},
-        {"from":  "A1", "type":  "buff", "what":  "ATK +30%", "who":  "Mavuika", "lasts":  "10 s", "often":  "Each Nightsoul Burst triggered by the party", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "DMG +0.2% per Fighting Spirit at the cast (max 40%)", "who":  "The active character", "lasts":  "20 s, fading to 0", "often":  "Each Burst", "sim":  "yes"},
-        {"from":  "C1", "type":  "energy", "what":  "Fighting Spirit gain +25%", "who":  "Mavuika", "sim":  "yes"},
-        {"from":  "C1", "type":  "buff", "what":  "ATK +40%", "who":  "Mavuika", "lasts":  "8 s", "often":  "Each time she gains Fighting Spirit", "sim":  "partly", "simNote":  "gcsim makes it last 10 s, not 8 s."},
-        {"from":  "C2", "type":  "buff", "what":  "Base ATK +200", "who":  "Mavuika", "needs":  "Nightsoul's Blessing", "sim":  "yes"},
-        {"from":  "C2", "type":  "debuff", "what":  "DEF −20%", "who":  "Enemies near the active character", "lasts":  "While the Ring of Searing Radiance is out", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Flamestrider Normal Attacks, Charged Attacks and Sunfell Slice deal extra DMG equal to 60% / 90% / 120% of her ATK", "who":  "Mavuika", "needs":  "Riding the Flamestrider in Nightsoul's Blessing", "sim":  "yes"},
-        {"from":  "C4", "type":  "buff", "what":  "A4's bonus +10% (max 50%) and it no longer fades", "who":  "The active character", "lasts":  "20 s", "sim":  "yes"},
-        {"from":  "C6", "type":  "debuff", "what":  "DEF −20% (Scorching Ring, doesn't stack with C2's)", "who":  "Enemies near Mavuika", "lasts":  "While she rides the Flamestrider", "sim":  "partly", "simNote":  "From the first time the Ring appears, gcsim keeps the −20% DEF on enemies near the active character until the fight ends, even after Nightsoul's Blessing ends. If she opens with a Hold, there's none until the Ring first appears."}
+        {"from": "Burst", "type": "buff", "what": "Sunfell Slice and Flamestrider Normal and Charged Attacks deal extra DMG: ATK × the per-Fighting-Spirit ratio × Fighting Spirit at the cast", "who": "Mavuika", "lasts": "Crucible of Death and Life (ends if she leaves the field)", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "ATK +30%", "who": "Mavuika", "lasts": "10 s", "often": "Each Nightsoul Burst triggered by the party", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "DMG +0.2% per Fighting Spirit at the cast (max 40%)", "who": "The active character", "lasts": "20 s, fading to 0", "often": "Each Burst", "sim": "yes"},
+        {"from": "C1", "type": "energy", "what": "Fighting Spirit gain +25%", "who": "Mavuika", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "ATK +40%", "who": "Mavuika", "lasts": "8 s", "often": "Each time she gains Fighting Spirit", "sim": "fixed", "simNote": "gcsim v2.50.0 made it last 10 s; this app fixes it to 8 s."},
+        {"from": "C2", "type": "buff", "what": "Base ATK +200", "who": "Mavuika", "needs": "Nightsoul's Blessing", "sim": "yes"},
+        {"from": "C2", "type": "debuff", "what": "DEF −20%", "who": "Enemies near the active character", "lasts": "While the Ring of Searing Radiance is out", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Flamestrider Normal Attacks, Charged Attacks and Sunfell Slice deal extra DMG equal to 60% / 90% / 120% of her ATK", "who": "Mavuika", "needs": "Riding the Flamestrider in Nightsoul's Blessing", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "A4's bonus +10% (max 50%) and it no longer fades", "who": "The active character", "lasts": "20 s", "sim": "yes"},
+        {"from": "C6", "type": "debuff", "what": "DEF −20% (Scorching Ring, doesn't stack with C2's)", "who": "Enemies near Mavuika", "lasts": "While she rides the Flamestrider", "sim": "partly", "simNote": "From the first time the Ring appears, gcsim keeps the −20% DEF on enemies near the active character until the fight ends, even after Nightsoul's Blessing ends. If she opens with a Hold, there's none until the Ring first appears."}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -321,7 +321,7 @@
         ],
         "C6": [
           {"text": "The Flamestrider crash from Ring hits happens at most once every 0.5 s and applies no Pyro."},
-          {"text": "The Scorching Ring hits first 3 s after she mounts, then every 3 s, with no Pyro. gcsim uses 400% of ATK, not the 500% in the game text.", "check": true}
+          {"text": "The Scorching Ring hits first 3 s after she mounts, then every 3 s, with no Pyro. (gcsim v2.50.0 used 400% of ATK; this app fixes it to the game's 500%.)"}
         ]
       },
       "gaps": ["Nightsoul Transmission, Exhaust Mode (Phlogiston) and C6's out-of-combat Nightsoul refill aren't simulated."]
@@ -334,15 +334,15 @@
         "4 Cryo particles, at most once every 15 s."
       ],
       "effects": [
-        {"from":  "Passive", "type":  "buff", "what":  "Elemental Skill level +1", "who":  "Every party member, Skirk included", "lasts":  "Always", "needs":  "All party members Hydro or Cryo, with at least one of each", "sim":  "yes"},
-        {"from":  "Burst", "type":  "buff", "what":  "Normal Attack DMG + the Void Rift Absorption DMG Bonus (by number of Rifts absorbed, 0–3)", "who":  "Skirk", "lasts":  "10 hits, or until Seven-Phase Flash ends", "often":  "At most once every 0.1 s", "needs":  "Havoc: Extinction (Burst in Seven-Phase Flash)", "sim":  "yes"},
-        {"from":  "A1", "type":  "energy", "what":  "+8 Serpent's Subtlety per Void Rift absorbed", "who":  "Skirk", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "Seven-Phase Flash Normal Attacks ×1.1 / 1.2 / 1.7 and Havoc: Ruin ×1.05 / 1.15 / 1.6, at 1 / 2 / 3 Death's Crossing stacks", "who":  "Skirk", "lasts":  "20 s per stack", "often":  "One stack per Hydro or Cryo teammate, renewed by their next hit", "sim":  "yes"},
-        {"from":  "C2", "type":  "energy", "what":  "+10 Serpent's Subtlety", "who":  "Skirk", "often":  "Each Skill use (Tap or Hold)", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Havoc: Ruin counts up to 22 points over 50 instead of 12", "who":  "Skirk", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "ATK +70%", "who":  "Skirk", "lasts":  "12.5 s, ends when Seven-Phase Flash ends", "often":  "Each Havoc: Extinction", "sim":  "partly", "simNote":  "gcsim pauses it outside Seven-Phase Flash instead of ending it: if she enters Seven-Phase Flash again within the 12.5 s, it comes back for the time left."},
-        {"from":  "C4", "type":  "buff", "what":  "ATK +10% / 20% / 40% at 1 / 2 / 3 Death's Crossing stacks", "who":  "Skirk", "lasts":  "While she has the stacks (in or out of Seven-Phase Flash)", "sim":  "yes"},
-        {"from":  "C6", "type":  "buff", "what":  "One hit taken −80% DMG (uses a Havoc: Sever stack)", "who":  "Skirk", "needs":  "Seven-Phase Flash", "sim":  "no", "simNote":  "gcsim doesn't simulate enemy attacks."}
+        {"from": "Passive", "type": "buff", "what": "Elemental Skill level +1", "who": "Every party member, Skirk included", "lasts": "Always", "needs": "All party members Hydro or Cryo, with at least one of each", "sim": "yes"},
+        {"from": "Burst", "type": "buff", "what": "Normal Attack DMG + the Void Rift Absorption DMG Bonus (by number of Rifts absorbed, 0–3)", "who": "Skirk", "lasts": "10 hits, or until Seven-Phase Flash ends", "often": "At most once every 0.1 s", "needs": "Havoc: Extinction (Burst in Seven-Phase Flash)", "sim": "yes"},
+        {"from": "A1", "type": "energy", "what": "+8 Serpent's Subtlety per Void Rift absorbed", "who": "Skirk", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Seven-Phase Flash Normal Attacks ×1.1 / 1.2 / 1.7 and Havoc: Ruin ×1.05 / 1.15 / 1.6, at 1 / 2 / 3 Death's Crossing stacks", "who": "Skirk", "lasts": "20 s per stack", "often": "One stack per Hydro or Cryo teammate, renewed by their next hit", "sim": "yes"},
+        {"from": "C2", "type": "energy", "what": "+10 Serpent's Subtlety", "who": "Skirk", "often": "Each Skill use (Tap or Hold)", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Havoc: Ruin counts up to 22 points over 50 instead of 12", "who": "Skirk", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "ATK +70%", "who": "Skirk", "lasts": "12.5 s, ends when Seven-Phase Flash ends", "often": "Each Havoc: Extinction", "sim": "partly", "simNote": "gcsim pauses it outside Seven-Phase Flash instead of ending it: if she enters Seven-Phase Flash again within the 12.5 s, it comes back for the time left."},
+        {"from": "C4", "type": "buff", "what": "ATK +10% / 20% / 40% at 1 / 2 / 3 Death's Crossing stacks", "who": "Skirk", "lasts": "While she has the stacks (in or out of Seven-Phase Flash)", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "One hit taken −80% DMG (uses a Havoc: Sever stack)", "who": "Skirk", "needs": "Seven-Phase Flash", "sim": "no", "simNote": "gcsim doesn't simulate enemy attacks."}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -386,19 +386,19 @@
         "Constellations: Lunar Reaction DMG elevated by up to 20%, Energy (C1, C4), an ATK / EM / DEF bonus for the active character (C2) and +80% CRIT DMG for the reaction's elements (C6)."
       ],
       "effects": [
-        {"from":  "Passive", "type":  "buff", "what":  "Lunar Reaction Base DMG +0.2% per 1,000 of Columbina's Max HP (max 7%)", "who":  "Party (all Lunar Reaction DMG, including direct Lunar DMG such as Moondew Cleanse)", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "Passive", "type":  "buff", "what":  "Party Moonsign +1 level", "who":  "Party", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "A1", "type":  "buff", "what":  "CRIT Rate +5% per stack, 3 stacks", "who":  "Columbina", "lasts":  "10 s", "often":  "One stack per Gravity Interference", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "Lunar-Charged: 33% chance of an extra Thundercloud strike. Lunar-Crystallize: each Moondrift has a 33% chance of an extra attack", "who":  "Party", "needs":  "The reaction is triggered inside the Lunar Domain", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "+1 Moonridge Dew (works like Verdant Dew for Moondew Cleanse)", "who":  "Party", "often":  "Each Lunar-Bloom, up to 3 every 18 s", "needs":  "Triggered inside the Lunar Domain", "sim":  "yes"},
-        {"from":  "Burst", "type":  "buff", "what":  "Lunar Reaction DMG Bonus (40% at Burst level 10)", "who":  "Party", "lasts":  "While the active character is in the Lunar Domain", "sim":  "yes"},
-        {"from":  "C1", "type":  "energy", "what":  "+6 Energy", "who":  "The active character", "often":  "Each Gravity Interference where Lunar-Charged has the most Gravity", "needs":  "Moonsign: Ascendant Gleam", "sim":  "partly", "simNote":  "gcsim gives it even without Ascendant Gleam."},
-        {"from":  "C1", "type":  "buff", "what":  "Rainsea Shield: absorbs 12% of Columbina's Max HP, 250% effective against Hydro DMG", "who":  "The active character (shields protect whoever is on the field)", "lasts":  "8 s", "often":  "Each Gravity Interference where Lunar-Crystallize has the most Gravity", "needs":  "Moonsign: Ascendant Gleam", "sim":  "partly", "simNote":  "gcsim doesn't simulate enemy attacks, and gives it even without Ascendant Gleam."},
-        {"from":  "C1", "type":  "buff", "what":  "Lunar Reaction DMG elevated: 1.5% at C1, 8.5% at C2, 10% at C3, 11.5% at C4, 13% at C5, 20% at C6", "who":  "Party", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Max HP +40% (Lunar Brilliance)", "who":  "Columbina", "lasts":  "8 s", "often":  "Each Gravity Interference", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "ATK + 1% of Columbina's Max HP (Lunar-Charged), or EM + 0.35% of her Max HP (Lunar-Bloom), or DEF + 1% of her Max HP (Lunar-Crystallize), by the type with the most Gravity", "who":  "The active character", "lasts":  "8 s", "often":  "Each Gravity Interference", "needs":  "Moonsign: Ascendant Gleam", "sim":  "yes"},
-        {"from":  "C4", "type":  "energy", "what":  "+4 Energy", "who":  "Columbina", "often":  "Each Gravity Interference", "sim":  "partly", "simNote":  "gcsim gives it once per hit: 20 Energy from a Lunar-Bloom Gravity Interference (5 hits)."},
-        {"from":  "C6", "type":  "buff", "what":  "CRIT DMG +80% for the reaction's elements: Electro + Hydro (Lunar-Charged), Dendro + Hydro (Lunar-Bloom), Geo + Hydro (Lunar-Crystallize)", "who":  "Party", "lasts":  "8 s", "often":  "After each Lunar reaction", "needs":  "Triggered inside the Lunar Domain", "sim":  "partly", "simNote":  "In gcsim the Hydro bonuses from different Lunar types stack (up to +240%) on regular hits; the game says they don't."}
+        {"from": "Passive", "type": "buff", "what": "Lunar Reaction Base DMG +0.2% per 1,000 of Columbina's Max HP (max 7%)", "who": "Party (all Lunar Reaction DMG, including direct Lunar DMG such as Moondew Cleanse)", "lasts": "Always", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Party Moonsign +1 level", "who": "Party", "lasts": "Always", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "CRIT Rate +5% per stack, 3 stacks", "who": "Columbina", "lasts": "10 s", "often": "One stack per Gravity Interference", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Lunar-Charged: 33% chance of an extra Thundercloud strike. Lunar-Crystallize: each Moondrift has a 33% chance of an extra attack", "who": "Party", "needs": "The reaction is triggered inside the Lunar Domain", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "+1 Moonridge Dew (works like Verdant Dew for Moondew Cleanse)", "who": "Party", "often": "Each Lunar-Bloom, up to 3 every 18 s", "needs": "Triggered inside the Lunar Domain", "sim": "yes"},
+        {"from": "Burst", "type": "buff", "what": "Lunar Reaction DMG Bonus (40% at Burst level 10)", "who": "Party", "lasts": "While the active character is in the Lunar Domain", "sim": "yes"},
+        {"from": "C1", "type": "energy", "what": "+6 Energy", "who": "The active character", "often": "Each Gravity Interference where Lunar-Charged has the most Gravity", "needs": "Moonsign: Ascendant Gleam", "sim": "partly", "simNote": "gcsim gives it even without Ascendant Gleam."},
+        {"from": "C1", "type": "buff", "what": "Rainsea Shield: absorbs 12% of Columbina's Max HP, 250% effective against Hydro DMG", "who": "The active character (shields protect whoever is on the field)", "lasts": "8 s", "often": "Each Gravity Interference where Lunar-Crystallize has the most Gravity", "needs": "Moonsign: Ascendant Gleam", "sim": "partly", "simNote": "gcsim doesn't simulate enemy attacks, and gives it even without Ascendant Gleam."},
+        {"from": "C1", "type": "buff", "what": "Lunar Reaction DMG elevated: 1.5% at C1, 8.5% at C2, 10% at C3, 11.5% at C4, 13% at C5, 20% at C6", "who": "Party", "lasts": "Always", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Max HP +40% (Lunar Brilliance)", "who": "Columbina", "lasts": "8 s", "often": "Each Gravity Interference", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "ATK + 1% of Columbina's Max HP (Lunar-Charged), or EM + 0.35% of her Max HP (Lunar-Bloom), or DEF + 1% of her Max HP (Lunar-Crystallize), by the type with the most Gravity", "who": "The active character", "lasts": "8 s", "often": "Each Gravity Interference", "needs": "Moonsign: Ascendant Gleam", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+4 Energy", "who": "Columbina", "often": "Each Gravity Interference", "sim": "fixed", "simNote": "gcsim v2.50.0 gave it on every hit (20 from a Lunar-Bloom one); this app gives it once."},
+        {"from": "C6", "type": "buff", "what": "CRIT DMG +80% for the reaction's elements: Electro + Hydro (Lunar-Charged), Dendro + Hydro (Lunar-Bloom), Geo + Hydro (Lunar-Crystallize)", "who": "Party", "lasts": "8 s", "often": "After each Lunar reaction", "needs": "Triggered inside the Lunar Domain", "sim": "fixed", "simNote": "gcsim v2.50.0 let the Hydro bonuses from different Lunar types stack (up to +240%); this app keeps them from stacking."}
       ],
       "hidden": {
         "Normal Attack": [
@@ -435,7 +435,7 @@
           {"text": "In gcsim the ATK / EM / DEF bonus follows whoever is active during the 8 s (it moves when you swap) and uses Columbina's current Max HP, the +40% included. A Gravity Interference of another type replaces it.", "check": true}
         ],
         "C4": [
-          {"text": "The Max HP damage bonus has the 15 s cooldown; the Energy doesn't in gcsim. On a Lunar-Bloom Gravity Interference gcsim adds the bonus to the 1st of its 5 hits only.", "check": true}
+          {"text": "The Max HP damage bonus goes on every hit of that Gravity Interference (all 5 small hits of a Lunar-Bloom one), at most once every 15 s; the Energy has no cooldown. (gcsim v2.50.0 gave the Energy on every hit and the bonus on the 1st hit only; this app fixes both.)"}
         ],
         "C6": [
           {"text": "Any party member's Lunar reaction counts, as long as the active character is in the Domain. It also raises the CRIT DMG of Lunar reaction damage of those elements."}
@@ -452,13 +452,13 @@
         "C1: +60% Cryo CRIT DMG for the party (all-Hydro/Cryo team). C2: extra flat damage on 5 of the active character's Cryo hits."
       ],
       "effects": [
-        {"from":  "A4", "type":  "debuff", "what":  "Hydro and Cryo RES −5% / −10% / −15% / −55% with 1 / 2 / 3 / 4 Hydro or Cryo party members", "who":  "Enemies hit by her Skill (any of its hits) or Burst", "lasts":  "12 s", "sim":  "yes"},
-        {"from":  "Burst", "type":  "heal", "what":  "Heals 309.7% of Escoffier's ATK + 2,373 (Burst level 10)", "who":  "Party", "often":  "Once per Burst", "sim":  "yes"},
-        {"from":  "A1", "type":  "heal", "what":  "Heals 138.24% of Escoffier's ATK", "who":  "The active character", "often":  "Every 1 s for 9 s after her Burst", "sim":  "yes"},
-        {"from":  "C1", "type":  "buff", "what":  "Cryo CRIT DMG +60%", "who":  "Party", "lasts":  "15 s", "often":  "After her Skill or Burst", "needs":  "All 4 party members Hydro or Cryo; A4 unlocked", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "+240% of Escoffier's ATK added to a Cryo hit, 5 stacks", "who":  "The active character (not Escoffier)", "lasts":  "15 s after her Skill", "often":  "One stack per Cryo Normal, Charged, Plunging, Skill or Burst hit", "sim":  "yes"},
-        {"from":  "C4", "type":  "heal", "what":  "A1 lasts 6 s longer; each A1 heal has a chance (her CRIT Rate) to heal 100% extra, up to 7 times", "who":  "The active character", "sim":  "yes"},
-        {"from":  "C4", "type":  "energy", "what":  "+2 Energy", "who":  "Escoffier", "often":  "Each time the C4 extra heal happens (up to 7 per Burst)", "sim":  "yes"}
+        {"from": "A4", "type": "debuff", "what": "Hydro and Cryo RES −5% / −10% / −15% / −55% with 1 / 2 / 3 / 4 Hydro or Cryo party members", "who": "Enemies hit by her Skill (any of its hits) or Burst", "lasts": "12 s", "sim": "yes"},
+        {"from": "Burst", "type": "heal", "what": "Heals 309.7% of Escoffier's ATK + 2,373 (Burst level 10)", "who": "Party", "often": "Once per Burst", "sim": "yes"},
+        {"from": "A1", "type": "heal", "what": "Heals 138.24% of Escoffier's ATK", "who": "The active character", "often": "Every 1 s for 9 s after her Burst", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "Cryo CRIT DMG +60%", "who": "Party", "lasts": "15 s", "often": "After her Skill or Burst", "needs": "All 4 party members Hydro or Cryo; A4 unlocked", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "+240% of Escoffier's ATK added to a Cryo hit, 5 stacks", "who": "The active character (not Escoffier)", "lasts": "15 s after her Skill", "often": "One stack per Cryo Normal, Charged, Plunging, Skill or Burst hit", "sim": "yes"},
+        {"from": "C4", "type": "heal", "what": "A1 lasts 6 s longer; each A1 heal has a chance (her CRIT Rate) to heal 100% extra, up to 7 times", "who": "The active character", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+2 Energy", "who": "Escoffier", "often": "Each time the C4 extra heal happens (up to 7 per Burst)", "sim": "yes"}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -499,13 +499,13 @@
         "C1: +2.5% Lunar-Charged DMG per 100 of her ATK (up to +50%) for the party for 20 s after each shield."
       ],
       "effects": [
-        {"from":  "Skill", "type":  "buff", "what":  "Shield: Ineffa's ATK × Shield DMG Absorption + a flat amount. Absorbs Electro DMG at 250% effectiveness", "who":  "The active character (one shield for the party)", "lasts":  "20 s or until broken", "often":  "Each Skill (and each Burst at C2)", "sim":  "yes"},
-        {"from":  "A4", "type":  "buff", "what":  "Elemental Mastery + 6% of Ineffa's ATK", "who":  "Ineffa and the active character", "lasts":  "20 s", "often":  "Each Burst", "sim":  "yes"},
-        {"from":  "Passive", "type":  "buff", "what":  "Lunar-Charged Base DMG +0.7% per 100 of Ineffa's ATK, up to +14%", "who":  "Party (all Lunar-Charged DMG)", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "Passive", "type":  "buff", "what":  "Moonsign +1 level", "who":  "Party", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "C1", "type":  "buff", "what":  "Lunar-Charged DMG +2.5% per 100 of Ineffa's ATK, up to +50%", "who":  "Party", "lasts":  "20 s", "often":  "Each time her shield is created", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Shield, as her Skill's", "who":  "The active character (gcsim has one shield for the party)", "lasts":  "20 s or until broken", "often":  "Each Burst", "sim":  "yes"},
-        {"from":  "C4", "type":  "energy", "what":  "+5 Energy", "who":  "Ineffa", "often":  "When a party member triggers Lunar-Charged, once every 4 s", "sim":  "partly", "simNote":  "gcsim skips the 4 s cooldown: every Lunar-Charged reaction gives 5 Energy."}
+        {"from": "Skill", "type": "buff", "what": "Shield: Ineffa's ATK × Shield DMG Absorption + a flat amount. Absorbs Electro DMG at 250% effectiveness", "who": "The active character (one shield for the party)", "lasts": "20 s or until broken", "often": "Each Skill (and each Burst at C2)", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Elemental Mastery + 6% of Ineffa's ATK", "who": "Ineffa and the active character", "lasts": "20 s", "often": "Each Burst", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Lunar-Charged Base DMG +0.7% per 100 of Ineffa's ATK, up to +14%", "who": "Party (all Lunar-Charged DMG)", "lasts": "Always", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Moonsign +1 level", "who": "Party", "lasts": "Always", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "Lunar-Charged DMG +2.5% per 100 of Ineffa's ATK, up to +50%", "who": "Party", "lasts": "20 s", "often": "Each time her shield is created", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Shield, as her Skill's", "who": "The active character (gcsim has one shield for the party)", "lasts": "20 s or until broken", "often": "Each Burst", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+5 Energy", "who": "Ineffa", "often": "When a party member triggers Lunar-Charged, once every 4 s", "sim": "fixed", "simNote": "gcsim v2.50.0 skipped the 4 s cooldown; this app checks it."}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -552,18 +552,18 @@
         "A1, for 20 s after her Skill: Bloom-type reactions can CRIT (Nascent Gleam), or Lunar-Bloom CRIT Rate +10% and CRIT DMG +20% (Ascendant Gleam)."
       ],
       "effects": [
-        {"from":  "Skill", "type":  "debuff", "what":  "Dendro and Hydro RES − Elemental RES Decrease (25% at Skill level 10)", "who":  "Enemies hit by her Skill or Frostgrove Sanctuary", "lasts":  "10 s", "sim":  "yes"},
-        {"from":  "Burst", "type":  "buff", "what":  "Pale Hymn: Bloom, Hyperbloom and Burgeon DMG + 500% of Lauma's EM; Lunar-Bloom DMG + 400% of her EM (Burst level 10)", "who":  "Party", "lasts":  "15 s, or until the stacks are used", "often":  "18 stacks per Burst, +6 per Moon Song; one used per enemy hit", "sim":  "yes"},
-        {"from":  "A1", "type":  "buff", "what":  "Bloom, Hyperbloom and Burgeon can CRIT: CRIT Rate 15%, CRIT DMG 100%", "who":  "Party", "lasts":  "20 s", "often":  "After each Skill", "needs":  "Moonsign: Nascent Gleam", "sim":  "yes"},
-        {"from":  "A1", "type":  "buff", "what":  "Lunar-Bloom CRIT Rate +10%, CRIT DMG +20%", "who":  "Party", "lasts":  "20 s", "often":  "After each Skill", "needs":  "Moonsign: Ascendant Gleam", "sim":  "partly", "simNote":  "gcsim keeps it on for the whole fight: her Skill isn't needed."},
-        {"from":  "A4", "type":  "buff", "what":  "Skill DMG +0.04% per point of EM, up to +32%", "who":  "Lauma", "lasts":  "Always", "sim":  "partly", "simNote":  "gcsim gives 0.4% per point (full 32% at 80 EM) and reads her EM only at the start of the fight."},
-        {"from":  "Passive", "type":  "buff", "what":  "Lunar-Bloom Base DMG +0.0175% per point of Lauma's EM, up to +14%", "who":  "Party (all Lunar-Bloom DMG)", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "Passive", "type":  "buff", "what":  "Moonsign +1 level", "who":  "Party", "lasts":  "Always", "sim":  "yes"},
-        {"from":  "C1", "type":  "heal", "what":  "Heals 500% of Lauma's EM", "who":  "The active character", "lasts":  "20 s after her Skill or Burst", "often":  "When a party member triggers Lunar-Bloom, once every 1.9 s", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Pale Hymn: a further + 500% of Lauma's EM to Bloom, Hyperbloom and Burgeon DMG, + 400% to Lunar-Bloom DMG", "who":  "Party", "lasts":  "As Pale Hymn", "sim":  "yes"},
-        {"from":  "C2", "type":  "buff", "what":  "Lunar-Bloom DMG +40%", "who":  "Party", "lasts":  "Always", "needs":  "Moonsign: Ascendant Gleam", "sim":  "yes"},
-        {"from":  "C4", "type":  "energy", "what":  "+4 Energy", "who":  "Lauma", "often":  "When a Frostgrove Sanctuary hit lands, once every 5 s", "sim":  "partly", "simNote":  "gcsim gives 5 Energy, not 4."},
-        {"from":  "C6", "type":  "buff", "what":  "Lunar-Bloom DMG elevated by 25%", "who":  "Party", "lasts":  "Always", "needs":  "Moonsign: Ascendant Gleam", "sim":  "yes"}
+        {"from": "Skill", "type": "debuff", "what": "Dendro and Hydro RES − Elemental RES Decrease (25% at Skill level 10)", "who": "Enemies hit by her Skill or Frostgrove Sanctuary", "lasts": "10 s", "sim": "yes"},
+        {"from": "Burst", "type": "buff", "what": "Pale Hymn: Bloom, Hyperbloom and Burgeon DMG + 500% of Lauma's EM; Lunar-Bloom DMG + 400% of her EM (Burst level 10)", "who": "Party", "lasts": "15 s, or until the stacks are used", "often": "18 stacks per Burst, +6 per Moon Song; one used per enemy hit", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Bloom, Hyperbloom and Burgeon can CRIT: CRIT Rate 15%, CRIT DMG 100%", "who": "Party", "lasts": "20 s", "often": "After each Skill", "needs": "Moonsign: Nascent Gleam", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Lunar-Bloom CRIT Rate +10%, CRIT DMG +20%", "who": "Party", "lasts": "20 s", "often": "After each Skill", "needs": "Moonsign: Ascendant Gleam", "sim": "partly", "simNote": "gcsim keeps it on for the whole fight: her Skill isn't needed."},
+        {"from": "A4", "type": "buff", "what": "Skill DMG +0.04% per point of EM, up to +32%", "who": "Lauma", "lasts": "Always", "sim": "fixed", "simNote": "gcsim v2.50.0 gave 0.4% per point (full 32% at 80 EM) and read her EM once; this app uses 0.04% and her current EM."},
+        {"from": "Passive", "type": "buff", "what": "Lunar-Bloom Base DMG +0.0175% per point of Lauma's EM, up to +14%", "who": "Party (all Lunar-Bloom DMG)", "lasts": "Always", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Moonsign +1 level", "who": "Party", "lasts": "Always", "sim": "yes"},
+        {"from": "C1", "type": "heal", "what": "Heals 500% of Lauma's EM", "who": "The active character", "lasts": "20 s after her Skill or Burst", "often": "When a party member triggers Lunar-Bloom, once every 1.9 s", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Pale Hymn: a further + 500% of Lauma's EM to Bloom, Hyperbloom and Burgeon DMG, + 400% to Lunar-Bloom DMG", "who": "Party", "lasts": "As Pale Hymn", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Lunar-Bloom DMG +40%", "who": "Party", "lasts": "Always", "needs": "Moonsign: Ascendant Gleam", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+4 Energy", "who": "Lauma", "often": "When a Frostgrove Sanctuary hit lands, once every 5 s", "sim": "fixed", "simNote": "gcsim v2.50.0 gave 5 Energy; this app gives 4."},
+        {"from": "C6", "type": "buff", "what": "Lunar-Bloom DMG elevated by 25%", "who": "Party", "lasts": "Always", "needs": "Moonsign: Ascendant Gleam", "sim": "yes"}
       ],
       "hidden": {
         "Elemental Skill": [

@@ -36,8 +36,11 @@ export type Library = {
   details: Record<string, CharacterDetailsData>;
 };
 
-/** Whether gcsim simulates an effect: partly = with a difference noted; experimental = this app adds it. */
-export type SimStatus = 'yes' | 'no' | 'partly' | 'experimental';
+/**
+ * Whether gcsim simulates an effect: partly = with a difference noted; experimental = this app adds it;
+ * fixed = gcsim v2.50.0 got it wrong and this app fixes it (patches/fixes.patch).
+ */
+export type SimStatus = 'yes' | 'no' | 'partly' | 'experimental' | 'fixed';
 
 /** One buff, debuff, heal or Energy effect, as a row of the "Team effects" list. */
 export type Effect = {

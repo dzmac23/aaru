@@ -84,8 +84,9 @@ describe('the Library', () => {
       for (const place of Object.keys(d.hidden)) expect(places, `${name}: ${place}`).toContain(place);
       for (const e of d.effects) {
         expect(['buff', 'debuff', 'heal', 'energy'], `${name}: ${e.what}`).toContain(e.type);
-        expect(['yes', 'no', 'partly', 'experimental'], `${name}: ${e.what}`).toContain(e.sim);
+        expect(['yes', 'no', 'partly', 'experimental', 'fixed'], `${name}: ${e.what}`).toContain(e.sim);
         expect(e.from, `${name}: ${e.what}`).toMatch(/^(A1|A4|C[1-6]|Skill|Burst|Passive|Stellar|Hexerei)$/);
+        if (e.sim === 'fixed') expect(e.simNote, `${name}: ${e.what}`).toMatch(/this app/);
         if (e.sim === 'partly' || e.sim === 'no') expect(e.simNote ?? d.gaps.join(' '), `${name}: ${e.what}`).not.toBe('');
       }
     }
