@@ -1,5 +1,5 @@
 {
-  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text, fixed = gcsim v2.50.0 got it wrong and this app fixes it (patches/fixes.patch). Done so far: the pilot (Qiqi, Venti, Bennett, Tartaglia) and batch 1 (Furina, Neuvillette, Mavuika, Skirk, Columbina, Escoffier, Ineffa, Lauma).",
+  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text, fixed = gcsim v2.50.0 got it wrong and this app fixes it (patches/fixes.patch). Done so far: the pilot (Qiqi, Venti, Bennett, Tartaglia) batch 1 (Furina, Neuvillette, Mavuika, Skirk, Columbina, Escoffier, Ineffa, Lauma) and batch 2 (Citlali, Xilonen, Yelan, Noelle, Linnea, Sucrose, Traveler (Cryo), Yumemizuki Mizuki).",
   "characters": {
     "Qiqi": {
       "role": "Off-field Cryo healer. Her Herald of Frost follows the active character, heals them and applies Cryo.",
@@ -599,6 +599,443 @@
         ]
       },
       "gaps": []
+    },
+    "Citlali": {
+      "role": "Off-field Cryo support for Melt and Freeze teams. Itzpapa follows the active character and attacks while Opal Fire burns, and she shields the party and cuts enemy Pyro and Hydro RES.",
+      "gives": [
+        "A1: −20% Pyro and Hydro RES for 12 s on enemies hit by the party's Frozen or Melt while Itzpapa is out (C2: −40%).",
+        "A party-wide Opal Shield that scales with her EM and absorbs Cryo DMG at 250% effectiveness.",
+        "Off-field Cryo from Itzpapa's Frostfall Storm while Opal Fire burns.",
+        "C1: 10 Stellar Blade stacks that each add 200% of her EM to a hit by the active character. C2: +250 EM for the active character. C6: up to +60% Pyro and Hydro DMG for the party."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Shield: Citlali's EM × Shield DMG Absorption + a flat amount. Absorbs Cryo DMG at 250% effectiveness", "who": "The active character (one shield for the party)", "lasts": "20 s or until broken", "often": "Each Skill", "sim": "yes"},
+        {"from": "A1", "type": "debuff", "what": "Pyro and Hydro RES −20%", "who": "Enemies affected by the Frozen or Melt", "lasts": "12 s", "often": "Each Frozen or Melt triggered by the party", "needs": "Itzpapa on the field", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "+200% of Citlali's EM added to the DMG of a Normal, Charged or Plunging Attack, Skill or Burst hit. 10 stacks, one used per hit", "who": "The active character (not Citlali)", "lasts": "Until Itzpapa leaves", "often": "10 stacks per Skill; +3 after a party Frozen or Melt, once every 8 s", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Elemental Mastery +125", "who": "Citlali", "lasts": "Always", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Elemental Mastery +250", "who": "The active character (not Citlali)", "needs": "Her shield on them, or Itzpapa on the field", "sim": "yes"},
+        {"from": "C2", "type": "debuff", "what": "Pyro and Hydro RES a further −20% (−40% in all)", "who": "Enemies affected by the Frozen or Melt", "lasts": "12 s", "often": "As A1", "needs": "Itzpapa on the field", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+8 Energy", "who": "Citlali", "often": "When Frostfall Storm hits, once every 8 s", "needs": "Opal Fire", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Pyro and Hydro DMG +1.5% per Cifra point (max 40 points, +60%)", "who": "Party", "lasts": "Until Itzpapa leaves or she casts her Skill again", "often": "1 point per Nightsoul point Itzpapa consumes", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "DMG +2.5% per Cifra point (max +100%)", "who": "Citlali", "lasts": "As above", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Opal Fire starts the moment she holds 50+ Nightsoul points while Itzpapa is out. The Skill adds 24 to the points she already has, so Bursting first can start it at once. It stops at 0 points and restarts if she gets back to 50."},
+          {"text": "gcsim keeps her leftover points after Itzpapa leaves and still adds points from her Burst and A4 while Itzpapa is gone. They count toward the next Skill.", "check": true},
+          {"text": "Frostfall Storm hits around the active character about every 1 s, the first about 1 s after Opal Fire starts. Each hit uses Citlali's stats at that moment."},
+          {"text": "Cryo: Frostfall Storm applies Cryo on every 2nd hit (or once 1.5 s have passed), so about every 2 s. The cast hit applies Cryo too."},
+          {"text": "The shield appears about 0.6 s after casting. Its strength locks in from her EM then."},
+          {"text": "Energy: 5 Cryo particles per cast, from the cast hit. Frostfall Storm gives none."}
+        ],
+        "Elemental Burst": [
+          {"text": "The Ice Storm hits about 2 s after casting and applies strong Cryo (2 units). Its 24 points arrive just before."},
+          {"text": "One Skull for each of up to 3 enemies near Citlali at the cast. Each explodes at a random moment 1.45–1.95 s after the Ice Storm hits and gives its 3 points then."}
+        ],
+        "Ascension 1": [
+          {"text": "Any party member's Frozen or Melt counts. gcsim only checks that Itzpapa is out (no distance check)."},
+          {"text": "The RES decrease has no cooldown: each new Frozen or Melt reapplies it on that enemy. Only the 16 points have the 8 s cooldown."}
+        ],
+        "Ascension 4": [
+          {"text": "The Ice Storm bonus uses her EM at the cast. The Frostfall Storm bonus uses her EM at each hit."},
+          {"text": "A Nightsoul Burst triggers when anyone in the party deals Elemental DMG, then has a party-wide cooldown: 18 s with 1 Natlan character, 12 s with 2, 9 s with 3 or more."}
+        ],
+        "C1": [
+          {"text": "A stack is used for each enemy hit: one AoE hit on 3 enemies uses 3 stacks. Only hits by the active character count. The bonus uses Citlali's EM at each hit.", "check": true},
+          {"text": "The +3 stacks share A1's 8 s cooldown, so in gcsim they need A1 unlocked and Itzpapa on the field."}
+        ],
+        "C2": [
+          {"text": "gcsim always gives one shield to the whole party, so the extra shield for the active character changes nothing there."}
+        ],
+        "C4": [
+          {"text": "The 16 points and 8 Energy come when the Skull appears (at the Frostfall Storm hit). It explodes about 0.95 s later on the main target, applying Cryo.", "check": true}
+        ],
+        "C6": [
+          {"text": "Casting the Skill turns all her current points into Cifra at once (after clearing the old ones). After that, Itzpapa drains 8 points per s, so 40 Cifra takes about 5 s of draining. The bonuses follow the current count."}
+        ]
+      },
+      "gaps": ["C1's Phlogiston saving, Nightsoul Transmission and Phlogiston aren't simulated."]
+    },
+    "Xilonen": {
+      "role": "Geo support who lowers enemy RES to the party's elements with her Source Samples, and heals or deals extra Burst DMG depending on the party.",
+      "gives": [
+        "RES decrease to Geo and to each Pyro/Hydro/Cryo/Electro element in the party (the Skill's Elemental RES Decrease) for 15 s, when her Blade Roller fills her Nightsoul points. Needs 2+ party members of those elements.",
+        "Healing for the active character from her Burst, based on her DEF, with 2+ of those party members.",
+        "C2: Geo's RES decrease is always on, and party members get a buff matching their element (Geo DMG, Pyro ATK, Hydro HP, Cryo CRIT DMG, Electro Energy).",
+        "C4: Normal, Charged and Plunging Attacks for the whole party deal extra DMG equal to 65% of her DEF, 6 times each."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "debuff", "what": "Geo RES − the Skill's Elemental RES Decrease", "who": "Enemies near the active character", "lasts": "While Xilonen is in Nightsoul's Blessing (always at C2)", "needs": "A Geo sample left (fewer than 3 Pyro/Hydro/Cryo/Electro party members)", "sim": "yes"},
+        {"from": "Skill", "type": "debuff", "what": "RES − the Skill's Elemental RES Decrease, for each converted element (and Geo, if a Geo sample is left)", "who": "Enemies near the active character", "lasts": "15 s", "often": "Each time her Nightsoul points fill up (from A1)", "needs": "2+ Pyro/Hydro/Cryo/Electro party members; A1 unlocked", "sim": "yes"},
+        {"from": "Burst", "type": "heal", "what": "Heal: Xilonen's DEF × Continuous Healing + a flat amount", "who": "The active character", "often": "About every 1.5 s during Ebullient rhythm", "needs": "2+ Pyro/Hydro/Cryo/Electro party members", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Normal and Plunging Attack DMG +30%", "who": "Xilonen", "needs": "Nightsoul's Blessing; fewer than 2 Pyro/Hydro/Cryo/Electro party members", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "DEF +20%", "who": "Xilonen", "lasts": "15 s", "often": "Each Nightsoul Burst triggered by the party (her own A4 one included)", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "DMG +50%", "who": "Geo party members (Xilonen included)", "lasts": "Always", "needs": "A Geo sample left", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Pyro: ATK +45%. Hydro: Max HP +45%. Cryo: CRIT DMG +60%", "who": "Party members of that element", "lasts": "While the Source Samples are active (15 s)", "often": "Each time her Nightsoul points fill up", "sim": "yes"},
+        {"from": "C2", "type": "energy", "what": "+25 Energy and Burst CD −6 s", "who": "Electro party members", "often": "Each time her Nightsoul points fill up", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "+65% of Xilonen's DEF added to Normal, Charged and Plunging Attack DMG, 6 uses", "who": "Party (each member has their own 6 uses)", "lasts": "15 s", "often": "Each Skill", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "+300% of Xilonen's DEF added to Nightsoul Normal and Plunging Attack DMG", "who": "Xilonen", "lasts": "5 s", "often": "Once every 15 s, on a Normal or Plunging Attack or sprint", "needs": "Nightsoul's Blessing, on the field", "sim": "yes"},
+        {"from": "C6", "type": "heal", "what": "Heal: 120% of Xilonen's DEF", "who": "Party", "often": "Every 1.5 s during those 5 s (3 heals)", "sim": "yes"}
+      ],
+      "hidden": {
+        "Normal Attack": [
+          {"text": "Blade Roller kicks share one Geo timer: Geo on the 1st hit, then every 3rd hit or once 2.5 s have passed. Nightsoul Plunging Attacks apply Geo on every hit."}
+        ],
+        "Elemental Skill": [
+          {"text": "Nightsoul drain: 5 points per s (C1: 3.5), with nothing extra per kick. Her 45 starting points last the whole 9 s time limit unless A1 adds more."},
+          {"text": "If her points run out or the time limit ends during a Normal or Plunging Attack, the state ends when that attack ends."},
+          {"text": "The 7 s CD starts when Nightsoul's Blessing ends, not at the cast. She can press the Skill again 1 s after casting to end it early. Swapping out also ends it."},
+          {"text": "Samples: each Pyro/Hydro/Cryo/Electro party member converts one Sampler. Two members of the same element convert two, but that element's RES decrease applies only once. A Geo sample is left if another member is Anemo, Dendro or Geo, or the party has fewer than 4."},
+          {"text": "With fewer than 2 converted Samplers nothing fills her points, so only the Geo sample ever activates, while she's in Nightsoul's Blessing."},
+          {"text": "The RES decrease is reapplied every 0.3 s to enemies near the active character and lingers 1 s. The 15 s activation keeps going after she swaps out."},
+          {"text": "Energy: 4 Geo particles per cast."}
+        ],
+        "Elemental Burst": [
+          {"text": "The cast hit lands about 1.6 s after casting. Ardent: two beats at about 2.1 s and 2.7 s."},
+          {"text": "Ebullient: 8 heals, the first about 3.1 s after casting, then about every 1.5 s. Each heals whoever is on the field then, using her DEF at that moment."}
+        ],
+        "Ascension 1": [
+          {"text": "With 45 starting points, 2 hits usually fill her points (90). Filling them spends them all, so Nightsoul's Blessing ends right after (unless C6 is active)."}
+        ],
+        "Ascension 4": [
+          {"text": "Her own Nightsoul Burst (once every 14 s, when her points fill up) also sets off other characters' Nightsoul Burst effects. In gcsim it neither waits for nor starts the party's shared Nightsoul Burst cooldown.", "check": true},
+          {"text": "The party's Nightsoul Burst triggers when anyone deals Elemental DMG, then has a party-wide cooldown: 18 s with 1 Natlan character, 12 s with 2, 9 s with 3 or more."}
+        ],
+        "C2": [
+          {"text": "The Geo sample is active from the start of the fight, around the active character, even before her first Skill."},
+          {"text": "The Pyro, Hydro and Cryo buffs are reapplied every 0.3 s and linger 1 s after the 15 s end. Electro's Energy and CD cut come once per activation."}
+        ],
+        "C4": [
+          {"text": "Each enemy hit uses one of that member's 6 uses. The bonus uses Xilonen's DEF at each hit. Recasting the Skill resets everyone to 6 uses and 15 s."}
+        ],
+        "C6": [
+          {"text": "gcsim triggers it on her Normal and Plunging Attacks and sprints, but not on a jump (leap).", "check": true},
+          {"text": "It adds 5 s to the time limit. In gcsim, filling her points still spends them, so the state ends when the 5 s are up.", "check": true},
+          {"text": "The 3 heals come 1.5, 3 and 4.5 s after it starts, using her DEF at each heal."}
+        ]
+      },
+      "gaps": ["C1's interruption resistance, Nightsoul Transmission and Phlogiston aren't simulated."]
+    },
+    "Yelan": {
+      "role": "Off-field Hydro sub-DPS and buffer. Her Burst's Exquisite Throw attacks alongside the active character's Normal Attacks, and her A4 ramps up their DMG.",
+      "gives": [
+        "Off-field Hydro: Exquisite Throw fires with the active character's Normal Attacks, up to once a second.",
+        "A4: the active character deals 1% more DMG, rising 3.5% each second to 50%, while Exquisite Throw is out.",
+        "A1: up to +30% Max HP for herself with 4 different elements in the party.",
+        "C4: up to +40% Max HP for the whole party."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "Max HP +6% / 12% / 18% / 30% with 1 / 2 / 3 / 4 elements in the party", "who": "Yelan", "lasts": "Always", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "DMG +1%, then +3.5% more each second, up to +50% (reached after 14 s)", "who": "The active character", "lasts": "While Exquisite Throw is out (15 s)", "often": "Recasting her Burst restarts it at 1%", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Max HP +10% per enemy marked by the Lifeline, up to +40%", "who": "Party", "lasts": "25 s", "often": "When the Lifeline explodes", "sim": "yes"}
+      ],
+      "hidden": {
+        "Normal Attack": [
+          {"text": "Breakthrough Barb hits an area around the target, and every Barb applies Hydro."}
+        ],
+        "Elemental Skill": [
+          {"text": "Energy: 4 Hydro particles per cast."},
+          {"text": "Each marked enemy rolls the 34% Breakthrough chance separately. Recasting clears the old marks."},
+          {"text": "Every Lifeline hit applies Hydro (no element cooldown). Its damage uses her Max HP at cast."},
+          {"text": "In gcsim, each marked enemy the Lifeline hits sends its own Exquisite Throw wave, and these waves ignore the 1 s Normal Attack timer (gcsim's TODO).", "est": true, "check": true}
+        ],
+        "Elemental Burst": [
+          {"text": "The cast hit lands about 1.3 s after casting and applies strong Hydro (2 units). Exquisite Throw and A4's timer start when it lands (gcsim's guess).", "est": true},
+          {"text": "Exquisite Throw: when the active character starts a Normal Attack, a wave of 3 hits fires, 0.1 s apart. If they keep attacking, another wave follows every 1 s. Charged and Plunging Attacks don't trigger it."},
+          {"text": "Hydro: the Throw has its own timer: Hydro on the 1st hit, then every 3rd hit or once 2 s have passed, so usually on the first hit of each wave."},
+          {"text": "Each wave uses Yelan's Max HP when it fires, not when the Burst was cast."}
+        ],
+        "Ascension 1": [
+          {"text": "Counts the different elements in the party lineup, Yelan included, so it's at least 6%."}
+        ],
+        "Ascension 4": [
+          {"text": "Steps up at each full second (1%, 4.5%, 8%…). It counts from the Burst, not from a swap: a character who comes on field later gets the current value. Only damage from the character on the field gets it."}
+        ],
+        "C2": [
+          {"text": "The extra arrow also fires on waves sent by the Lifeline. It hits about 0.3 s after the wave and uses the standard Hydro rule, separate from the Throw's timer."}
+        ],
+        "C4": [
+          {"text": "In gcsim, marks from Lifelines within 25 s of each other add up (two Lifelines on one enemy = +20%), and each explosion restarts the 25 s for the whole bonus.", "check": true}
+        ],
+        "C6": [
+          {"text": "Mastermind starts when the Burst is cast. Her 4th Normal Attack fires 2 Barbs, so it counts as 2 of the 5 arrows."},
+          {"text": "These Barbs don't use up Breakthrough, still trigger Exquisite Throw as Normal Attacks, and use the standard Hydro rule (Hydro on the 1st hit, then every 3rd hit or after 2.5 s) instead of every Barb applying Hydro."}
+        ]
+      },
+      "gaps": ["Breakthrough from 5 s out of combat isn't simulated: Yelan starts the fight with it (unless the slot sets breakthrough=0), and after that only her Skill's 34% chance gives it back.", "Hold Skill isn't simulated: every Lifeline acts as a Tap, and how many enemies it marks is a slot option (default 1)."]
+    },
+    "Noelle": {
+      "role": "Geo shielder and healer who becomes an on-field Geo DPS during her Burst, which adds ATK based on her DEF.",
+      "gives": [
+        "A shield for the active character (Skill), and party healing from her Normal and Charged hits while it's up.",
+        "Burst: ATK + 72% of her DEF (Burst level 10; +50% of DEF more at C6) and a Geo infusion no other infusion can override.",
+        "A1: an emergency shield for the active character when their HP falls below 30%.",
+        "C1: 100% heal chance while both her Burst and shield are up."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Shield: 288% of Noelle's DEF + 1,694 (Skill level 10), 150% absorption against all DMG", "who": "The active character", "lasts": "12 s", "sim": "fixed", "simNote": "gcsim v2.50.0 gave Geo shields 150% only against Geo DMG; this app fixes it to all DMG. (gcsim rarely simulates incoming damage.)"},
+        {"from": "Skill", "type": "heal", "what": "Heals 38.3% of Noelle's DEF + 226 (Skill level 10)", "who": "Party", "often": "Each Normal or Charged hit, with a 59% chance (Skill level 10)", "needs": "Her Skill's shield up", "sim": "yes"},
+        {"from": "Burst", "type": "buff", "what": "ATK + 72% of Noelle's DEF (Burst level 10); her Normal, Charged and Plunging Attacks become Geo, and no other infusion overrides it", "who": "Noelle", "lasts": "15 s", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Shield: 400% of Noelle's DEF, 150% absorption against all DMG", "who": "The active character", "lasts": "20 s", "often": "Once every 60 s", "needs": "Active character's HP below 30%; Noelle off-field", "sim": "partly", "simNote": "gcsim doesn't check that Noelle is off-field. (It also made this a Cryo shield; this app fixes that.) It only matters in fights where enemies deal damage."},
+        {"from": "C1", "type": "heal", "what": "Skill heal chance becomes 100%", "who": "Party", "needs": "Burst and Skill shield both active", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Charged Attack DMG +15%; Charged Attack Stamina cost −20%", "who": "Noelle", "lasts": "Always", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "ATK + another 50% of Noelle's DEF", "who": "Noelle", "lasts": "As her Burst, +1 s per enemy defeated (up to +10 s)", "sim": "partly", "simNote": "gcsim doesn't simulate defeated enemies: the extension is a slot option (extend=0–10) and defaults to the full +10 s."}
+      ],
+      "hidden": {
+        "Normal Attack": [
+          {"text": "During her Burst, every Normal and Charged hit applies Geo (no element cooldown), and their hit areas grow."}
+        ],
+        "Elemental Skill": [
+          {"text": "The shield's strength uses her DEF at cast. The hit lands about 0.2 s after casting, scales with DEF and applies strong Geo (2 units)."},
+          {"text": "In gcsim her Skill gives no Energy particles.", "check": true},
+          {"text": "Heal: rolled for each enemy an attack hits, but at most one heal per attack. It uses her DEF at that hit and her Healing Bonus, with no cooldown between heals."},
+          {"text": "In gcsim the Skill's own hit and both Burst hits can also trigger the heal, not only Normal and Charged Attacks.", "check": true},
+          {"text": "Recasting replaces the shield."}
+        ],
+        "Elemental Burst": [
+          {"text": "Two hits, about 0.4 s and 1.1 s after casting, each applying Geo. Both already get the ATK bonus."},
+          {"text": "The ATK bonus locks in her DEF at cast: DEF buffs that arrive later don't raise it (gcsim's guess).", "est": true},
+          {"text": "In gcsim the buff lasts 15 s plus the 1.3 s cast animation, counted from the cast (gcsim's guess).", "est": true}
+        ],
+        "Ascension 1": [
+          {"text": "The shield uses Noelle's DEF when it triggers."}
+        ],
+        "Ascension 4": [
+          {"text": "In gcsim each Normal or Charged attack counts once, however many enemies it hits (instead of a 0.1 s limit). Plunging Attacks and Skill or Burst hits don't count."},
+          {"text": "The count resets when she casts her Skill. Hits while the Skill is ready still count, and that 1 s is wasted."}
+        ],
+        "C4": [
+          {"text": "The explosion applies strong Geo (2 units). In gcsim it also happens when a recast replaces the shield.", "check": true}
+        ]
+      },
+      "gaps": []
+    },
+    "Linnea": {
+      "role": "Geo support for Lunar-Crystallize teams. Her summon Lumi deals off-field Geo damage from her DEF, lowers Geo RES, and she heals with her Burst.",
+      "gives": [
+        "Turns the party's Hydro Crystallize into Lunar-Crystallize, adds +1 Moonsign level, and raises Lunar-Crystallize Base DMG with her DEF (up to +14%).",
+        "Lumi (Skill): off-field Geo hits from Linnea's DEF, Lunar-Crystallize hits when Moondrifts are around, and Geo RES −15% (−30% at Ascendant Gleam) on enemies near her.",
+        "EM equal to 5% of her DEF for the active Moonsign character (A4), and party healing from her Burst.",
+        "C1: flat Lunar-Crystallize DMG from her DEF. C2: CRIT DMG +40% for Hydro and Geo members. C4: DEF +25%."
+      ],
+      "effects": [
+        {"from": "A1", "type": "debuff", "what": "Geo RES −15% (−30% at Moonsign: Ascendant Gleam)", "who": "Enemies near Lumi", "lasts": "While Lumi is on the field", "sim": "experimental"},
+        {"from": "A4", "type": "buff", "what": "Elemental Mastery + 5% of Linnea's DEF", "who": "The active character if they are a Moonsign character; otherwise Linnea", "lasts": "Always", "sim": "experimental"},
+        {"from": "Passive", "type": "buff", "what": "Lunar-Crystallize Base DMG +0.7% per 100 of Linnea's DEF, up to +14%", "who": "Party (all Lunar-Crystallize DMG)", "lasts": "Always", "sim": "experimental"},
+        {"from": "Passive", "type": "buff", "what": "Moonsign +1 level", "who": "Party", "lasts": "Always", "sim": "experimental"},
+        {"from": "Burst", "type": "heal", "what": "Heals 288% of Linnea's DEF + 1,695 on cast, then 57.6% of her DEF + 339 per second (Burst level 10)", "who": "Party on cast; then the active character", "often": "Every 1 s for 12 s", "sim": "experimental"},
+        {"from": "C1", "type": "buff", "what": "Lunar-Crystallize DMG + 75% of Linnea's DEF per hit (1 stack); Million Ton Crush: up to 5 stacks, + 150% of her DEF each", "who": "Party (Lunar-Crystallize hits)", "lasts": "10 s, or until the stacks are used", "often": "6 stacks (max 18) per Skill cast or Moondrift Harmony", "sim": "partly", "simNote": "Experimental. The Moondrift Harmony from C2's Moonsign effect gives no stacks in gcsim."},
+        {"from": "C2", "type": "buff", "what": "CRIT DMG +40%", "who": "Hydro and Geo party members", "lasts": "8 s", "often": "After each Moondrift Harmony", "sim": "partly", "simNote": "Experimental. The Moondrift Harmony from C2's own Moonsign effect doesn't trigger it in gcsim. (The pull request also skipped members after the first non-Hydro/Geo one; this app fixes that.)"},
+        {"from": "C2", "type": "buff", "what": "CRIT DMG +150%", "who": "Lumi's Million Ton Crush", "sim": "experimental"},
+        {"from": "C4", "type": "buff", "what": "DEF +25% (+50% for Linnea while she is the active character)", "who": "Linnea and the active character", "lasts": "5 s", "often": "After each Moondrift Harmony", "sim": "partly", "simNote": "Experimental. The Moondrift Harmony from C2's Moonsign effect doesn't trigger it in gcsim."},
+        {"from": "C6", "type": "buff", "what": "Field Catalog: 18 stacks at once; each hit uses 2 stacks for 150% of C1's bonus (112.5% of DEF; Million Ton Crush up to 10 stacks, 1,125% of DEF)", "who": "Party (Lunar-Crystallize hits)", "lasts": "As C1", "sim": "fixed", "simNote": "The pull request's code gave 300% of C1's bonus (225% of DEF per hit); this app fixes it to 150%."},
+        {"from": "C6", "type": "buff", "what": "Lunar-Crystallize DMG elevated by 25%", "who": "Party", "lasts": "Always", "needs": "Moonsign: Ascendant Gleam", "sim": "experimental"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Lumi appears 0.6 s after the last tap. Each extra Skill tap within 0.6 s of the previous one counts; on the 3rd she uses Million Ton Crush about 0.8 s later. gcsim counts only Skill taps, not Normal Attack taps.", "check": true},
+          {"text": "Super Power Form: her first attack comes about 2 s after she appears. Without Moondrifts she uses Pound-Pound Pummeler (2 hits, 0.35 s apart) about every 1 s. With a Moondrift on the field: Pound-Pound, Pound-Pound, Heavy Overdrive Hammer, in a 4.6 s cycle.", "check": true},
+          {"text": "Standard Power Form (after Million Ton Crush): Pound-Pound every 2 s, starting 0.8 s after the Crush. No Heavy Overdrive Hammer."},
+          {"text": "Pound-Pound applies Geo: on the 1st hit, then every 3rd hit or once 2.5 s have passed. Heavy Overdrive Hammer and Million Ton Crush apply no Geo."},
+          {"text": "Energy: 3 Geo particles from Lumi's hits, at most once every 9 s."},
+          {"text": "Lumi's hits use Linnea's DEF at each hit (nothing locks in). In gcsim Lumi always stands at the main target."}
+        ],
+        "Elemental Burst": [
+          {"text": "The heal on cast arrives 1.6 s after casting; the 12 heals for the active character follow every 1 s from 2.6 s."},
+          {"text": "Each heal uses Linnea's DEF and Healing Bonus at that moment."},
+          {"text": "If Lumi isn't out, the Burst summons her in Super Power Form; her first attack comes about 3.6 s after casting."},
+          {"text": "Using the Burst while Lumi is out resets her duration; she keeps attacking. (The pull request's code stopped her attacks and A1's RES decrease; this app fixes it.)"}
+        ],
+        "Ascension 1": [
+          {"text": "Applied every 1 s to enemies within 10 m of Lumi and lasts 1.5 s, so it ends about 1.5 s after Lumi leaves."},
+          {"text": "Linnea counts as one Moonsign character; Ascendant Gleam needs a second one."}
+        ],
+        "Ascension 4": [
+          {"text": "Nothing locks in: it follows Linnea's DEF and who is active at every moment. While Linnea is active, she gets it."}
+        ],
+        "Always": [
+          {"text": "The Base DMG bonus uses Linnea's DEF at each hit and counts for Lumi's Lunar-Crystallize hits and every party member's Lunar-Crystallize reaction hits."}
+        ],
+        "C1": [
+          {"text": "Stacks come from her first Skill press (not the extra taps) and from any Moondrift Harmony. Each gain restarts the 10 s timer; once it runs out, stacks start again from 0."},
+          {"text": "In gcsim a Lunar-Crystallize reaction hit uses one stack for each character who contributed to it (gcsim's review says this may be wrong).", "check": true}
+        ],
+        "C2": [
+          {"text": "Moonsign effect: Heavy Overdrive Hammer and Million Ton Crush each also trigger a 3-hit Lunar-Crystallize attack on the main target, with every Hydro and Geo member counted as contributing."}
+        ]
+      },
+      "gaps": []
+    },
+    "Sucrose": {
+      "role": "Anemo support. She groups enemies, Swirls elements, and shares Elemental Mastery with the party.",
+      "gives": [
+        "EM for the party: +50 for members of the Swirled element (A1), and 20% of her own EM for everyone else in the party (A4).",
+        "Grouping from her Skill and Burst, and her Burst's Elemental Absorption deals that element's DMG.",
+        "C6: +20% Elemental DMG of the absorbed element for the party.",
+        "Hexerei update, with 2+ Hexerei characters: a small DMG bonus for the party after her Skill, and for Hexerei members after her Burst."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "Elemental Mastery +50", "who": "Party members of the Swirled element (not Sucrose)", "lasts": "8 s", "often": "Each Swirl Sucrose triggers; a Stellar Swirl counts as Cryo", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Elemental Mastery + 20% of Sucrose's EM", "who": "Party, except Sucrose", "lasts": "8 s", "often": "Each Skill or Burst hit on an enemy", "sim": "yes"},
+        {"from": "Hexerei", "type": "buff", "what": "Normal, Charged, Plunging, Skill and Burst DMG +5.71%", "who": "Party", "lasts": "15 s", "often": "After her Skill", "needs": "Witch's Homework done; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "Hexerei", "type": "buff", "what": "Normal, Charged, Plunging, Skill and Burst DMG +7.14%", "who": "Hexerei party members", "lasts": "20 s", "often": "After her Burst", "needs": "Witch's Homework done; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "DMG Bonus +20% for the absorbed element (+28.57% for Hexerei members with the Hexerei update)", "who": "Party", "lasts": "Until the Burst ends", "often": "When the Burst absorbs an element", "sim": "partly", "simNote": "gcsim keeps it for 10 s from the absorption, past the end of the Burst."}
+      ],
+      "hidden": {
+        "Normal Attack": [
+          {"text": "Every Charged Attack applies Anemo (no element cooldown). Normal Attacks follow the standard rule: the 1st hit, then every 3rd hit or once 2.5 s have passed."}
+        ],
+        "Elemental Skill": [
+          {"text": "Hits about 0.7 s after pressing, in an area in front of her, and always applies Anemo (1 unit)."},
+          {"text": "Energy: 4 Anemo particles per cast. With C1, two casts in a row both give particles (gcsim's limit is once every 0.4 s)."},
+          {"text": "A4 triggers once per cast, however many enemies it hits."}
+        ],
+        "Elemental Burst": [
+          {"text": "Hits 3 times (4 with C2): first about 2.3 s after casting, then every 1.9 s. Every hit applies Anemo (1 unit)."},
+          {"text": "Its damage, the absorbed element's included, locks in when cast (gcsim's guess).", "est": true},
+          {"text": "Elemental Absorption is checked every 0.3 s from about 2.3 s after casting, in a small area where the flask lands; gcsim checks Pyro, Hydro, Electro, then Cryo. After that, each Anemo hit adds one hit of that element (1 unit), so a late absorption adds few or none."},
+          {"text": "Each hit refreshes A4 with Sucrose's EM at that moment."}
+        ],
+        "Ascension 1": [
+          {"text": "Only Swirls Sucrose herself triggers count. Members of that element get it on or off the field, and each new Swirl restarts the 8 s."}
+        ],
+        "Ascension 4": [
+          {"text": "The bonus locks in at the hit: it uses Sucrose's EM then and doesn't change until the next hit refreshes it."}
+        ],
+        "C4": [
+          {"text": "In gcsim each Normal or Charged Attack counts once, however many enemies it hits. The CD drops by a random 1–7 s. (gcsim v2.50.0 used whole seconds 1–6; this app fixes it.)"}
+        ],
+        "Hexerei": [
+          {"text": "The app doesn't have the update's in-game text yet. These numbers come only from gcsim's code, which has no comments describing them.", "check": true},
+          {"text": "The Skill and Burst bonuses add together: a Hexerei member can have +12.86%. Recasting restarts a bonus's timer; it doesn't stack with itself."},
+          {"text": "In gcsim the Hexerei update is on unless the slot's \"Witch's Homework done\" box is unticked (hexerei=0)."}
+        ]
+      },
+      "gaps": []
+    },
+    "Traveler (Cryo)": {
+      "role": "Cryo on-field or off-field damage and Stellar enabler. With her in the party Superconduct becomes Stellar-Conduct and Cryo Swirl becomes Stellar Swirl, and her Frostpierce Star builds Frostglow for a stronger Burst.",
+      "gives": [
+        "Turns the party's Superconduct into Stellar-Conduct and Cryo Swirl into Stellar Swirl, and raises their Base DMG by up to 7% from her ATK.",
+        "Steady off-field Cryo from the Frostpierce Star's ice crystals.",
+        "C2: +60 EM for the active character when ice crystals hit (120 once they deal Stellar damage). C6: up to +40% Stellar Glimmer DMG for teammates.",
+        "Story bonuses for the Traveler, including Act VIII's (gcsim assumes all seven Statues): CRIT Rate, CRIT DMG, ATK, HP, DEF, Energy Recharge and EM."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "Normal, Charged and Plunging Attacks become Cryo (can't be overridden) and deal + 80% of her ATK", "who": "The Traveler", "lasts": "While the Frostpierce Star is out", "needs": "Radiance: Stellar-Conduct (inside a Polestar Field)", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Elemental Mastery + 8% of her ATK, up to +160", "who": "The Traveler", "lasts": "Always", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Stellar-Conduct and Stellar Swirl Base DMG +0.35% per 100 of the Traveler's ATK, up to +7%", "who": "Party", "lasts": "Always", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Act VIII \"True Moon\" (all seven Statues): CRIT Rate +10%, CRIT DMG +20%, ATK +20%, HP +20%, DEF +20%, Energy Recharge +20%, EM +60", "who": "The Traveler", "lasts": "Always", "needs": "Act VIII done", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Other story quests: Base ATK +10, EM +15, Base HP +50", "who": "The Traveler", "lasts": "Always", "needs": "Sumeru Chapter III Act I (+3 Base ATK); Skirk's Story Quest Act I (the rest)", "sim": "yes"},
+        {"from": "Passive", "type": "buff", "what": "Act VIII Charged Attack: Freezing Ice: each hit becomes Cryo and deals + 140% of her ATK (A1's bonus doesn't add); she gains 2 Frostglow", "who": "The Traveler", "often": "Once every 15 s, at 3 Icepoint stacks", "needs": "Act VIII done", "sim": "yes"},
+        {"from": "C1", "type": "energy", "what": "+5 Energy", "who": "The Traveler", "often": "When she deals Stellar Glimmer DMG, once every 0.5 s", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Elemental Mastery +60, or +120 once that character triggers a Stellar Glimmer reaction or deals Stellar Glimmer DMG", "who": "The active character", "lasts": "5 s", "often": "Each time an ice crystal hits", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Frostpierce Star lasts 3 s longer (15 s)", "who": "The Traveler", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Stellar Glimmer DMG +5% per Frostglow stack the Burst uses, up to +40%", "who": "The other party members", "lasts": "15 s", "often": "After each Burst", "sim": "yes"}
+      ],
+      "hidden": {
+        "Normal Attack": [
+          {"text": "Aether's second Charged Attack hit is weaker than Lumine's (the table shows Lumine's): 60.72% at Normal Attack level 1, 120.02% at level 10. Their frames differ too."},
+          {"text": "gcsim only has Plunging Attacks for Lumine, and only after Xianyun's lift."},
+          {"text": "Icepoint (Act VIII): 1 stack when any party member deals Stellar-Conduct or Stellar Swirl DMG, at most once every 2 s, up to 3. Freezing Ice uses all 3."},
+          {"text": "Freezing Ice's 15 s cooldown starts at its first hit. During Radiance it becomes Stellar Glimmer DMG instead: it applies no Cryo and ignores DEF."},
+          {"text": "In gcsim Icepoint stacks never expire (its TODO: they should last 30 s).", "est": true},
+          {"text": "gcsim allows Freezing Ice only while the Frostpierce Star is out; the text it quotes doesn't say so.", "check": true}
+        ],
+        "Elemental Skill": [
+          {"text": "Energy: 3 Cryo particles from the stab only. Ice crystals give none."},
+          {"text": "The Frostpierce Star fires 2 crystals at once (0.22 s apart) every 2.93 s, the first pair about 3 s after casting: 4 pairs in 12 s (5 with C4)."},
+          {"text": "Each enemy a crystal hits gives 1 Frostglow, so 4 pairs on one enemy fill all 8 stacks just before the Star ends."},
+          {"text": "Cryo: the stab always applies it. Crystals share their own timer: on the 1st, then every 4th or once 2.5 s has passed, so the first crystal of each pair applies Cryo."},
+          {"text": "During Radiance: Stellar-Conduct the timed pairs stop. Instead one crystal follows each of her Normal, Charged or Plunging hits, landing about 0.2 s later. The state is checked at each pair and each hit."}
+        ],
+        "Elemental Burst": [
+          {"text": "Frostglow is counted and used about 0.6 s after casting, when the javelin forms; the Radiance state is checked then too."},
+          {"text": "The first hit lands about 0.7 s after casting, the rest about 0.55 s later in quick succession."},
+          {"text": "Cryo: on the 1st hit, then every 3rd or once 2.5 s has passed (the 1st and 4th of 5 hits)."},
+          {"text": "As Stellar Glimmer DMG the hits apply no Cryo and ignore DEF. Stellar-Conduct takes priority over Stellar Swirl."}
+        ],
+        "Ascension 4": [
+          {"text": "Uses her current total ATK. The in-game character screen shows it, but updates it late.", "verified": true}
+        ],
+        "Always": [
+          {"text": "Radiance: Stellar-Conduct takes priority over Radiance: Stellar Swirl when both are active."},
+          {"text": "The Base DMG bonus uses the Traveler's ATK at each hit. In gcsim it also applies to Stellar Glimmer hits from abilities (hers and teammates'), not only to Stellar Swirl reactions.", "check": true},
+          {"text": "Story bonuses: the in-game character screen includes them. gcsim turns them on by default and assumes all seven Statues; true_moon_story_buff=0 turns off Act VIII's stats and Freezing Ice.", "verified": true}
+        ],
+        "C1": [
+          {"text": "Only her own Stellar Glimmer hits count. A Stellar Glimmer Burst gives 10 Energy: its 1st and 2nd hits are 0.55 s apart, the rest fall inside the 0.5 s cooldown."}
+        ],
+        "C2": [
+          {"text": "The EM goes to whoever is active when the crystal hits; every crystal refreshes it. In gcsim triggering one of the reactions raises it to 120 for 5 s from the reaction; dealing Stellar Glimmer DMG raises it for whatever is left of the 5 s."}
+        ],
+        "C6": [
+          {"text": "Each Burst replaces the bonus, so a Burst with fewer Frostglow stacks lowers it. The Traveler doesn't get it."}
+        ]
+      },
+      "gaps": ["Frostglow's 30 s expiry out of combat isn't simulated."]
+    },
+    "Yumemizuki Mizuki": {
+      "role": "Anemo Swirl support and healer. During Dreamdrifter her Elemental Mastery raises the whole party's Swirl and Stellar Swirl DMG, and her Burst's snacks heal or explode.",
+      "gives": [
+        "Swirl and Stellar Swirl DMG up for the party during Dreamdrifter, based on her EM (her own EM rises by 100 when teammates hit with Pyro, Hydro, Cryo or Electro, A4).",
+        "Healing from the Burst's snacks for whoever picks one up at 70% HP or less (at C4 every snack heals and also deals damage).",
+        "C1: a big extra Swirl hit on marked enemies. C2: Pyro, Hydro, Cryo and Electro DMG up for teammates. C6: Swirl can CRIT.",
+        "Stellar update (in gcsim; the app has no update text yet): party EM up during Dreamdrifter, and a big extra Skill hit after she Swirls, at most once every 2.5 s."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Swirl DMG +45%, Stellar Swirl DMG +4.5%, per 100 of Mizuki's EM (Skill level 10)", "who": "Party", "lasts": "While Dreamdrifter lasts", "sim": "yes"},
+        {"from": "Burst", "type": "heal", "what": "Heals 235.01% of Mizuki's EM + 692 (Burst level 10); 100% more when Mizuki picks it up", "who": "The character who picks up a snack (the active character)", "often": "Per snack: one every 1.5 s for 12 s", "needs": "HP at 70% or less (otherwise the snack explodes for damage)", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Elemental Mastery +100", "who": "Mizuki", "lasts": "4 s", "often": "When another party member hits an enemy with Pyro, Hydro, Cryo or Electro", "needs": "Dreamdrifter active", "sim": "yes"},
+        {"from": "C1", "type": "debuff", "what": "Twenty-Three Nights' Awaiting: the next Swirl on the enemy deals + 1,100% of Mizuki's EM (a Stellar Swirl + 550%), then the mark ends", "who": "Enemies near Mizuki", "lasts": "3 s, reapplied every 3.5 s", "needs": "Dreamdrifter active", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Pyro, Hydro, Cryo and Electro DMG +0.04% per point of Mizuki's EM", "who": "Party (gcsim: the other party members)", "lasts": "Until Dreamdrifter ends", "sim": "partly", "simNote": "gcsim updates it every 0.5 s from her current EM (A4's +100 counts) instead of setting it when Dreamdrifter starts; its own TODO asks whether it should be fixed."},
+        {"from": "C4", "type": "heal", "what": "Every snack picked up both heals and explodes, whatever the HP", "who": "The character who picks it up", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+5 Energy", "who": "Mizuki", "often": "Per snack picked up, up to 4 times per Burst", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Swirl DMG can CRIT: CRIT Rate fixed at 30%, CRIT DMG at 100%", "who": "Party", "lasts": "While Dreamdrifter lasts", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Stellar Swirl CRIT Rate +10%, CRIT DMG +20%", "who": "Party", "lasts": "While Dreamdrifter lasts", "sim": "fixed", "simNote": "gcsim v2.50.0 gave it to her direct Stellar Swirl hits even outside Dreamdrifter; this app fixes it."},
+        {"from": "Stellar", "type": "buff", "what": "Elemental Mastery + 10% of Mizuki's EM", "who": "Party (Mizuki included)", "lasts": "While Dreamdrifter lasts", "needs": "Stellar update (text not in the app yet)", "sim": "partly", "simNote": "gcsim works the amount out once, from her EM at the start of the fight, so later EM changes (A4, buffs) don't change it."},
+        {"from": "Stellar", "type": "debuff", "what": "Pyro, Hydro, Electro, Cryo and Anemo RES −20%", "who": "Enemies within 20 m of Mizuki", "lasts": "While Dreamdrifter lasts (lingers 1 s)", "needs": "C2; Stellar update", "sim": "yes"},
+        {"from": "Stellar", "type": "heal", "what": "Heals 266% of Mizuki's EM", "who": "The party member (not Mizuki) with the lowest HP %", "often": "Per snack picked up", "needs": "C4; Stellar update", "sim": "yes"},
+        {"from": "Stellar", "type": "buff", "what": "CRIT Rate +0.04% and CRIT DMG +0.16% per point of EM above 500, up to +20% / +80% (gcsim's comment)", "who": "Mizuki", "lasts": "Always", "needs": "C6; Stellar update", "sim": "fixed", "simNote": "gcsim v2.50.0 used the caps as minimums (always at least +20% / +80%, no cap); this app fixes it."}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Dreamdrifter's attacks: the first lands about 0.8 s after casting, then one every 0.73 s. About 7 in the base 5 s; each A1 extension adds about 3."},
+          {"text": "Those attacks lock in her stats when she casts the Skill. The Swirl DMG bonus does not: it uses her EM at each Swirl."},
+          {"text": "Anemo: the cast hit always applies it. The Dreamdrifter attacks share one timer: on the 1st, then every 4th or once 1.2 s has passed (about every 2nd attack)."},
+          {"text": "Energy: 1 Anemo particle per Skill hit (cast or Dreamdrifter attack), at most once every 0.5 s, up to 4 per cast."}
+        ],
+        "Elemental Burst": [
+          {"text": "The hit lands about 1.55 s after casting and applies strong Anemo (2 units)."},
+          {"text": "8 snacks per Burst: the first 1.5 s after the hit, the last 12 s after it. Each appears at the edge of the nearest enemy within 6 m (on the character if none)."},
+          {"text": "A snack can't be picked up in its first 0.3 s, and explodes by itself after 4 s."},
+          {"text": "A snack's explosion locks in Mizuki's stats when the snack appears; its heal uses her EM when it's picked up."},
+          {"text": "Snack explosions apply Anemo on a shared timer: on the 1st, then every 3rd or once 2.5 s has passed."},
+          {"text": "In gcsim the larger pick-up range during Dreamdrifter is 2.1× the normal 2.5 m, a guess. Whether a snack is picked up at all depends on where the target stands.", "est": true}
+        ],
+        "Ascension 1": [
+          {"text": "Only Swirls Mizuki triggers herself count (her Skill, Burst and snack explosions). The 2 extensions reset with each new Dreamdrifter."}
+        ],
+        "Ascension 4": [
+          {"text": "Off-field teammates' hits count too. It refreshes rather than stacks."},
+          {"text": "In gcsim it can trigger only once every 0.3 s, and any teammate hit starts that timer, even an Anemo, Geo, Dendro or Physical one that gives nothing.", "check": true}
+        ],
+        "C1": [
+          {"text": "The mark goes on enemies within 12 m: first right at the cast, then every 3.5 s. Its bonus uses her EM at the moment the mark is placed."},
+          {"text": "Any party member's Swirl counts, not only hers. Swirls that deal no damage (on Swirl cooldown) don't use the mark."},
+          {"text": "gcsim also adds a separate Anemo hit for 1,000% of her EM each time the mark is used (400% of EM as Stellar Swirl DMG during Radiance: Stellar Swirl). The C1 text doesn't say this, and gcsim adds it even with the Stellar update off.", "check": true}
+        ],
+        "C6": [
+          {"text": "Any party member's Swirl gets the fixed CRIT, replacing their own CRIT stats."}
+        ],
+        "Stellar": [
+          {"text": "gcsim: 0.25 s after Mizuki triggers a Swirl or Stellar Swirl, her next Skill hit deals + 1,000% of her EM. All her Skill hits in the next 0.25 s get it too. It can be readied only once every 2.5 s (timed from the Swirl), so a ~10 s Dreamdrifter fits at most 4.", "verified": true},
+          {"text": "During Radiance: Stellar Swirl that hit also brings a Stellar Swirl hit for 1,000% of her EM on each enemy it hits, 0.2 s later. It ignores DEF and applies no Anemo. gcsim's comment: \"datamine says this should be 12 frames while practice says the difference in damage number rendering is 20 frames\"."},
+          {"text": "In gcsim the readied bonus doesn't need Dreamdrifter and doesn't expire: it waits for her next Skill hit, even in a later Dreamdrifter.", "check": true},
+          {"text": "The C2 RES decrease is refreshed every 0.7 s on enemies within 20 m."}
+        ]
+      },
+      "gaps": ["The food-healing passive (All Ailments Banished) isn't simulated."]
     }
   }
 }

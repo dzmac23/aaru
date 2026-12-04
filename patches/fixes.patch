@@ -12,6 +12,15 @@ Found while writing the Library details (data/library_details.json); each line i
   the first hit only; the Lunar-Bloom version's 2.5% vs 12.5% fits its 5 hits).
 - Columbina C6: the Hydro CRIT DMG bonus from different Lunar reactions no longer stacks ("effects
   for the same Elemental Type do not stack"; gcsim reached +240%).
+- Sucrose C4: the Skill CD cut is 1-7 s in fractions of a second (gcsim gave whole seconds 1-6).
+- Noelle A1: a Geo shield with 150% absorption against all DMG, like her Skill's (gcsim made it Cryo).
+- Geo shields (shared engine code, pkg/core/player/shield/template.go): 150% absorption against any
+  DMG when absorbing hits, as gcsim's own shield-strength check already says (the check was on the
+  incoming DMG's element, so a Geo shield absorbed non-Geo DMG at 100%). Only matters in fights where
+  enemies deal damage.
+- Mizuki C6: the Stellar Swirl CRIT Rate/CRIT DMG on her direct Stellar Swirl hits needs Dreamdrifter,
+  as for the reaction (gcsim gave it at all times); the Stellar update's CRIT from EM is capped at
+  20%/80% (gcsim used max instead of min: always at least 20%/80%, with no cap).
 
 diff --git a/internal/characters/columbina/cons.go b/internal/characters/columbina/cons.go
 index 977d81b..4b7f989 100644
@@ -136,3 +145,74 @@ index ee0900b..bddbb67 100644
  		}
  		ap := combat.NewCircleHitOnTarget(
  			c.Core.Combat.Player(),
+diff --git a/internal/characters/mizuki/cons.go b/internal/characters/mizuki/cons.go
+index d208f03..3436a48 100644
+--- a/internal/characters/mizuki/cons.go
++++ b/internal/characters/mizuki/cons.go
+@@ -384,6 +384,10 @@ func (c *char) c6() {
+ 				if atk.Info.AttackTag != attacks.AttackTagDirectStellarSwirl {
+ 					return nil
+ 				}
++				// kairi: only while she's in Dreamdrifter, as for the reaction above (the text says so).
++				if !c.StatusIsActive(dreamDrifterStateKey) {
++					return nil
++				}
+ 				return c.c6Buff
+ 			},
+ 		})
+@@ -416,8 +420,9 @@ func (c *char) c6RevelationUpdate() {
+ 	excessEM := c.NonExtraStat(attributes.EM) - 500
+ 	excessEM = max(excessEM, 0)
+ 
+-	c.c6revelationBuff[attributes.CD] = max(excessEM*0.0016, 0.8)
+-	c.c6revelationBuff[attributes.CR] = max(excessEM*0.0004, 0.2)
++	// kairi: "up to" 80% and 20%: min, not max (max gave at least 80%/20% and no cap).
++	c.c6revelationBuff[attributes.CD] = min(excessEM*0.0016, 0.8)
++	c.c6revelationBuff[attributes.CR] = min(excessEM*0.0004, 0.2)
+ 
+ 	c.QueueCharTask(func() {
+ 		c.c6RevelationUpdate()
+diff --git a/internal/characters/noelle/asc.go b/internal/characters/noelle/asc.go
+index 1f996e5..4e9144f 100644
+--- a/internal/characters/noelle/asc.go
++++ b/internal/characters/noelle/asc.go
+@@ -48,7 +48,7 @@ func (c *char) a1() {
+ 			ShieldType: shield.NoelleA1,
+ 			Name:       "Devotion (Shield)",
+ 			HP:         snap.Stats.TotalDEF() * 4,
+-			Ele:        attributes.Cryo,
++			Ele:        attributes.Geo,  // kairi: 150% against all DMG per the game text, like her Skill's shield (was Cryo)
+ 			Expires:    c.Core.F + 1200, // 20 sec
+ 		})
+ 	}, "noelle-a1")
+diff --git a/internal/characters/sucrose/cons.go b/internal/characters/sucrose/cons.go
+index 1d152e4..3702766 100644
+--- a/internal/characters/sucrose/cons.go
++++ b/internal/characters/sucrose/cons.go
+@@ -32,7 +32,8 @@ func (c *char) makeC4Callback() func(info.AttackCB) {
+ 
+ 		// Change can be in float. See this Terrapin video for example
+ 		// https://youtu.be/jB3x5BTYWIA?t=20
+-		cdReduction := 60 * int(c.Core.Rand.Float64()*6+1)
++		// kairi: 1-7 s as the game text says, in fractions of a second (gcsim gave whole seconds 1-6).
++		cdReduction := int(60 * (c.Core.Rand.Float64()*6 + 1))
+ 
+ 		// we simply reduce the action cd
+ 		c.ReduceActionCooldown(action.ActionSkill, cdReduction)
+diff --git a/pkg/core/player/shield/template.go b/pkg/core/player/shield/template.go
+index 1846dda..64da4d1 100644
+--- a/pkg/core/player/shield/template.go
++++ b/pkg/core/player/shield/template.go
+@@ -61,9 +61,11 @@ func (t *Tmpl) OnDamage(dmg float64, ele attributes.Element, bonus float64) (flo
+ 	if ele == t.Ele {
+ 		same = 2.5
+ 	}
+-	if ele == attributes.Geo {
++	if t.Ele == attributes.Geo {
+ 		same = 1.5
+ 	}
++	// kairi: a Geo shield absorbs 150% of any element's DMG (as in ShieldStrength above); the check
++	// was on the incoming DMG's element, which gave a Geo shield 100% against non-Geo DMG.
+ 	block := t.HP * same * (1 + bonus)
+ 	t.HP -= t.HP * (dmg / block)
+ 	if t.HP < 0 {

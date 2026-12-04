@@ -8,7 +8,7 @@ in every result (gcsim has no such flag for weapons).
 
 | Patch | Character | Source |
 | --- | --- | --- |
-| `linnea.patch` | Linnea | [genshinsim/gcsim#2596](https://github.com/genshinsim/gcsim/pull/2596) at 0e439a5, plus three timing fixes (see the top of the file) |
+| `linnea.patch` | Linnea | [genshinsim/gcsim#2596](https://github.com/genshinsim/gcsim/pull/2596) at 0e439a5, plus three timing fixes and three fixes against the in-game text (Burst while Lumi is out, C2, C6; see the top of the file) |
 | `nefer.patch` | Nefer | [genshinsim/gcsim#3045](https://github.com/genshinsim/gcsim/pull/3045) at 4932d0e, moved onto v2.50.0 after `linnea.patch`, plus fixes: plunge removed, N4 length, burst energy timing, burst Veil bonus, no Slither movement, marked incomplete (see the top of the file) |
 | `hymn.patch` | Hymn of the Maelstrom (5★ catalyst) | [genshinsim/gcsim#3282](https://github.com/genshinsim/gcsim/pull/3282) at fbea026 (based on gcsim main after #3279): only the weapon, plus a fix: its Max HP and ATK buffs shared one stat array, so each also added the other's bonus (see the top of the file) |
 | `starsealed.patch` | Starsealed Edict (5★ catalyst) | [genshinsim/gcsim#3279](https://github.com/genshinsim/gcsim/pull/3279) at 2b3320f (based on v2.50.0): only the weapon, without three unrelated gcsim fixes on that branch (see the top of the file). **Merged into gcsim main on 2026-11-20**: delete this patch when moving to the next gcsim release |
@@ -40,7 +40,7 @@ marks the effects they touch "Fixed in this app".
 
 | Patch | Fixes | Source |
 | --- | --- | --- |
-| `fixes.patch` | Lauma A4 (0.04% Skill DMG per EM, not 0.4%, from her current EM) and C4 (4 Energy, not 5); Mavuika C1 (8 s, not 10 s) and C6 (Scorching Ring 500% of ATK, not 400%); Ineffa C4 (its 4 s cooldown is now checked); Columbina C4 (4 Energy once per Gravity Interference, not per hit; its Max HP bonus on every hit) and C6 (Hydro CRIT DMG from different Lunar reactions doesn't stack) | In-game text (see the top of the file). If a later gcsim release fixes one of these, the patch stops applying: remove that part. |
+| `fixes.patch` | Lauma A4 (0.04% Skill DMG per EM, not 0.4%, from her current EM) and C4 (4 Energy, not 5); Mavuika C1 (8 s, not 10 s) and C6 (Scorching Ring 500% of ATK, not 400%); Ineffa C4 (its 4 s cooldown is now checked); Columbina C4 (4 Energy once per Gravity Interference, not per hit; its Max HP bonus on every hit) and C6 (Hydro CRIT DMG from different Lunar reactions doesn't stack); Sucrose C4 (1–7 s, not whole seconds 1–6); Noelle A1 (a Geo shield, not Cryo); Geo shields absorb 150% of any DMG (shared shield code); Mizuki C6 (Stellar Swirl CRIT only in Dreamdrifter) and the Stellar update's C6 (CRIT from EM capped at 20%/80%, not a minimum) | In-game text (see the top of the file). If a later gcsim release fixes one of these, the patch stops applying: remove that part. |
 
 ### Engine additions
 
