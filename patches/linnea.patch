@@ -1,4 +1,4 @@
-Linnea for gcsim, from an unmerged gcsim pull request, plus three timing fixes.
+Linnea for gcsim, from an unmerged gcsim pull request, plus timing and text fixes.
 
 Source: https://github.com/genshinsim/gcsim/pull/2596 by TheSast (frames counted by caramielle),
         at commit 0e439a5 (2026-11-10), which is based on gcsim v2.50.0.
@@ -12,6 +12,13 @@ Fixes added by this project (gcsim's frame-consistency test failed without them)
   - Burst: the earliest next action is the skill at 96, not the swap at 97.
   - Normal attack 3: the next attack can't start (43, from before the frames were measured)
     before the measured arrow release (47); it is now 47.
+
+Fixes found while writing the app's Library page (against the in-game text), marked "kairi:":
+  - Burst while Lumi is already out: it reset Lumi's duration but stopped her attacks and A1's
+    RES decrease; now she keeps attacking for the new duration.
+  - C2: the party's Hydro and Geo members get the CRIT DMG even if a non-Hydro/Geo member comes
+    first in the party (a "return" ended the loop).
+  - C6: Field Catalog uses twice the stacks for 150% of the original increase in total, not 300%.
 
 Known open points from gcsim's review (not changed here): how C1 "Field Catalog" stacks are used
 up may be wrong (affects C1 and up only); some timings are still estimates.
@@ -357,13 +364,13 @@ index 00000000..292c4f00
 +
 +func (c *char) Burst(p map[string]int) (action.Info, error) {
 +	src := c.Core.F
-+	c.skillSrc = src
 +	switch {
 +	case c.StatusIsActive(skillStandardPower):
 +		c.AddStatus(skillStandardPower, skillDur, false)
 +	case c.StatusIsActive(skillSuperPower):
 +		c.AddStatus(skillSuperPower, skillDur, false)
 +	default:
++		c.skillSrc = src // kairi: only for a new Lumi; resetting it for one already out stopped her attacks and A1
 +		c.AddStatus(skillSuperPower, skillDur, false)
 +		c.a1OnLumi(src)
 +		c.advanceSkillIndex() // the first pound pound is skipped right after summoning
@@ -582,7 +589,7 @@ index 00000000..06d43a49
 +			case attributes.Geo:
 +			case attributes.Hydro:
 +			default:
-+				return
++				continue // kairi: was return, which skipped every member after the first non-Hydro/Geo one
 +			}
 +			char.AddStatMod(character.StatMod{
 +				Base:         modifier.NewBaseWithHitlag(c2Key, 8*60),
@@ -667,7 +674,7 @@ index 00000000..06d43a49
 +	if c.Base.Cons < 6 {
 +		return 1, 1.0
 +	}
-+	return 2, 1.5
++	return 2, 0.75 // kairi: twice the stacks at 0.75 each = 150% of the original increase (1.5 per stack made it 300%)
 +}
 +
 +func (c *char) c6Init() {
