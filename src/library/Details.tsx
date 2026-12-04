@@ -388,6 +388,7 @@ const SIM_BADGE: Record<Effect['sim'], { text: string; cls: string } | undefined
   no: { text: 'Not simulated', cls: 'warn-badge' },
   partly: { text: 'gcsim differs', cls: 'warn-badge' },
   experimental: { text: 'Experimental', cls: 'gold' },
+  fixed: { text: 'Fixed in this app', cls: 'ok-badge' },
 };
 
 const EFFECT_GROUPS: { title: string; types: Effect['type'][] }[] = [
@@ -426,7 +427,7 @@ function TeamEffects({ details, cons, id }: { details: CharacterDetailsData; con
                     </p>
                     <p className="muted small">{[e.who, e.lasts, e.often].filter(Boolean).join(' · ')}</p>
                     {e.needs && <p className="small">Needs: {e.needs}</p>}
-                    {e.simNote && <p className="small warn">{e.simNote}</p>}
+                    {e.simNote && <p className={`small ${e.sim === 'fixed' ? 'muted' : 'warn'}`}>{e.simNote}</p>}
                   </li>
                 );
               })}

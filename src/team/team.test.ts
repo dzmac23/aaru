@@ -55,9 +55,10 @@ describe('gcsim v2.50.0 support', () => {
     expect(unsupported).toEqual(['Kachina', 'Lohen', 'Mitya', 'Valeriy', 'Vesna']);
     const patched = data.characters.filter((c) => c.gcsim_patch).map((c) => `${c.name}: patches/${c.gcsim_patch}.patch`);
     expect(patched).toEqual(['Linnea: patches/linnea.patch', 'Nefer: patches/nefer.patch', 'Vodyanitsa: patches/vodyanitsa.patch']);
-    // Every patch in patches/ belongs to a character or weapon (apart from the engine additions,
-    // listed in patches/README.md), and every patched one has a patch file.
-    const ENGINE_ADDITIONS = ['wasm-energy'];
+    // Every patch in patches/ belongs to a character or weapon (apart from the engine additions and
+    // the fixes to characters gcsim already has, listed in patches/README.md), and every patched one
+    // has a patch file.
+    const ENGINE_ADDITIONS = ['wasm-energy', 'fixes'];
     const files = readdirSync('patches').filter((f) => f.endsWith('.patch')).map((f) => f.replace('.patch', '')).filter((f) => !ENGINE_ADDITIONS.includes(f));
     const owners = [...data.characters, ...data.weapons].filter((x) => x.gcsim_patch).map((x) => x.gcsim_patch);
     // Hexerei and Stellar updates to characters gcsim already has (data/library_updates.json).

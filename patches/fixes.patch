@@ -1,0 +1,138 @@
+Fixes to characters gcsim v2.50.0 already has, where its code differs from the in-game text.
+Found while writing the Library details (data/library_details.json); each line is marked "kairi:".
+
+- Lauma A4: 0.04% Skill DMG per point of EM, as the game says (gcsim had 0.4%: the full 32% at
+  80 EM instead of 800), following her current EM (gcsim read it once at the start of the fight).
+- Lauma C4: 4 Energy (gcsim had 5).
+- Mavuika C1: the ATK bonus lasts 8 s (gcsim had 10 s).
+- Mavuika C6: the Scorching Ring deals 500% of ATK (gcsim had 400%).
+- Ineffa C4: the 4 s cooldown is now checked (gcsim gave 5 Energy on every Lunar-Charged).
+- Columbina C4: 4 Energy once per Gravity Interference (gcsim gave it on every hit: 20 from a
+  Lunar-Bloom one), and its Max HP bonus on every hit of that Gravity Interference (gcsim added it to
+  the first hit only; the Lunar-Bloom version's 2.5% vs 12.5% fits its 5 hits).
+- Columbina C6: the Hydro CRIT DMG bonus from different Lunar reactions no longer stacks ("effects
+  for the same Elemental Type do not stack"; gcsim reached +240%).
+
+diff --git a/internal/characters/columbina/cons.go b/internal/characters/columbina/cons.go
+index 977d81b..4b7f989 100644
+--- a/internal/characters/columbina/cons.go
++++ b/internal/characters/columbina/cons.go
+@@ -270,6 +270,10 @@ func (c *char) c6Init() {
+ 					switch atk.Info.Element {
+ 					case attributes.Dendro:
+ 					case attributes.Hydro:
++						// kairi: "effects for the same Elemental Type do not stack".
++						if char.StatusIsActive(c6LCKey) {
++							return nil
++						}
+ 					default:
+ 						return nil
+ 					}
+@@ -295,6 +299,10 @@ func (c *char) c6Init() {
+ 					switch atk.Info.Element {
+ 					case attributes.Geo:
+ 					case attributes.Hydro:
++						// kairi: "effects for the same Elemental Type do not stack".
++						if char.StatusIsActive(c6LCKey) || char.StatusIsActive(c6LBKey) {
++							return nil
++						}
+ 					default:
+ 						return nil
+ 					}
+diff --git a/internal/characters/columbina/skill.go b/internal/characters/columbina/skill.go
+index fcedd47..f8d02e7 100644
+--- a/internal/characters/columbina/skill.go
++++ b/internal/characters/columbina/skill.go
+@@ -237,9 +237,16 @@ func (c *char) gravityTick(clearGravity bool) {
+ 	c.c1OnGravityTick(maxReaction)
+ 	c.c2OnGravityTick(maxReaction)
+ 
++	// kairi: C4 is worked out once per Gravity Interference: 4 Energy once (gcsim gave it on every
++	// hit, 20 from a Lunar-Bloom one), and its Max HP bonus on every hit of this instance (gcsim added
++	// it to the first hit only).
++	c4Flat := -1.0
+ 	for _, delay := range skillHitmarks[maxReaction] {
+ 		c.QueueCharTask(func() {
+-			ai.FlatDmg = c.c4OnGravityTickFlatDMG(maxReaction)
++			if c4Flat < 0 {
++				c4Flat = c.c4OnGravityTickFlatDMG(maxReaction)
++			}
++			ai.FlatDmg = c4Flat
+ 			c.Core.QueueAttack(ai, ap, 0, travel)
+ 		}, delay)
+ 	}
+diff --git a/internal/characters/ineffa/cons.go b/internal/characters/ineffa/cons.go
+index af04532..dd36a2a 100644
+--- a/internal/characters/ineffa/cons.go
++++ b/internal/characters/ineffa/cons.go
+@@ -137,6 +137,10 @@ func (c *char) c4Init() {
+ 		if _, ok := args[0].(*enemy.Enemy); !ok {
+ 			return
+ 		}
++		// kairi: the 4 s cooldown was set but never checked.
++		if c.StatusIsActive(c4IcdKey) {
++			return
++		}
+ 		c.AddEnergy(c4Key, 5)
+ 		c.AddStatus(c4IcdKey, 4*60, true)
+ 	}, c4Key)
+diff --git a/internal/characters/lauma/asc.go b/internal/characters/lauma/asc.go
+index 7af96c8..d63b86a 100644
+--- a/internal/characters/lauma/asc.go
++++ b/internal/characters/lauma/asc.go
+@@ -82,16 +82,17 @@ func (c *char) a4Init() {
+ 		return
+ 	}
+ 
+-	// increase skill dmg of self by EM * 0.4% up to 32%
++	// increase skill dmg of self by EM * 0.04% up to 32%
++	// kairi: the game text says 0.04% per point of EM (gcsim had 0.4%, the full 32% at 80 EM), and
++	// it follows her current EM (gcsim read it once at the start of the fight).
+ 	m := make([]float64, attributes.EndStatType)
+-	em := c.Stat(attributes.EM)
+-	m[attributes.DmgP] = min(0.004*em, 0.32)
+ 	c.AddAttackMod(character.AttackMod{
+ 		Base: modifier.NewBase("lauma-a4", -1),
+ 		Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
+ 			if atk.Info.AttackTag != attacks.AttackTagElementalArt && atk.Info.AttackTag != attacks.AttackTagElementalArtHold {
+ 				return nil
+ 			}
++			m[attributes.DmgP] = min(0.0004*c.Stat(attributes.EM), 0.32)
+ 			return m
+ 		},
+ 	})
+diff --git a/internal/characters/lauma/cons.go b/internal/characters/lauma/cons.go
+index 5bcfcc1..3699a6d 100644
+--- a/internal/characters/lauma/cons.go
++++ b/internal/characters/lauma/cons.go
+@@ -124,7 +124,7 @@ func (c *char) c4RefundCB(a info.AttackCB) {
+ 	if c.StatusIsActive(c4IcdKey) {
+ 		return
+ 	}
+-	c.AddEnergy("lauma-c4", 5)
++	c.AddEnergy("lauma-c4", 4) // kairi: 4 Energy per the game text (gcsim had 5)
+ 	c.AddStatus(c4IcdKey, 5*60, true)
+ }
+ 
+diff --git a/internal/characters/mavuika/cons.go b/internal/characters/mavuika/cons.go
+index ee0900b..bddbb67 100644
+--- a/internal/characters/mavuika/cons.go
++++ b/internal/characters/mavuika/cons.go
+@@ -36,7 +36,7 @@ func (c *char) c1OnFightingSpirit() {
+ 		return
+ 	}
+ 	c.AddStatMod(character.StatMod{
+-		Base: modifier.NewBaseWithHitlag(c1Key, 10*60),
++		Base: modifier.NewBaseWithHitlag(c1Key, 8*60), // kairi: 8 s per the game text (gcsim had 10 s)
+ 		Amount: func() []float64 {
+ 			return c.c1buff
+ 		},
+@@ -196,7 +196,7 @@ func (c *char) c6RingAtk(src int) func() {
+ 			StrikeType:     attacks.StrikeTypePierce,
+ 			Element:        attributes.Pyro,
+ 			Durability:     0,
+-			Mult:           4.0,
++			Mult:           5.0, // kairi: 500% of ATK per the game text (gcsim had 400%)
+ 		}
+ 		ap := combat.NewCircleHitOnTarget(
+ 			c.Core.Combat.Player(),
