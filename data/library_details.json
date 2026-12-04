@@ -872,7 +872,7 @@
         "EM for the party: +50 for members of the Swirled element (A1), and 20% of her own EM for everyone else in the party (A4).",
         "Grouping from her Skill and Burst, and her Burst's Elemental Absorption deals that element's DMG.",
         "C6: +20% Elemental DMG of the absorbed element for the party.",
-        "Hexerei update, with 2+ Hexerei characters: a small DMG bonus for the party after her Skill, and for Hexerei members after her Burst."
+        "Hexerei update, with 2+ Hexerei characters: +5.71% DMG for the party after her Skill, and +7.14% for Hexerei members after her Burst."
       ],
       "effects": [
         {"from": "A1", "type": "buff", "what": "Elemental Mastery +50", "who": "Party members of the Swirled element (not Sucrose)", "lasts": "8 s", "often": "Each Swirl Sucrose triggers; a Stellar Swirl counts as Cryo", "sim": "yes"},
@@ -906,7 +906,6 @@
           {"text": "In gcsim each Normal or Charged Attack counts once, however many enemies it hits. The CD drops by a random 1–7 s. (gcsim v2.50.0 used whole seconds 1–6; this app fixes it.)"}
         ],
         "Hexerei": [
-          {"text": "The app doesn't have the update's in-game text yet. These numbers come only from gcsim's code, which has no comments describing them.", "check": true},
           {"text": "The Skill and Burst bonuses add together: a Hexerei member can have +12.86%. Recasting restarts a bonus's timer; it doesn't stack with itself."},
           {"text": "In gcsim the Hexerei update is on unless the slot's \"Witch's Homework done\" box is unticked (hexerei=0)."}
         ]
@@ -981,7 +980,7 @@
         "Swirl and Stellar Swirl DMG up for the party during Dreamdrifter, based on her EM (her own EM rises by 100 when teammates hit with Pyro, Hydro, Cryo or Electro, A4).",
         "Healing from the Burst's snacks for whoever picks one up at 70% HP or less (at C4 every snack heals and also deals damage).",
         "C1: a big extra Swirl hit on marked enemies. C2: Pyro, Hydro, Cryo and Electro DMG up for teammates. C6: Swirl can CRIT.",
-        "Stellar update (in gcsim; the app has no update text yet): party EM up during Dreamdrifter, and a big extra Skill hit after she Swirls, at most once every 2.5 s."
+        "Stellar update: +10% of her EM for the party during Dreamdrifter, and +1,000% of her EM on a Dreamdrifter attack after she Swirls, at most once every 2.5 s."
       ],
       "effects": [
         {"from": "Skill", "type": "buff", "what": "Swirl DMG +45%, Stellar Swirl DMG +4.5%, per 100 of Mizuki's EM (Skill level 10)", "who": "Party", "lasts": "While Dreamdrifter lasts", "sim": "yes"},
@@ -993,10 +992,10 @@
         {"from": "C4", "type": "energy", "what": "+5 Energy", "who": "Mizuki", "often": "Per snack picked up, up to 4 times per Burst", "sim": "yes"},
         {"from": "C6", "type": "buff", "what": "Swirl DMG can CRIT: CRIT Rate fixed at 30%, CRIT DMG at 100%", "who": "Party", "lasts": "While Dreamdrifter lasts", "sim": "yes"},
         {"from": "C6", "type": "buff", "what": "Stellar Swirl CRIT Rate +10%, CRIT DMG +20%", "who": "Party", "lasts": "While Dreamdrifter lasts", "sim": "fixed", "simNote": "gcsim v2.50.0 gave it to her direct Stellar Swirl hits even outside Dreamdrifter; this app fixes it."},
-        {"from": "Stellar", "type": "buff", "what": "Elemental Mastery + 10% of Mizuki's EM", "who": "Party (Mizuki included)", "lasts": "While Dreamdrifter lasts", "needs": "Stellar update (text not in the app yet)", "sim": "partly", "simNote": "gcsim works the amount out once, from her EM at the start of the fight, so later EM changes (A4, buffs) don't change it."},
-        {"from": "Stellar", "type": "debuff", "what": "Pyro, Hydro, Electro, Cryo and Anemo RES −20%", "who": "Enemies within 20 m of Mizuki", "lasts": "While Dreamdrifter lasts (lingers 1 s)", "needs": "C2; Stellar update", "sim": "yes"},
-        {"from": "Stellar", "type": "heal", "what": "Heals 266% of Mizuki's EM", "who": "The party member (not Mizuki) with the lowest HP %", "often": "Per snack picked up", "needs": "C4; Stellar update", "sim": "yes"},
-        {"from": "Stellar", "type": "buff", "what": "CRIT Rate +0.04% and CRIT DMG +0.16% per point of EM above 500, up to +20% / +80% (gcsim's comment)", "who": "Mizuki", "lasts": "Always", "needs": "C6; Stellar update", "sim": "fixed", "simNote": "gcsim v2.50.0 used the caps as minimums (always at least +20% / +80%, no cap); this app fixes it."}
+        {"from": "Stellar", "type": "buff", "what": "Elemental Mastery + 10% of Mizuki's EM", "who": "Party (Mizuki included)", "lasts": "While Dreamdrifter lasts", "needs": "Witch's Revelation done", "sim": "partly", "simNote": "gcsim works the amount out once, from her EM at the start of the fight, so later EM changes (A4, buffs) don't change it."},
+        {"from": "Stellar", "type": "debuff", "what": "Pyro, Hydro, Electro, Cryo and Anemo RES −20%", "who": "Enemies within 20 m of Mizuki", "lasts": "While Dreamdrifter lasts (lingers 1 s)", "needs": "C2; Witch's Revelation done", "sim": "yes"},
+        {"from": "Stellar", "type": "heal", "what": "Heals 266% of Mizuki's EM", "who": "The party member (not Mizuki) with the lowest HP %", "often": "Per snack picked up", "needs": "C4; Witch's Revelation done", "sim": "yes"},
+        {"from": "Stellar", "type": "buff", "what": "CRIT Rate +0.04% and CRIT DMG +0.16% per point of EM above 500, up to +20% / +80%", "who": "Mizuki", "lasts": "Always", "needs": "C6; Witch's Revelation done", "sim": "fixed", "simNote": "gcsim v2.50.0 used the caps as minimums (always at least +20% / +80%, no cap); this app fixes it."}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -1022,16 +1021,15 @@
         ],
         "C1": [
           {"text": "The mark goes on enemies within 12 m: first right at the cast, then every 3.5 s. Its bonus uses her EM at the moment the mark is placed."},
-          {"text": "Any party member's Swirl counts, not only hers. Swirls that deal no damage (on Swirl cooldown) don't use the mark."},
-          {"text": "gcsim also adds a separate Anemo hit for 1,000% of her EM each time the mark is used (400% of EM as Stellar Swirl DMG during Radiance: Stellar Swirl). The C1 text doesn't say this, and gcsim adds it even with the Stellar update off.", "check": true}
+          {"text": "Any party member's Swirl counts, not only hers. Swirls that deal no damage (on Swirl cooldown) don't use the mark."}
         ],
         "C6": [
           {"text": "Any party member's Swirl gets the fixed CRIT, replacing their own CRIT stats."}
         ],
         "Stellar": [
-          {"text": "gcsim: 0.25 s after Mizuki triggers a Swirl or Stellar Swirl, her next Skill hit deals + 1,000% of her EM. All her Skill hits in the next 0.25 s get it too. It can be readied only once every 2.5 s (timed from the Swirl), so a ~10 s Dreamdrifter fits at most 4.", "verified": true},
+          {"text": "The bonus is readied 0.25 s after a Swirl she triggers in Dreamdrifter, and every enemy her next Dreamdrifter attack hits gets it (hits within 0.25 s of each other count as one attack). It can be readied once every 2.5 s, timed from the Swirl, so a ~10 s Dreamdrifter fits at most 4.", "verified": true},
           {"text": "During Radiance: Stellar Swirl that hit also brings a Stellar Swirl hit for 1,000% of her EM on each enemy it hits, 0.2 s later. It ignores DEF and applies no Anemo. gcsim's comment: \"datamine says this should be 12 frames while practice says the difference in damage number rendering is 20 frames\"."},
-          {"text": "In gcsim the readied bonus doesn't need Dreamdrifter and doesn't expire: it waits for her next Skill hit, even in a later Dreamdrifter.", "check": true},
+          {"text": "gcsim v2.50.0 readied it on any of her Swirls, also gave it to the Skill's cast hit and carried it into her next Dreamdrifter; this app fixes it to the text. In the owner's Mizuki team that was 7 extra big hits in 120 s (about 12% of the team's DPS)."},
           {"text": "The C2 RES decrease is refreshed every 0.7 s on enemies within 20 m."}
         ]
       },
