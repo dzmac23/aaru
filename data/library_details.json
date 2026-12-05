@@ -1415,6 +1415,392 @@
         ]
       },
       "gaps": []
+    },
+    "Diluc": {
+      "role": "Pyro main DPS. His Burst gives his own attacks a Pyro infusion, and his three-part Skill deals Pyro DMG between Normal Attacks.",
+      "gives": [
+        "Steady Pyro application from every Skill slash, and from his Normal Attacks during the Burst's infusion.",
+        "A4: +20% Pyro DMG for himself while the infusion lasts.",
+        "Nothing for the rest of the party: all his buffs are for himself."
+      ],
+      "effects": [
+        {"from": "Burst", "type": "buff", "what": "Pyro infusion for Normal, Charged and Plunging Attacks", "who": "Diluc", "lasts": "8 s (12 s with A4)", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Pyro DMG +20%", "who": "Diluc", "lasts": "As the infusion (12 s)", "often": "Each Burst", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "DMG +15%", "who": "Diluc", "needs": "Enemy above 50% HP", "sim": "partly", "simNote": "Only when the sim gives enemies HP (target hp=…). In the usual time-limited sim enemies have no HP, so it never applies."},
+        {"from": "C2", "type": "buff", "what": "ATK +10% and ATK SPD +5% per stack, up to 3 stacks", "who": "Diluc", "lasts": "10 s, refreshed by each new stack", "often": "When Diluc takes DMG, at most once every 1.5 s", "sim": "fixed", "simNote": "gcsim v2.50.0 never started the 1.5 s cooldown, so 3 quick hits gave all 3 stacks at once; this app fixes it. It only triggers if the sim's enemies attack him."},
+        {"from": "C4", "type": "buff", "what": "Skill DMG +40%", "who": "Diluc", "lasts": "2 s", "needs": "Next Skill slash cast 2–4 s after the previous one", "sim": "partly", "simNote": "gcsim opens the 2 s window 2 s after the previous slash hits (about 0.4–0.8 s after pressing), not 2 s after pressing."},
+        {"from": "C6", "type": "buff", "what": "Normal Attack DMG +30% and ATK SPD +30%", "who": "Diluc", "lasts": "Next 2 Normal Attacks within 6 s", "often": "Each Skill slash", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Each slash opens a 4 s window for the next one. The CD starts at the first slash, not the last."},
+          {"text": "Every slash applies Pyro (1 unit), with no element cooldown."},
+          {"text": "Energy: each slash that hits gives 1 Pyro particle (33% chance of 2), at most once every 0.3 s, so about 4 per full combo."}
+        ],
+        "Elemental Burst": [
+          {"text": "The slash hits about 1.67 s after casting. The Phoenix then hits every 0.2 s (8 hits) and explodes 1.7 s after the slash."},
+          {"text": "Every hit is strong Pyro (2 units), but they share a long element cooldown: only the slash and the 5th Phoenix hit apply Pyro."},
+          {"text": "All Burst hits lock in his stats when the slash lands."},
+          {"text": "The infusion and A4's +20% start at the cast, so the Burst's own hits get A4's bonus."},
+          {"text": "Other characters' infusions don't replace his Pyro infusion."}
+        ],
+        "C6": [
+          {"text": "In gcsim the 2 Normal Attacks are counted per enemy hit, so one swing that hits 2 enemies uses up both.", "check": true}
+        ]
+      },
+      "gaps": ["gcsim has no Charged Attack for Diluc, so A1 does nothing in the sim."]
+    },
+    "Keqing": {
+      "role": "Electro on-field DPS. Her Skill blinks or slashes for strong Electro hits, and A1 infuses her attacks with Electro afterward.",
+      "gives": [
+        "Strong Electro application from her Skill's recast and Thunderclap Slash (2 units each).",
+        "A1: Electro infusion for her own attacks after the Skill's recast.",
+        "C2: extra Electro particles from her Normal and Charged Attacks.",
+        "Her buffs (A4, C4, C6) are for herself only."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "Electro infusion for Normal, Charged and Plunging Attacks", "who": "Keqing", "lasts": "5 s", "often": "Each Skill recast (blink)", "sim": "partly", "simNote": "gcsim gives 5.33 s from pressing the recast (its notes say the game's may be about 5.6 s)."},
+        {"from": "A4", "type": "buff", "what": "CRIT Rate +15% and Energy Recharge +15%", "who": "Keqing", "lasts": "8 s", "often": "Each Burst", "sim": "yes"},
+        {"from": "C2", "type": "energy", "what": "50% chance of 1 Electro particle", "who": "Keqing", "often": "Normal or Charged Attack hits on enemies affected by Electro, at most once every 5 s", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "ATK +25%", "who": "Keqing", "lasts": "10 s", "needs": "Keqing triggers an Electro reaction", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Electro DMG +6% per source: Normal Attack, Charged Attack, Skill and Burst (up to +24%)", "who": "Keqing", "lasts": "8 s each", "sim": "partly", "simNote": "In gcsim only the Skill's first press starts or refreshes its 6%; the recast doesn't."}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "The Stiletto stays 5.33 s from pressing (gcsim)."},
+          {"text": "The Stiletto hit always applies Electro (1 unit). The recast slash and both Thunderclap Slash hits are 2 units, but share the standard element cooldown, so only the first Thunderclap hit applies Electro."},
+          {"text": "Energy: the Stiletto gives none. The recast slash or the Thunderclap Slash gives 2 Electro particles (50% chance of 3), at most once every 0.6 s."}
+        ],
+        "Elemental Burst": [
+          {"text": "Hits at about 0.93 s after casting, then 8 slashes every 0.18 s from 1.37 s, and the last hit at 3.28 s."},
+          {"text": "The 10 hits share the standard element cooldown: the first, 4th, 7th and last apply Electro (1 unit each)."},
+          {"text": "A4 starts at the cast, before the first hit."}
+        ],
+        "C1": [
+          {"text": "The two C1 hits share the Skill's element cooldown and land before the recast slash, so in gcsim the recast slash itself applies no Electro with C1.", "check": true}
+        ],
+        "C2": [
+          {"text": "Only while Keqing is on the field. The 5 s cooldown starts only when a particle drops, so failed rolls can retry on the next hit."},
+          {"text": "The Electro is checked after the hit, so her own Electro-infused hit can supply it.", "check": true}
+        ],
+        "C4": [
+          {"text": "Triggers on Overloaded, Electro-Charged, Lunar-Charged, Superconduct (and its Stellar version), Quicken, Aggravate and Hyperbloom that she triggers."}
+        ],
+        "C6": [
+          {"text": "Each Normal Attack press refreshes the Normal Attack 6%; the four 6% stacks have separate timers."}
+        ]
+      },
+      "gaps": []
+    },
+    "Candace": {
+      "role": "Hydro support. Her Burst buffs the active character's Elemental Normal Attacks and gives melee characters a Hydro infusion.",
+      "gives": [
+        "+20% DMG for Elemental Normal Attacks of the active character during her Burst (more with A4, based on her Max HP).",
+        "A Hydro infusion for Sword, Claymore and Polearm users on the field during her Burst.",
+        "Hydro application from Burst waves when characters swap in, and at C6 from extra waves on Normal Attacks."
+      ],
+      "effects": [
+        {"from": "Burst", "type": "buff", "what": "Normal Attack DMG +20% for Elemental (non-Physical) Normal Attacks", "who": "The active character", "lasts": "9 s (12 s with C1)", "sim": "yes"},
+        {"from": "Burst", "type": "buff", "what": "Hydro infusion for Normal, Charged and Plunging Attacks", "who": "Sword, Claymore and Polearm users on the field", "lasts": "As the Burst", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "DMG +0.5% per 1,000 of Candace's Max HP, for Elemental Normal Attacks", "who": "The active character", "lasts": "As the Burst", "sim": "yes"},
+        {"from": "Skill", "type": "buff", "what": "Shield absorbing a % of Candace's Max HP + a flat amount (Hydro DMG absorbed 250% better)", "who": "Candace", "lasts": "While holding, until the leap", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Max HP +20%", "who": "Candace", "lasts": "15 s", "often": "Each Skill hit on an enemy", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Tap hits about 0.27 s after pressing. In gcsim, Hold always charges fully and leaps about 1.5 s after pressing."},
+          {"text": "Both hits apply Hydro (1 unit), with no element cooldown."},
+          {"text": "Energy: Tap gives 2 Hydro particles, Hold gives 3."}
+        ],
+        "Elemental Burst": [
+          {"text": "The Burst hit lands about 0.55 s after casting; the buff and infusion start then."},
+          {"text": "The hit's damage uses her Max HP at the cast. Each wave uses her Max HP when it triggers."},
+          {"text": "A wave triggers each time someone swaps in during the Burst. Every Burst hit applies Hydro (1 unit), with no element cooldown."},
+          {"text": "The infusion is refreshed every 0.5 s on whoever is on the field, so it follows swaps and ends with the Burst."}
+        ],
+        "Ascension 4": [
+          {"text": "gcsim uses her current Max HP at each hit and doesn't round to whole 1,000s.", "check": true}
+        ],
+        "C6": [
+          {"text": "Only the active character's Elemental Normal Attack hits that deal damage trigger it. The wave applies Hydro (1 unit) and uses her Max HP when it triggers."}
+        ]
+      },
+      "gaps": ["A1 (instant charge when hit while holding) isn't simulated; gcsim's skill[perfect=1] makes the Hold leap about 0.6 s after pressing instead."]
+    },
+    "Baizhu": {
+      "role": "Dendro healer and shielder. His Skill heals the whole party, and his Burst keeps refreshing a shield on the active character that heals them and boosts their Dendro reactions.",
+      "gives": [
+        "Healing: the whole party when his Skill's Sprite returns, and the active character with each Seamless Shield from his Burst.",
+        "Seamless Shields on the active character for his Burst's duration (250% against Dendro).",
+        "A4: the active character's Burning, Bloom, Hyperbloom and Burgeon DMG +2% per 1,000 of his Max HP (Lunar-Bloom +0.7%, Aggravate/Spread bonus +0.8%), counting up to 50,000 HP.",
+        "C4: Elemental Mastery +80 for the party for 15 s after his Burst."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "heal", "what": "Heals 14.4% of Baizhu's Max HP + 1,695 (Skill level 10)", "who": "Party", "often": "Once per Skill, when the Sprite returns", "sim": "fixed", "simNote": "gcsim v2.50.0 read this heal's scaling at his Burst talent level; this app fixes it to use his Skill level."},
+        {"from": "Burst", "type": "buff", "what": "Seamless Shield: 1.44% of Baizhu's Max HP + 170 (Burst level 10), 250% absorption against Dendro DMG", "who": "The active character", "lasts": "2.5 s each, or until broken; a new one every 2.5 s during Pulsing Clarity (14 s)", "sim": "yes"},
+        {"from": "Burst", "type": "heal", "what": "Heals 9.36% of Baizhu's Max HP + 1,102 (Burst level 10)", "who": "The active character", "often": "Each new Seamless Shield while one is up, and when a shield expires or breaks", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Healing Bonus +20%", "who": "Baizhu", "needs": "The active character's HP below 50%", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Dendro DMG +25%", "who": "Baizhu", "needs": "The active character's HP at 50% or more", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Per 1,000 of Baizhu's Max HP (up to 50,000): Burning, Bloom, Hyperbloom and Burgeon DMG +2% (max +100%), Lunar-Bloom DMG +0.7% (max +35%), Aggravate and Spread DMG bonus +0.8% (max +40%)", "who": "The active character, when a Seamless Shield heals them", "lasts": "6 s", "sim": "yes"},
+        {"from": "C2", "type": "heal", "what": "Heals 20% of the Skill's heal (Gossamer Sprite: Splice)", "who": "The active character", "often": "Once every 5 s, when the active character hits an enemy", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Elemental Mastery +80", "who": "Party", "lasts": "15 s after his Burst", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Spiritvein DMG + 8% of Baizhu's Max HP", "who": "Baizhu", "lasts": "Always", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "A Seamless Shield (as the Burst's), which heals and fires a Spiritvein when it ends", "who": "The active character", "often": "The first hit of each Gossamer Sprite or Splice, also outside his Burst", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "The Sprite hits 3 times: about 0.2 s after casting, then every 0.8 s (0.1 s more when it moves to another enemy). Each hit picks a random enemy within 10 m of the last one."},
+          {"text": "It heals about 0.85 s after its last hit. If no enemy is within 10 m after a hit, it returns early and heals about 0.85 s after that hit."},
+          {"text": "Dendro: the standard rule (1st hit, then every 3rd hit or after 2.5 s), so of its 3 hits usually only the first applies Dendro."},
+          {"text": "All 3 hits lock in Baizhu's stats at cast; the heal uses his Max HP and Healing Bonus when it lands."},
+          {"text": "Energy: 3 Dendro particles (50% chance of 4) per cast."}
+        ],
+        "Elemental Burst": [
+          {"text": "First Seamless Shield about 1.35 s after casting: no heal, no Spiritvein. The next comes about 2.4 s later, then every 2.43 s (5 more), each healing and firing a Spiritvein. The last expires about 16 s after casting and heals and fires once more: 6 heals and 6 Spiritveins per Burst. gcsim's shields last about 2.53 s.", "check": true},
+          {"text": "In gcsim each new shield heals even if the previous one was already broken (the text says only while protected). It only matters in fights where enemies deal damage.", "check": true},
+          {"text": "A Spiritvein hits the current target about 0.5 s later, in a small area, and always applies Dendro (no element cooldown)."},
+          {"text": "Heals and Spiritveins use Baizhu's stats at the moment they happen."}
+        ],
+        "Ascension 1": [
+          {"text": "Checks the active character's HP continuously, so it switches between the two bonuses as their HP changes."}
+        ],
+        "Ascension 4": [
+          {"text": "Goes to whoever is active at each Seamless Shield heal. Each heal restarts the 6 s, and it stays on them after a swap. The bonus follows Baizhu's current Max HP."}
+        ],
+        "C2": [
+          {"text": "Any damage the active character deals to an enemy triggers it, Baizhu's own included. The Splice hits that enemy about 0.2 s later, always applies Dendro and gives no particles."},
+          {"text": "gcsim heals only the active character with it, about 0.85 s after it triggers.", "check": true}
+        ],
+        "C6": [
+          {"text": "If a Seamless Shield is already up, the new one replaces it and fires a Spiritvein (no heal); the new shield then heals and fires again when it expires."}
+        ]
+      },
+      "gaps": []
+    },
+    "Kuki Shinobu": {
+      "role": "Electro healer and off-field Electro applier. Her Grass Ring follows the active character, healing them and hitting nearby enemies every 1.5 s.",
+      "gives": [
+        "Off-field healing: the Grass Ring heals the active character every 1.5 s for 12 s (15 s at C2), boosted by her EM (A4).",
+        "Off-field Electro: the Ring hits enemies around the active character every 1.5 s, also boosted by her EM (A4).",
+        "A short Burst field of Electro hits based on her Max HP, lasting longer if cast at 50% HP or less.",
+        "C6: Elemental Mastery +150 for herself when her HP drops below 25%."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "heal", "what": "Heals 5.4% of Kuki's Max HP + 636 (Skill level 10), + 75% of her EM with A4", "who": "The active character", "often": "Every 1.5 s while the Grass Ring lasts (12 s; 15 s at C2)", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Healing Bonus +15%", "who": "Kuki", "needs": "Her HP at 50% or less", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Sanctifying Ring DMG + 25% of her EM; its healing + 75% of her EM", "who": "Kuki (her Skill)", "lasts": "Always", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Elemental Mastery +150", "who": "Kuki", "lasts": "15 s", "often": "Once every 60 s", "needs": "Her HP dropping below 25%", "sim": "partly", "simNote": "gcsim checks it whenever any party member loses HP while she is at 25% or less, and it shares one 60 s cooldown with C6's lethal-damage save."}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Costs 30% of her current HP; at 20% HP or less it costs nothing."},
+          {"text": "The cast hit lands about 0.2 s after pressing, around Kuki. The Ring starts about 0.4 s after pressing and ticks every 1.5 s from 1.5 s later: 8 ticks (10 at C2), the last as it ends. Recasting replaces the old Ring."},
+          {"text": "Each tick hits enemies within 4 m of the active character and heals them. Damage and healing use Kuki's stats at each tick."},
+          {"text": "Electro: the cast hit and the ticks share the standard rule (1st hit, then every 3rd hit or after 2.5 s), so in practice every other tick applies Electro (about every 3 s)."},
+          {"text": "Energy: each tick that hits has a 45% chance of 1 Electro particle (about 3.6 per cast). The cast hit gives none."}
+        ],
+        "Elemental Burst": [
+          {"text": "7 hits about 0.28 s apart (12 at 50% HP or less), starting about 0.8 s after casting, centered on the target. Its damage, Max HP included, locks in at cast."},
+          {"text": "Electro: the standard rule (1st hit, then every 3rd hit or after 2.5 s)."}
+        ],
+        "Ascension 4": [
+          {"text": "gcsim also adds 25% of her EM to the Skill's cast hit. Both bonuses use her EM at each hit or heal."}
+        ],
+        "C4": [
+          {"text": "Only the active character's hits count, and only while the Ring is up. The Mark lands about 0.08 s later on the enemy hit, always applies Electro, counts as Skill DMG, and can give a particle like a Ring tick (45%)."}
+        ],
+        "C6": [
+          {"text": "Her own Skill's HP cost counts: casting it at about 35% HP or less (but above 20%) brings her to 25% or less and triggers the EM.", "check": true}
+        ]
+      },
+      "gaps": []
+    },
+    "Nilou": {
+      "role": "Hydro Bloom enabler. In an all-Hydro/Dendro party her A1 turns Bloom's Dendro Cores into fast, wide Bountiful Cores, and her A4 and C2 make them hit much harder.",
+      "gives": [
+        "A1 (only Hydro and Dendro in the party, at least one of each): Golden Chalice's Bounty for 30 s after her third dance step. Blooms the party triggers make Bountiful Cores, which burst almost at once, in a larger area.",
+        "A1: Elemental Mastery +100 for the party for 10 s whenever a character with the Bounty is hit by a Dendro attack (a Bountiful Core's hit on them counts).",
+        "A4: Bountiful Core DMG +9% per 1,000 of her Max HP above 30,000, up to +400%.",
+        "C2: Hydro and Dendro RES −35% on enemies. C6: up to +30% CRIT Rate and +60% CRIT DMG for Nilou from her Max HP."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "Golden Chalice's Bounty: Blooms and Lunar-Blooms they trigger create Bountiful Cores instead of Dendro Cores", "who": "Party", "lasts": "30 s", "often": "Each completed third dance step of her Skill", "needs": "Only Hydro and Dendro characters in the party, at least one of each", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Elemental Mastery +100", "who": "Party", "lasts": "10 s", "often": "Each time a character with the Bounty is hit by a Dendro attack", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Bountiful Core DMG +9% per 1,000 of Nilou's Max HP above 30,000, up to +400%", "who": "Party members with the Bounty", "lasts": "As the Bounty", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "Luminous Illusion DMG +65%; Tranquility Aura lasts 6 s longer", "who": "Nilou", "lasts": "Always", "sim": "yes"},
+        {"from": "C2", "type": "debuff", "what": "Hydro RES −35%", "who": "Enemies hit by Hydro DMG from a character with the Bounty", "lasts": "10 s", "sim": "yes"},
+        {"from": "C2", "type": "debuff", "what": "Dendro RES −35%", "who": "Enemies hit by Bloom or Lunar-Bloom DMG", "lasts": "10 s", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+15 Energy", "who": "Nilou", "often": "When the third dance step of a Pirouette hits", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Burst DMG +50%", "who": "Nilou", "lasts": "8 s", "often": "When the third dance step of a Pirouette hits", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "CRIT Rate +0.6% and CRIT DMG +1.2% per 1,000 Max HP, up to +30% / +60%", "who": "Nilou", "lasts": "Always", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Energy: 1 Hydro particle (50% chance of 2) from the cast hit, plus 1 for each dance step that hits during Pirouette: up to 5 per cast. Lunar Prayer's Sword Dances give none."},
+          {"text": "All Skill hits (cast, dance steps, Luminous Illusion, Water Wheel, Lunar Prayer's Sword Dances) share one standard Hydro rule: 1st hit, then every 3rd hit or after 2.5 s."},
+          {"text": "Each hit uses Nilou's Max HP when its step starts."},
+          {"text": "Pirouette ends, and Lunar Prayer or the Tranquility Aura and A1 start, about 0.5 s after the third Sword Dance step starts (0.67 s for Whirling Steps), whether or not it hits."},
+          {"text": "Lunar Prayer: her Normal Attacks become Sword Dance steps counting 1, 2, 3, and every third one fires a Luminous Illusion."},
+          {"text": "Tranquility Aura: applies Hydro (no damage) to enemies within 2.5 m of the active character, tried every 0.5 s with its own timer (1st try, then every 4th or after 1.9 s), so about every 2 s per enemy. Swapping out ends Pirouette and Lunar Prayer but not the Aura."}
+        ],
+        "Elemental Burst": [
+          {"text": "The cast hit lands about 1.5 s after casting, around Nilou. Lingering Aeon goes off about 2 s later on each enemy it hit. Both always apply Hydro (no element cooldown)."},
+          {"text": "The cast hit uses her Max HP at cast; Lingering Aeon uses her Max HP when it goes off."}
+        ],
+        "Ascension 1": [
+          {"text": "gcsim checks the party's elements once, at the start of the fight."},
+          {"text": "The Bounty goes on every party member, on or off the field. Each completed third step restarts the 30 s. A Bloom makes a Bountiful Core only if the character who triggered it has the Bounty."},
+          {"text": "Bountiful Cores burst 0.4 s after appearing, hitting enemies within 6.5 m, and hit the active character for 2% of their DMG. That hit is a Dendro attack, so it triggers the +100 EM, and each new trigger restarts the 10 s."}
+        ],
+        "Ascension 4": [
+          {"text": "gcsim recalculates it every 0.5 s from Nilou's current Max HP, and scales it smoothly rather than in whole 1,000-HP steps.", "check": true}
+        ],
+        "C2": [
+          {"text": "Per enemy; each hit restarts the 10 s. In gcsim the Dendro RES cut also needs the Bloom or Lunar-Bloom to come from a character with the Bounty.", "check": true}
+        ],
+        "C4": [
+          {"text": "Once per third step that hits, Sword Dance or Whirling Steps, only from a Pirouette (Lunar Prayer's Illusions don't count). The +50% is added as DMG Bonus and covers Lingering Aeon too."}
+        ],
+        "C6": [
+          {"text": "Uses her current Max HP, reaching the caps at 50,000. gcsim scales it smoothly rather than in whole 1,000-HP steps.", "check": true}
+        ]
+      },
+      "gaps": []
+    },
+    "Ganyu": {
+      "role": "Cryo DPS (Charged Attacks) or off-field Cryo support. Her Burst rains ice shards over a large area and gives Cryo DMG to the active character.",
+      "gives": [
+        "Steady off-field Cryo from Celestial Shower's shards.",
+        "A4: +20% Cryo DMG for the active character inside the Burst field.",
+        "C1: −15% Cryo RES on enemies hit by Frostflake Arrows, plus Energy for Ganyu.",
+        "C4: enemies in the Burst field take up to 25% more damage."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "CRIT Rate +20% for Frostflake Arrows and their blooms", "who": "Ganyu", "lasts": "5 s", "often": "After each Frostflake Arrow fired (not for the first one)", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Cryo DMG +20%", "who": "The active character inside the Burst field", "lasts": "While inside the field", "sim": "yes"},
+        {"from": "C1", "type": "debuff", "what": "Cryo RES −15%", "who": "Enemies hit by a Charge Level 2 Frostflake Arrow or its bloom", "lasts": "6 s", "sim": "fixed", "simNote": "gcsim v2.50.0 made it last 5 s; this app fixes it to 6 s."},
+        {"from": "C1", "type": "energy", "what": "+2 Energy", "who": "Ganyu", "often": "Once per Frostflake Arrow that hits (arrow or bloom)", "sim": "yes"},
+        {"from": "C4", "type": "debuff", "what": "DMG taken +5%, +5% more every 3 s, up to +25%", "who": "Enemies inside the Burst field", "lasts": "While inside, and 3 s after leaving", "sim": "yes"}
+      ],
+      "hidden": {
+        "Normal Attack": [
+          {"text": "The Frostflake Arrow and its bloom both apply Cryo (1 unit each), with no element cooldown. The bloom hits about 0.3 s after the arrow."},
+          {"text": "Both lock in her stats when the arrow is fired."}
+        ],
+        "Elemental Skill": [
+          {"text": "Two hits: one on cast and one when the Ice Lotus blooms 6 s later. Both lock in her stats at cast and both apply Cryo."},
+          {"text": "Energy: 2 Cryo particles from each hit that reaches an enemy, so 4 per cast."}
+        ],
+        "Elemental Burst": [
+          {"text": "A shard falls every 0.3 s: 50 shards, the first about 2 s after casting. The field stays where it was cast."},
+          {"text": "Each shard aims at an enemy no shard has targeted in the last 1.45 s; if there's none, it falls on a random spot in the field. A lone enemy gets an aimed shard about every 1.5 s, plus any random ones that land on it."},
+          {"text": "Shard damage locks in at cast. A4's bonus only starts with the first shard, so it doesn't boost that Burst's own shards."},
+          {"text": "Cryo: standard rule, per enemy: Cryo on the 1st hit, then every 3rd hit or after 2.5 s."}
+        ],
+        "Ascension 1": [
+          {"text": "The first Frostflake Arrow never gets it. Each arrow restarts the 5 s from when it's fired, and the CRIT Rate locks in when the arrow is fired."}
+        ],
+        "Ascension 4": [
+          {"text": "gcsim refreshes it with each shard (every 0.3 s) for 1 s, so it starts about 2 s after casting and lingers up to 1 s after leaving the field.", "check": true}
+        ],
+        "C1": [
+          {"text": "The arrow and the bloom each apply the RES decrease to every enemy they hit; only the Energy is limited to once per arrow."}
+        ],
+        "C4": [
+          {"text": "Stacks are per enemy but rise on the Burst's 3 s clock, counted from the first shard. In gcsim an enemy that enters later stays at 0% until the next 3 s mark.", "check": true}
+        ],
+        "C6": [
+          {"text": "In gcsim the free Frostflake Arrow fires about 0.35 s after you start aiming, instead of about 1.7 s. gcsim's code isn't sure this works as intended.", "est": true}
+        ]
+      },
+      "gaps": ["The Ice Lotus's taunt isn't simulated: in gcsim it always blooms after its full 6 s, never earlier from being destroyed."]
+    },
+    "Lan Yan": {
+      "role": "Anemo shielder and support. Her Skill gives a shield and Swirl-style element conversion, and at C4 her Burst gives the party Elemental Mastery.",
+      "gives": [
+        "A shield for the active character that scales with her ATK and absorbs Anemo DMG at 250% effectiveness, or another element with A1.",
+        "Anemo application for Swirl from her Feathermoon Rings and Burst.",
+        "C2: the shield refills 40% when the active character's Normal Attacks deal damage.",
+        "C4: +60 Elemental Mastery for the party for 12 s after her Burst."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Shield: Lan Yan's ATK × Shield DMG Absorption + a flat amount. Absorbs Anemo DMG at 250% effectiveness", "who": "The active character (one shield for the party)", "lasts": "12.5 s or until broken", "often": "Each Skill", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "The shield takes the element of Hydro, Pyro, Cryo or Electro it touches and absorbs that element at 250% effectiveness instead", "who": "The active character", "often": "When the Skill's dash hits an enemy affected by that element", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Restores 40% of the shield's absorption, up to its maximum", "who": "The active character", "often": "When the active character's Normal Attack deals DMG, once every 2 s", "needs": "Her shield up", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Elemental Mastery +60", "who": "Party", "lasts": "12 s", "often": "Each Burst", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "The dash itself deals no damage. If it hits, she has about 1.1 s in the air to throw the Feathermoon Rings (Skill or Normal Attack)."},
+          {"text": "The shield's strength locks in from her ATK when it appears. A dash that hits replaces her old shield with a fresh one."},
+          {"text": "In gcsim a dash that misses only gives a shield if she has none: it doesn't refresh an existing one.", "check": true},
+          {"text": "The rings hit 3 times, about 0.6, 1.0 and 1.4 s after the throw. Each bounce goes to a random other enemy within 8 m, or back to the same one if there is none."},
+          {"text": "Anemo: the rings have their own timer: Anemo on the 1st hit, then every 3rd hit or after 2.5 s. So each throw applies Anemo once per enemy."},
+          {"text": "Energy: 3 Anemo particles per cast, from the first ring hit. No rings thrown, no particles."}
+        ],
+        "Elemental Burst": [
+          {"text": "3 hits, about 0.5, 0.75 and 0.85 s after casting, around the targeted enemy."},
+          {"text": "Only the 1st hit applies Anemo (strong, 2 units): the other two come too soon under the standard rule."}
+        ],
+        "Ascension 1": [
+          {"text": "The element is read from enemies within about 4 m when the dash hits. If several are there, gcsim picks Pyro, then Hydro, Electro, Cryo."},
+          {"text": "The extra 50% hits have their own element timer, separate from the Anemo one (same rule: 1st hit, then every 3rd or after 2.5 s)."}
+        ],
+        "Ascension 4": [
+          {"text": "Uses her Elemental Mastery when the rings are thrown or the Burst is cast; EM gained after that doesn't count for those hits."}
+        ],
+        "C1": [
+          {"text": "The extra ring also hits 3 times (with its own A1 hits) and shares the rings' element timer, so 6 ring hits on one enemy apply Anemo twice."}
+        ],
+        "C2": [
+          {"text": "In gcsim the 40% and the cap are recalculated from Lan Yan's ATK at that moment, not the shield's original strength.", "check": true}
+        ]
+      },
+      "gaps": ["The Burst's pull isn't simulated."]
+    },
+    "Aino": {
+      "role": "Off-field Hydro support for Moonsign teams. Her Burst's Cool Your Jets Ducky keeps firing water balls, and she raises the party's Moonsign level.",
+      "gives": [
+        "+1 Moonsign level for the party, which helps reach Ascendant Gleam.",
+        "Steady off-field Hydro from her Burst's water balls, faster and in a larger area with Ascendant Gleam (A1).",
+        "C1: +80 Elemental Mastery for herself and the active character for 15 s after her Skill or Burst.",
+        "C6: +15% Electro-Charged, Bloom and Lunar reaction DMG (+35% with Ascendant Gleam) for the active character for 15 s after her Burst."
+      ],
+      "effects": [
+        {"from": "Passive", "type": "buff", "what": "Moonsign +1 level", "who": "Party", "lasts": "Always", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "Elemental Mastery +80 (doesn't stack with itself)", "who": "Aino and the active character", "lasts": "15 s", "often": "Each Skill or Burst", "sim": "yes"},
+        {"from": "C4", "type": "energy", "what": "+10 Energy", "who": "Aino", "often": "When her Skill hits, once every 10 s", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Electro-Charged, Bloom, Lunar-Charged, Lunar-Bloom and Lunar-Crystallize DMG +15% (+35% with Moonsign: Ascendant Gleam)", "who": "The active character", "lasts": "15 s", "often": "Each Burst", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Two hits about 0.3 s apart: the throw hits around the targeted enemy, the landing hits around Aino."},
+          {"text": "Hydro: both hits share the standard rule, so on one enemy only the first applies Hydro."},
+          {"text": "Energy: 3 Hydro particles per cast."}
+        ],
+        "Elemental Burst": [
+          {"text": "The first water ball comes about 2 s after casting, then one every 1.5 s: 10 balls. The zone stays where it was cast."},
+          {"text": "Each ball aims at an enemy no ball has targeted in the last 0.8 s; if there's none, it goes to a random spot in the zone and may miss."},
+          {"text": "Each ball uses Aino's stats when fired (nothing locks in), A4 included. Balls land about 0.17 s later (gcsim's guess).", "est": true},
+          {"text": "Hydro: standard rule, per enemy: Hydro on the 1st hit, then every 3rd hit or after 2.5 s."}
+        ],
+        "Ascension 1": [
+          {"text": "With Ascendant Gleam: a ball every 0.7 s (21 balls instead of 10), each hitting a much larger area (radius 4 instead of 1)."},
+          {"text": "These balls have their own Hydro timer: Hydro on the 1st hit, then every 4th hit or after 1.8 s."},
+          {"text": "In gcsim, against a single enemy every second ball goes to a random spot (that enemy is still marked from the previous ball), so some miss.", "check": true}
+        ],
+        "C1": [
+          {"text": "In gcsim Aino's own +80 also lasts 15 s.", "check": true}
+        ],
+        "C2": [
+          {"text": "Works from when the zone starts (about 2 s after casting) until it ends. The extra ball applies Hydro every time (no element cooldown) and uses Aino's ATK and EM when it fires."},
+          {"text": "In gcsim any damage the active character deals counts as an attack hit, reaction damage included.", "check": true}
+        ],
+        "C6": [
+          {"text": "Lunar DMG dealt directly by abilities counts too, and Nilou's Bountiful Cores count as Bloom. Hyperbloom and Burgeon don't."}
+        ]
+      },
+      "gaps": []
     }
   }
 }

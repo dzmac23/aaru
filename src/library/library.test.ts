@@ -69,7 +69,7 @@ describe('the Library', () => {
   });
 
   it('has well-formed hand-written details, each hidden number filed under a real place on the page', () => {
-    expect(Object.keys(lib.details).length).toBe(28);
+    expect(Object.keys(lib.details).length).toBe(37);
     for (const [name, d] of Object.entries(lib.details)) {
       const text = lib.characters[name];
       expect(text, name).toBeDefined();
