@@ -1267,16 +1267,16 @@
       ],
       "effects": [
         {"from": "Burst", "type": "debuff", "what": "Omen: DMG +60% (Burst level 10) against this enemy, including the hit that pops the bubble", "who": "Enemies whose Illusory Bubble pops (each enemy has its own Omen)", "lasts": "Omen Duration (5 s at Burst level 10)", "sim": "yes"},
-        {"from": "Hexerei", "type": "debuff", "what": "Omen lasts 2 s longer, up to 4 times per Omen", "who": "An Omen'd enemy hit by Mona's Normal or Charged Attack", "often": "At most once every 0.5 s per enemy", "needs": "Hexerei update; 2+ Hexerei characters", "sim": "yes"},
-        {"from": "Hexerei", "type": "buff", "what": "Vaporize DMG +5% per Astral Glow stack (up to 3: +15%)", "who": "Party, except Mona", "lasts": "8 s, or until their next Vaporize uses it up", "often": "A stack each time Mona's Normal or Charged Attack hits", "needs": "Hexerei update; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "Hexerei", "type": "debuff", "what": "Omen lasts 2 s longer, up to 4 times per Omen", "who": "An Omen'd enemy hit by Mona's Normal or Charged Attack", "often": "At most once every 0.5 s per enemy", "needs": "Witch's Homework done; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "Hexerei", "type": "buff", "what": "Vaporize DMG +5% per Astral Glow stack (up to 3: +15%)", "who": "Party, except Mona", "lasts": "8 s, or until their next Vaporize uses it up", "often": "A stack each time Mona's Normal or Charged Attack hits", "needs": "Witch's Homework done; 2+ Hexerei characters", "sim": "yes"},
         {"from": "A4", "type": "buff", "what": "Hydro DMG Bonus + 20% of her Energy Recharge", "who": "Mona", "lasts": "Always", "sim": "yes"},
         {"from": "C1", "type": "buff", "what": "Electro-Charged, Lunar-Charged, Vaporize, Hydro Swirl and Lunar-Crystallize DMG +15%; Frozen lasts 15% longer", "who": "The party member who hit (only them)", "lasts": "8 s", "often": "Each hit on an Omen'd enemy", "sim": "partly", "simNote": "The longer Frozen isn't simulated."},
-        {"from": "C1", "type": "buff", "what": "The +15% becomes +24% (160%) (Hexerei)", "who": "Off-field party members with the C1 bonus", "lasts": "As C1", "needs": "Hexerei update", "sim": "yes"},
-        {"from": "C2", "type": "buff", "what": "Elemental Mastery +80 (Hexerei)", "who": "Party", "lasts": "12 s", "often": "Each time Mona's Charged Attack hits", "needs": "Hexerei update", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "The +15% becomes +24% (160%) (Hexerei)", "who": "Off-field party members with the C1 bonus", "lasts": "As C1", "needs": "Witch's Homework done", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Elemental Mastery +80 (Hexerei)", "who": "Party", "lasts": "12 s", "often": "Each time Mona's Charged Attack hits", "needs": "Witch's Homework done", "sim": "yes"},
         {"from": "C4", "type": "buff", "what": "CRIT Rate +15%", "who": "Party, on their attacks against Omen'd enemies", "sim": "yes"},
-        {"from": "C4", "type": "buff", "what": "CRIT DMG +15% (Hexerei)", "who": "Hexerei party members, on their attacks against Omen'd enemies", "needs": "Hexerei update", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "CRIT DMG +15% (Hexerei)", "who": "Hexerei party members, on their attacks against Omen'd enemies", "needs": "Witch's Homework done", "sim": "yes"},
         {"from": "C6", "type": "buff", "what": "Next Charged Attack DMG +60% per second of Illusory Torrent (up to +180%)", "who": "Mona", "lasts": "8 s, or until a Charged Attack hits", "sim": "yes"},
-        {"from": "C6", "type": "buff", "what": "Charged Attack DMG ×2 against Omen'd enemies, and C6 stacks also build while an Omen'd enemy is nearby (Hexerei)", "who": "Mona", "needs": "Hexerei update", "sim": "yes"}
+        {"from": "C6", "type": "buff", "what": "Charged Attack DMG ×2 against Omen'd enemies, and C6 stacks also build while an Omen'd enemy is nearby (Hexerei)", "who": "Mona", "needs": "Witch's Homework done", "sim": "yes"}
       ],
       "hidden": {
         "Elemental Skill": [
@@ -1314,9 +1314,8 @@
           {"text": "Hexerei update: stacks also build every 1 s while Mona is on the field and an enemy with Omen (or a bubble) is within 15 m. The ×2 multiplies the Charged Attack's base DMG, on top of the +180%."}
         ],
         "Hexerei": [
-          {"text": "The app has no in-game text for Mona's Hexerei update yet; these rows describe gcsim's code (its comments quote the C1, C2 and C4 changes).", "check": true},
           {"text": "Astral Glow: at most one stack per 0.1 s; all stacks expire 8 s after the last one gained. The next Vaporize by any other party member uses them all."},
-          {"text": "In gcsim only Astral Glow and the Omen extension need 2+ Hexerei characters; the C1, C2, C4 and C6 changes only need Mona's update.", "check": true},
+          {"text": "Only the Secret Rite part (Astral Glow and the longer Omen) needs 2+ Hexerei characters; the C1, C2, C4 and C6 changes need only Mona's quest. gcsim does the same."},
           {"text": "C1's 160% is checked when the reaction lands: it applies if that member is off the field then.", "check": true},
           {"text": "In gcsim the Hexerei update is on unless the slot's \"Witch's Homework done\" box is unticked (hexerei=0)."}
         ]
