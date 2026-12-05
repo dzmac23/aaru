@@ -25,6 +25,10 @@ Found while writing the Library details (data/library_details.json); each line i
   triggers while in Dreamdrifter, and goes on the next periodic Dreamdrifter attack in that same
   state (gcsim readied it on any of her Swirls, also gave it to the Skill's cast hit, and carried it
   into her next Dreamdrifter).
+- Shenhe: a pressed Skill gives its 3 Cryo particles once (the "done" flag was never set, so it gave 3
+  for each enemy hit).
+- Zhongli C6: the heal is capped at 8% of the healed character's Max HP, as the text says (gcsim used
+  Zhongli's). Only matters in fights where enemies deal damage.
 
 diff --git a/internal/characters/columbina/cons.go b/internal/characters/columbina/cons.go
 index 977d81b..4b7f989 100644
@@ -238,6 +242,18 @@ index 1f996e5..4e9144f 100644
  			Expires:    c.Core.F + 1200, // 20 sec
  		})
  	}, "noelle-a1")
+diff --git a/internal/characters/shenhe/skill.go b/internal/characters/shenhe/skill.go
+index bde6766..caa0762 100644
+--- a/internal/characters/shenhe/skill.go
++++ b/internal/characters/shenhe/skill.go
+@@ -113,6 +113,7 @@ func (c *char) makePressParticleCB() info.AttackCBFunc {
+ 		if done {
+ 			return
+ 		}
++		done = true // kairi: was never set, so a Press gave 3 particles for each enemy it hit
+ 		// Skill actually moves you in game - actual catch is anywhere from 90-110 frames, take 100 as an average
+ 		c.Core.QueueParticle(c.Base.Key.String(), 3, attributes.Cryo, c.ParticleDelay)
+ 	}
 diff --git a/internal/characters/sucrose/cons.go b/internal/characters/sucrose/cons.go
 index 1d152e4..3702766 100644
 --- a/internal/characters/sucrose/cons.go
@@ -252,6 +268,19 @@ index 1d152e4..3702766 100644
  
  		// we simply reduce the action cd
  		c.ReduceActionCooldown(action.ActionSkill, cdReduction)
+diff --git a/internal/characters/zhongli/shield.go b/internal/characters/zhongli/shield.go
+index 60f47eb..32a42ab 100644
+--- a/internal/characters/zhongli/shield.go
++++ b/internal/characters/zhongli/shield.go
+@@ -83,7 +83,7 @@ func (s *shd) OnDamage(dmg float64, ele attributes.Element, bonus float64) (floa
+ 
+ 		active := s.c.Core.Player.ActiveChar()
+ 		heal := 0.4 * dmg
+-		maxhp := s.c.MaxHP()
++		maxhp := active.MaxHP() // kairi: capped at 8% of the healed character's Max HP, as the text says (was Zhongli's)
+ 		if heal > 0.08*maxhp {
+ 			heal = 0.08 * maxhp
+ 		}
 diff --git a/pkg/core/player/shield/template.go b/pkg/core/player/shield/template.go
 index 1846dda..64da4d1 100644
 --- a/pkg/core/player/shield/template.go
