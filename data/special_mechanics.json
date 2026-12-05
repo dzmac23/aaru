@@ -471,9 +471,9 @@
   },
   "yumemizukimizuki": {
    "special": "Dreamdrifter: her skill only attacks while she stays on the field; only dash, walk, burst, or skill (to cancel) are allowed during it.",
-   "howTo": "E Q Fill (Fill = stay in Dreamdrifter until it ends) · or E D…, E to cancel",
+   "howTo": "E Q Fill (Fill = stay in Dreamdrifter until it ends) · E Fill(3s) for at most 3 seconds · E Fill(4h) until her 4th hit · or E D…, E to cancel",
    "watch": [
-    "Swapping out ends Dreamdrifter at once (1 hit instead of all of them): write Fill to stay until it ends.",
+    "Swapping out ends Dreamdrifter at once (1 hit instead of all of them): write Fill to stay until it ends, or Fill(3s) / Fill(4h) to swap out early.",
     "Normal or Charged Attack, jump or aim during Dreamdrifter make gcsim wait until it ends."
    ],
    "source": "mizuki/mizuki.go:86"

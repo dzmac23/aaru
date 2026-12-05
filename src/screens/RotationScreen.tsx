@@ -242,7 +242,9 @@ function NotationHelp() {
           <tr><td><code>E2</code> <code>EE</code></td><td>skill twice</td></tr>
           <tr><td><code>Q?</code></td><td>burst <strong>only if ready</strong>, otherwise skip it</td></tr>
           <tr><td><code>Q/E</code> <code>Q/N3</code></td><td><code>/</code> means <strong>otherwise</strong>: burst if ready, otherwise skill (or 3 normal attacks)</td></tr>
-          <tr><td><code>Fill</code></td><td>Kinich, Zibai, Mualani: keep going until the special move is ready (<code>Kinich E Fill E</code>, <code>Mualani E Fill N</code>)</td></tr>
+          <tr><td><code>Fill</code></td><td>Kinich, Zibai, Mualani: keep going until the special move is ready (<code>Kinich E Fill E</code>, <code>Mualani E Fill N</code>); Mizuki: stay in Dreamdrifter until it ends</td></tr>
+          <tr><td><code>Fill(3s)</code> <code>Fill(4h)</code></td><td><code>Fill</code> for <strong>at most</strong> 3 seconds, then on to the next move; Mizuki also by hits: until her 4th Dreamdrifter hit. Any number works.</td></tr>
+          <tr><td><code>Wait(2s)</code></td><td>anyone: stay on the character for 2 seconds doing nothing (<code>Bennett Q Wait(1s) &gt; Furina E</code>)</td></tr>
         </tbody>
       </table>
       <p className="muted small">
