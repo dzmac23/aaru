@@ -341,3 +341,42 @@ index 1846dda..64da4d1 100644
  	block := t.HP * same * (1 + bonus)
  	t.HP -= t.HP * (dmg / block)
  	if t.HP < 0 {
+diff --git a/internal/characters/baizhu/skill.go b/internal/characters/baizhu/skill.go
+index c7d3700..80b6f5c 100644
+--- a/internal/characters/baizhu/skill.go
++++ b/internal/characters/baizhu/skill.go
+@@ -125,7 +125,7 @@ func (c *char) skillHealing() {
+ 			Caller:  c.Index(),
+ 			Target:  -1,
+ 			Message: "Universal Diagnosis Healing",
+-			Src:     skillHealPP[c.TalentLvlBurst()]*c.MaxHP() + skillHealFlat[c.TalentLvlBurst()],
++			Src:     skillHealPP[c.TalentLvlSkill()]*c.MaxHP() + skillHealFlat[c.TalentLvlSkill()], // kairi: the Skill heal scales with the Skill level, not the Burst level
+ 			Bonus:   c.Stat(attributes.Heal),
+ 		})
+ 	}, skillReturnTravel)
+diff --git a/internal/characters/diluc/cons.go b/internal/characters/diluc/cons.go
+index 55f2fbe..78a7e92 100644
+--- a/internal/characters/diluc/cons.go
++++ b/internal/characters/diluc/cons.go
+@@ -52,6 +52,8 @@ func (c *char) c2() {
+ 			c.c2stack = 0
+ 		}
+ 		c.c2stack++
++		// kairi: "can only occur once every 1.5s": gcsim checked this cooldown but never started it.
++		c.AddStatus(c2ICDKey, 90, true)
+ 		if c.c2stack > 3 {
+ 			c.c2stack = 3
+ 		}
+diff --git a/internal/characters/ganyu/cons.go b/internal/characters/ganyu/cons.go
+index 7c9753a..5315ea2 100644
+--- a/internal/characters/ganyu/cons.go
++++ b/internal/characters/ganyu/cons.go
+@@ -29,7 +29,7 @@ func (c *char) c1() info.AttackCBFunc {
+ 			return
+ 		}
+ 		e.AddResistMod(info.ResistMod{
+-			Base:  modifier.NewBaseWithHitlag(c1Key, 300),
++			Base:  modifier.NewBaseWithHitlag(c1Key, 360), // kairi: 6 s, as the text says (was 300, 5 s)
+ 			Ele:   attributes.Cryo,
+ 			Value: -0.15,
+ 		})
