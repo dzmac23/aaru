@@ -622,7 +622,7 @@
       "hidden": {
         "Elemental Skill": [
           {"text": "Opal Fire starts the moment she holds 50+ Nightsoul points while Itzpapa is out. The Skill adds 24 to the points she already has, so Bursting first can start it at once. It stops at 0 points and restarts if she gets back to 50."},
-          {"text": "gcsim keeps her leftover points after Itzpapa leaves and still adds points from her Burst and A4 while Itzpapa is gone. They count toward the next Skill.", "check": true},
+          {"text": "Her leftover points stay after Itzpapa leaves, and her Burst and A4 still add points while he's gone. They count toward the next Skill, so Burst then Skill can start Opal Fire at once.", "verified": true},
           {"text": "Frostfall Storm hits around the active character about every 1 s, the first about 1 s after Opal Fire starts. Each hit uses Citlali's stats at that moment."},
           {"text": "Cryo: Frostfall Storm applies Cryo on every 2nd hit (or once 1.5 s have passed), so about every 2 s. The cast hit applies Cryo too."},
           {"text": "The shield appears about 0.6 s after casting. Its strength locks in from her EM then."},
