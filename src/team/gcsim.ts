@@ -6,6 +6,7 @@
 // The stats line holds the artifact totals only: gcsim adds character, weapon and ascension stats
 // itself, and applies C3/C5 talent boosts itself, so talents are base levels capped at 10.
 
+import { parseLevel } from './level';
 import { mechanicsProblems } from './mechanics';
 import type { GameData } from '../data/gameData';
 import { artifactsFromTotals, levelToGcsim, TOTAL_STATS, type ArtifactStatKey, type Slot, type Team } from './model';
@@ -92,6 +93,15 @@ export function checkTeam(team: Team, data: GameData): TeamProblem[] {
       problems.push({
         slot: i,
         message: `${weapon.name} is experimental: gcsim doesn't include it yet, so this app adds it from an unfinished gcsim pull request (see patches/${weapon.gcsim_patch}.patch). Results may not match the game.`,
+        blocking: false,
+      });
+    }
+    // A missing set is easy to miss: set bonuses that buff the team (Scroll of the Hero of Cinder
+    // City, Noblesse Oblige…) don't show on the character screen, so totals still match without them.
+    if (slot.sets.mode === 'none' && (parseLevel(slot.level)?.level ?? 0) >= 80) {
+      problems.push({
+        slot: i,
+        message: `${character.name} has no artifact set. Is that right? Set bonuses don't show on the character screen, so a missing one (such as a 4-piece team buff) is easy to overlook.`,
         blocking: false,
       });
     }

@@ -26,6 +26,8 @@ import {
 } from '../team/model';
 import { computeStats } from '../team/stats';
 import { Confirm } from './SavedTeams';
+import { matchesAccount, readAccount, type Account, type AccountBuild } from '../account/good';
+import { useAccount } from '../account/useAccount';
 
 type Props = {
   team: Team;
@@ -48,6 +50,7 @@ export default function TeamScreen({ team, onChange, onClear, clearNeedsConfirm,
   const data = useGameData();
   const [active, setActive] = useState(0);
   const [confirmClear, setConfirmClear] = useState(false);
+  const { account, setAccount } = useAccount();
 
   if (!data) {
     return (
@@ -91,6 +94,7 @@ export default function TeamScreen({ team, onChange, onClear, clearNeedsConfirm,
           Four slots. Pick a slot, then fill in the character, weapon, artifact sets and artifact stats. Everything is
           saved on this device as you go.
         </p>
+        <AccountBar account={account} data={data} onImport={setAccount} />
         <div className="slot-tabs" role="tablist" aria-label="Team slots">
           {team.map((slot, i) => (
             <button
@@ -116,6 +120,7 @@ export default function TeamScreen({ team, onChange, onClear, clearNeedsConfirm,
         onPatch={(change) => patchSlot(active, change)}
         baselineError={baselineErrors[baselineKey(team[active])]}
         onOpenLibrary={onOpenLibrary}
+        account={account}
       />
 
       <TeamSummary team={team} data={data} problems={problems} />
@@ -138,6 +143,7 @@ function SlotEditor({
   onPatch,
   baselineError,
   onOpenLibrary,
+  account,
 }: {
   index: number;
   slot: Slot;
@@ -146,8 +152,10 @@ function SlotEditor({
   onPatch: (change: (s: Slot) => Slot) => void;
   baselineError?: string;
   onOpenLibrary?: (item: LibraryItem) => void;
+  account?: Account | null;
 }) {
   const character = slot.character ? data.character.get(slot.character) : undefined;
+  const owned = slot.character ? account?.builds[slot.character] : undefined;
   const update = experimentalUpdate(character?.gcsim_key);
   const quest = questFor(character?.gcsim_key);
   const weapon = slot.weapon ? data.weapon.get(slot.weapon) : undefined;
@@ -158,10 +166,10 @@ function SlotEditor({
       data.characters.map((c) => ({
         value: c.name,
         label: c.name,
-        hint: `${c.rarity}★ ${c.element} ${c.weapon_type}`,
+        hint: `${c.rarity}★ ${c.element} ${c.weapon_type}${account?.builds[c.name] ? ` · yours: Lv ${account.builds[c.name].slot.level.replace('+', '')} C${account.builds[c.name].slot.constellation}` : ''}`,
         warning: c.gcsim_key ? (c.gcsim_patch || experimentalUpdate(c.gcsim_key) ? 'Experimental' : undefined) : 'Not in gcsim yet',
       })),
-    [data],
+    [data, account],
   );
   const weaponOptions: PickerOption[] = useMemo(
     () =>
@@ -178,6 +186,9 @@ function SlotEditor({
   const setOptions: PickerOption[] = useMemo(() => data.sets.map((s) => ({ value: s.name, label: s.name, hint: s.two_piece })), [data]);
 
   const pickCharacter = (name: string | null) => {
+    // A character from the imported account comes with their build.
+    const build = name ? account?.builds[name] : undefined;
+    if (build) return onChange(withBuild(slot, build));
     const next = name ? data.character.get(name) : undefined;
     const keepWeapon = next && weapon && weapon.type === next.weapon_type;
     set({ character: name, weapon: keepWeapon ? slot.weapon : null });
@@ -226,6 +237,7 @@ function SlotEditor({
       {character && !character.gcsim_key && (
         <p className="warn small">{character.name} is not in gcsim yet. This slot will be skipped in simulations.</p>
       )}
+      {owned && account && <AccountNote slot={slot} build={owned} account={account} onUse={() => onChange(withBuild(slot, owned))} />}
 
       {character && (
         <>
@@ -539,6 +551,99 @@ function StatTotals({ slot, data }: { slot: Slot; data: GameData }) {
         are not included here; gcsim applies them during the simulation. So these can be lower than the in-game
         character screen.
       </p>
+    </div>
+  );
+}
+
+/** A slot with a character's build from the account (keeps the slot's quest switches and Aether/Lumine). */
+function withBuild(slot: Slot, build: AccountBuild): Slot {
+  return { ...slot, ...build.slot, statMode: 'artifacts', totals: undefined, baseline: undefined };
+}
+
+const importedOn = (a: Account) => new Date(a.importedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Import an account export (GOOD format), or show the imported one. */
+function AccountBar({ account, data, onImport }: { account: Account | null; data: GameData; onImport: (a: Account | null) => void }) {
+  const [error, setError] = useState<string>();
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      onImport(readAccount(await file.text(), data));
+      setError(undefined);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+  const fileInput = (label: string, cls: string) => (
+    <label className={`file-button ${cls}`}>
+      {label}
+      <input type="file" accept=".json,application/json" onChange={(e) => void pick(e.target.files?.[0]).then(() => (e.target.value = ''))} />
+    </label>
+  );
+  return (
+    <div className="account-bar">
+      {account ? (
+        <>
+          <p className="small">
+            <strong>Your account:</strong> {Object.keys(account.builds).length} characters, imported {importedOn(account)} ({account.source}). Pick
+            one of them and their build fills in.
+          </p>
+          <div className="row-buttons">
+            {fileInput('Re-import', 'secondary small-button')}
+            <button className="secondary small-button" onClick={() => setConfirmRemove(true)}>
+              Remove
+            </button>
+          </div>
+          {account.unknown.length > 0 && <p className="muted small">Not in the app's data yet: {account.unknown.join(', ')}.</p>}
+          {confirmRemove && (
+            <Confirm
+              text="Remove the imported account from this device? Teams you've already filled in stay as they are."
+              yes="Remove"
+              onYes={() => {
+                onImport(null);
+                setConfirmRemove(false);
+              }}
+              onNo={() => setConfirmRemove(false)}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          {fileInput('Import account…', 'secondary small-button')}
+          <p className="muted small">
+            An account export in the GOOD format (Irminsul, Inventory Kamera or Genshin Optimizer). It's read on this device and never uploaded;
+            then picking a character fills in their level, constellation, talents, weapon, artifact sets and artifact stats.
+          </p>
+        </>
+      )}
+      {error && <p className="warn small">{error}</p>}
+    </div>
+  );
+}
+
+/** Under the character: whether the slot still has the account's build, with anything the import couldn't use. */
+function AccountNote({ slot, build, account, onUse }: { slot: Slot; build: AccountBuild; account: Account; onUse: () => void }) {
+  const same = matchesAccount(slot, build);
+  return (
+    <div className="account-note">
+      {same ? (
+        <p className="small ok-text">✔ Your account's build (imported {importedOn(account)}).</p>
+      ) : (
+        <p className="small">
+          Changed from your account's build.{' '}
+          <button className="link" onClick={onUse}>
+            Use my build
+          </button>
+        </p>
+      )}
+      {build.notes.length > 0 && (
+        <ul className="muted small">
+          {build.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
