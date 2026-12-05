@@ -85,6 +85,16 @@ describe('special characters', () => {
     expect(check('Xianyun Q > Raiden J P', ['Xianyun', 'Raiden Shogun', 'Bennett', 'Furina'])).toEqual([]);
   });
 
+  it("explains Varesa's own plunge: straight after her Charged Attack (E C P, as KQM writes ECP)", () => {
+    const team = ['Varesa', 'Iansan', 'Bennett', 'Furina'];
+    expect(check('Varesa ECP ECP sQ', team)).toEqual([]);
+    expect(check('Varesa CP CP ECP', team)).toEqual([]);
+    const stop = check('Varesa E N1 P', team);
+    expect(levels(stop)).toEqual(['stop']);
+    expect(stop[0].message).toMatch(/put C right before P \(for example Varesa E N1 C P\)/);
+    expect(check('Varesa E C lP', team)[0].message).toMatch(/use C P, not C lP/);
+  });
+
   it("lets a jump off Albedo's Silver Isotoma (C4, 2 Hexerei characters) be followed by a plunge, with a tip", () => {
     const team = ['Albedo', 'Mona', 'Noelle', 'Bennett'];
     const tips = check('Albedo E > Noelle J P', team, { Albedo: 4 });
