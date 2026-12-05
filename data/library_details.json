@@ -1,5 +1,5 @@
 {
-  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text, fixed = gcsim v2.50.0 got it wrong and this app fixes it (patches/fixes.patch). Done so far: the pilot (Qiqi, Venti, Bennett, Tartaglia) batch 1 (Furina, Neuvillette, Mavuika, Skirk, Columbina, Escoffier, Ineffa, Lauma) and batch 2 (Citlali, Xilonen, Yelan, Noelle, Linnea, Sucrose, Traveler (Cryo), Yumemizuki Mizuki).",
+  "note": "Hand-written Library details: what each character gives the team, every buff and debuff in one table, and the hidden numbers the in-game text leaves out (intervals, cooldowns, durations, what locks in when cast). Hidden numbers come from gcsim v2.50.0's code (internal/characters/<name>/), or from this app's patches for experimental updates. 'est' marks numbers gcsim itself estimates; 'check' marks something worth checking in-game; 'verified' marks something the app's owner checked in-game. sim: yes = gcsim simulates it, no = it doesn't, partly = with a difference noted, experimental = this app adds it to gcsim from the in-game text, fixed = gcsim v2.50.0 got it wrong and this app fixes it (patches/fixes.patch). Done so far: the pilot (Qiqi, Venti, Bennett, Tartaglia) batch 1 (Furina, Neuvillette, Mavuika, Skirk, Columbina, Escoffier, Ineffa, Lauma), batch 2 (Citlali, Xilonen, Yelan, Noelle, Linnea, Sucrose, Traveler (Cryo), Yumemizuki Mizuki) and batch 3 (Zhongli, Xingqiu, Xiangling, Fischl, Beidou, Mona, Shenhe, Rosaria).",
   "characters": {
     "Qiqi": {
       "role": "Off-field Cryo healer. Her Herald of Frost follows the active character, heals them and applies Cryo.",
@@ -1034,6 +1034,388 @@
         ]
       },
       "gaps": ["The food-healing passive (All Ailments Banished) isn't simulated."]
+    },
+    "Zhongli": {
+      "role": "Geo shielder. His Jade Shield protects the active character and lowers nearby enemies' RES, and his Stone Stele deals off-field Geo DMG.",
+      "gives": [
+        "A sturdy shield for the active character (Hold Skill) that scales with his Max HP and absorbs 150% against all DMG.",
+        "All Elemental and Physical RES −20% on enemies near the shielded character.",
+        "Steady off-field Geo DMG from the Stone Stele's resonance.",
+        "C2: his Burst also gives the Jade Shield. C6: the shield heals the active character when it takes DMG."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Shield: 23.04% of Zhongli's Max HP + 2,712 (Skill level 10), 150% absorption against all DMG", "who": "The active character", "lasts": "20 s, or until broken", "needs": "Hold Skill", "sim": "fixed", "simNote": "gcsim v2.50.0 gave Geo shields 150% only against Geo DMG; this app fixes it to all DMG. (gcsim rarely simulates incoming damage.)"},
+        {"from": "Skill", "type": "debuff", "what": "All Elemental and Physical RES −20% (doesn't stack with itself)", "who": "Enemies near the character protected by the Jade Shield", "lasts": "While the shield is up, and 1 s after", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Shield Strength +5% per stack, up to 5 stacks (+25%)", "who": "The character protected by the Jade Shield", "lasts": "Until the Jade Shield disappears", "often": "One stack each time the Jade Shield takes DMG", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Flat DMG: Normal, Charged and Plunging Attacks + 1.39% of Max HP; Stele, resonance and Hold + 1.9% of Max HP; Burst + 33% of Max HP", "who": "Zhongli", "lasts": "Always", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Jade Shield (as the Hold Skill's, with its RES decrease and A1)", "who": "The active character", "often": "Each Burst", "sim": "yes"},
+        {"from": "C6", "type": "heal", "what": "Heals 40% of the DMG the Jade Shield takes, at most 8% of the healed character's Max HP per heal", "who": "The active character", "often": "Each time the Jade Shield takes DMG", "sim": "fixed", "simNote": "gcsim v2.50.0 capped each heal at 8% of Zhongli's Max HP; this app uses the healed character's. (gcsim rarely simulates incoming damage.)"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "The shield's strength uses his Max HP at cast. Recasting replaces the shield."},
+          {"text": "The RES decrease reaches enemies within about 7.5 m of the active character. gcsim rechecks every 0.3 s and each check lasts 1 s, so it lingers up to 1 s after an enemy leaves or the shield ends."},
+          {"text": "Stone Stele: lasts about 31 s in gcsim. It resonates every 2 s, the first time 2 s after it appears: one hit from the Stele, plus one more for each other Geo construct within 8 m of it."},
+          {"text": "Resonance damage locks in when the Stele appears, A4's Max HP bonus included. In gcsim, with two Steles both use the newer Stele's snapshot."},
+          {"text": "Geo: all Skill hits share the standard rule (Geo on the 1st hit, then every 3rd hit or after 2.5 s). The Stele's appearance hit applies strong Geo (2 units)."},
+          {"text": "Energy: Stele and resonance hits give 1 Geo particle with a 50% chance, at most once every 1.5 s. The Hold hit itself gives none, so a Hold that creates no Stele gives no Energy.", "check": true},
+          {"text": "At the Stele limit, Hold doesn't create a Stele; Press replaces the oldest one."}
+        ],
+        "Elemental Burst": [
+          {"text": "The meteor lands about 1.7 s after casting and applies 4 units of Geo."}
+        ],
+        "Ascension 1": [
+          {"text": "In gcsim the stacks carry over when a recast replaces the shield; they only reset when it breaks or runs out.", "check": true}
+        ],
+        "C1": [
+          {"text": "In gcsim his two Steles don't resonate with each other: only other characters' Geo constructs add resonance hits.", "check": true}
+        ],
+        "C2": [
+          {"text": "In gcsim the shield appears when the Burst is cast, not when the meteor lands (about 1.7 s later).", "check": true}
+        ]
+      },
+      "gaps": ["Petrification isn't simulated (gcsim doesn't simulate enemy movement or attacks), nor C4's +2 s.", "Zhongli has no Plunging Attack in gcsim."]
+    },
+    "Xingqiu": {
+      "role": "Off-field Hydro sub-DPS. His Burst's sword rain attacks alongside the active character's Normal Attacks, and his Rain Swords protect and heal them.",
+      "gives": [
+        "Off-field Hydro: Rainbow Bladework fires sword waves with the active character's Normal Attacks, up to once a second.",
+        "Rain Swords around the active character: DMG reduction, interruption resistance, and (A1) healing when they shatter or expire.",
+        "C2: Hydro RES −15% on enemies hit by the sword rain, and 3 s more Burst.",
+        "C6: every third wave is a 5-sword wave that gives him 3 Energy."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "DMG reduction: 29% (Skill level 10) + 20% of Xingqiu's Hydro DMG Bonus (up to +24%)", "who": "The active character", "lasts": "While Rain Swords remain (one shatters per hit taken; 3 swords, 4 at C1; kept at the maximum during his Burst)", "sim": "no", "simNote": "gcsim doesn't simulate Rain Swords absorbing hits (it rarely simulates incoming damage)."},
+        {"from": "A1", "type": "heal", "what": "Heals 6% of Xingqiu's Max HP", "who": "The active character", "often": "Each Rain Sword that shatters or expires", "sim": "no", "simNote": "Not simulated (gcsim's own TODO)."},
+        {"from": "A4", "type": "buff", "what": "Hydro DMG +20%", "who": "Xingqiu", "lasts": "Always", "sim": "yes"},
+        {"from": "C2", "type": "debuff", "what": "Hydro RES −15%", "who": "Enemies hit by the sword rain", "lasts": "4 s", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Skill DMG ×1.5", "who": "Xingqiu", "needs": "His Burst active", "sim": "yes"},
+        {"from": "C6", "type": "energy", "what": "+3 Energy", "who": "Xingqiu", "often": "Each enhanced (third) wave that hits", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Two hits, about 0.2 s and 0.5 s after casting; both apply Hydro (no element cooldown)."},
+          {"text": "Energy: 5 Hydro particles per cast."},
+          {"text": "gcsim doesn't apply Wet to the character. Instead, while Rain Swords are out, it applies Hydro (no damage) to enemies within about 1.2 m of the active character: first about 0.7 s after casting, then every 2.25 s.", "check": true}
+        ],
+        "Elemental Burst": [
+          {"text": "The cast itself deals no damage."},
+          {"text": "A wave fires when the active character starts a Normal Attack, at most once per second. If they keep attacking, another wave follows every 1 s. Charged and Plunging Attacks don't trigger it."},
+          {"text": "Swords per wave: 2, 3, 2, 3… (at C6: 2, 3, 5, repeating), starting from 2 at each cast. A wave's swords all hit the target together, about 0.33 s after it fires."},
+          {"text": "Hydro: the standard rule across all swords: Hydro on the 1st sword, then every 3rd sword or after 2.5 s."},
+          {"text": "Each wave uses Xingqiu's stats when it fires, not when the Burst was cast."},
+          {"text": "In gcsim a wave waits a short delay after the Normal Attack starts, set per character (mostly 0.1–0.4 s), and Rainbow Bladework lasts about 0.55 s past its duration, counted from the cast (for the animation).", "est": true}
+        ],
+        "C2": [
+          {"text": "The 4 s is per enemy and every sword refreshes it. The +3 s also keeps the Rain Swords out 3 s longer."}
+        ],
+        "C4": [
+          {"text": "A separate ×1.5 on the Skill's DMG, not DMG Bonus. gcsim checks for the Burst when the Skill is cast."}
+        ],
+        "C6": [
+          {"text": "The 3 Energy comes once per 5-sword wave, however many swords hit."}
+        ]
+      },
+      "gaps": ["Rain Swords' interruption resistance and C1's 4th sword aren't simulated."]
+    },
+    "Xiangling": {
+      "role": "Off-field Pyro damage. Guoba and her Pyronado deal steady Pyro damage and apply Pyro often; Pyronado keeps going after she swaps out.",
+      "gives": [
+        "Frequent Pyro application from Guoba and the Pyronado, which keeps spinning around whoever is on the field.",
+        "A4: +10% ATK for whoever picks up Guoba's chili pepper.",
+        "C1: enemies hit by Guoba lose 15% Pyro RES. C6: +15% Pyro DMG for the party while the Pyronado spins."
+      ],
+      "effects": [
+        {"from": "A4", "type": "buff", "what": "ATK +10%", "who": "Whoever picks up the chili pepper", "lasts": "10 s", "often": "One pepper each time Guoba leaves", "sim": "partly", "simNote": "Only when the Skill is written with a pickup delay, e.g. xiangling skill[a4_delay=60] (in frames after Guoba leaves, at most 10 s): the active character at that moment gets it. Without it, nobody picks it up."},
+        {"from": "C1", "type": "debuff", "what": "Pyro RES −15%", "who": "Enemies hit by Guoba", "lasts": "6 s", "often": "Each Guoba breath refreshes it", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Pyro DMG +15%", "who": "Party", "lasts": "While the Pyronado spins", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Guoba appears about 0.2 s after pressing and stays 7.3 s. He breathes fire 4 times: first about 2.1 s after pressing, then every 1.67 s."},
+          {"text": "Every breath applies Pyro (1 unit), with no element cooldown, in a cone toward the nearest enemy."},
+          {"text": "His damage locks in when he appears: buffs that arrive later don't help him."},
+          {"text": "Energy: 1 Pyro particle per breath that hits an enemy, so 4 per Skill."},
+          {"text": "Guoba himself carries Pyro for about 0.5 s at each breath, so it can be Swirled off him. In gcsim only Sucrose's Skill and Faruzan's Skill vortex can do it.", "check": true}
+        ],
+        "Elemental Burst": [
+          {"text": "The 3 opening swings hit about 0.3, 0.55 and 0.95 s after casting. They share the standard element cooldown, so only the 1st applies Pyro."},
+          {"text": "The Pyronado starts spinning about 0.9 s after casting and hits every 1.22 s: 9 hits (12 with C4). Every hit applies Pyro (1 unit), with no element cooldown."},
+          {"text": "The Pyronado locks in her stats about 0.9 s after casting. Buffs active then (Bennett's Burst, for example) count for all its hits, even after they end or she swaps out; buffs gained later don't count."}
+        ],
+        "C2": [
+          {"text": "Implode goes on the first enemy the 5th Normal Attack hits. While it's ticking, another 5th hit doesn't refresh it or add a second explosion."},
+          {"text": "The explosion applies Pyro (1 unit) and uses her stats at the moment it explodes."}
+        ],
+        "C6": [
+          {"text": "Starts and ends with the Pyronado's spin (about 0.9 s after casting), and party members get it on or off the field."}
+        ]
+      },
+      "gaps": []
+    },
+    "Fischl": {
+      "role": "Off-field Electro damage. Oz attacks on his own about once a second, and her A4 adds Electro hits whenever the active character triggers an Electro reaction.",
+      "gives": [
+        "Steady off-field Electro from Oz, for Aggravate, Overloaded, Electro-Charged and Hyperbloom teams.",
+        "A4: an extra Electro hit (80% of Fischl's ATK) each time the active character triggers an Electro reaction while Oz is out.",
+        "C6: Oz stays 2 s longer and attacks alongside the active character's Normal Attacks.",
+        "Hexerei update, with 2+ Hexerei characters: ATK +22.5% after Overloaded and EM +90 after Electro-Charged, for Fischl and the active character (doubled at C6)."
+      ],
+      "effects": [
+        {"from": "Hexerei", "type": "buff", "what": "ATK +22.5%", "who": "Fischl, and the active character", "lasts": "10 s", "often": "Each Overloaded on an enemy", "needs": "Oz on the field; Witch's Homework done; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "Hexerei", "type": "buff", "what": "Elemental Mastery +90", "who": "Fischl, and the active character", "lasts": "10 s", "often": "Each Electro-Charged or Lunar-Charged on an enemy", "needs": "Oz on the field; Witch's Homework done; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "C4", "type": "heal", "what": "Heals 20% of Fischl's Max HP", "who": "Fischl", "often": "When the Burst ends and Oz appears", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "The Hexerei ATK and EM bonuses are doubled: ATK +45%, EM +180", "who": "As the Hexerei bonuses", "lasts": "10 s", "often": "After each C6 coordinated attack", "needs": "Witch's Homework done; 2+ Hexerei characters", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Oz appears about 0.3 s after pressing. His summoning hit always applies Electro (1 unit)."},
+          {"text": "Oz attacks about every 1 s, the first about 1.1 s after he appears: 10 hits (12 with C6)."},
+          {"text": "Oz applies Electro less often than most: on the 1st hit, then every 4th hit or once 5 s have passed. C6's coordinated attacks share his count."},
+          {"text": "His damage locks in when he appears. Pressing the Skill again while he's out re-summons him: that locks in her current stats and restarts his attack timer (next hit 1 s later). gcsim allows this once every 1.5 s."},
+          {"text": "Energy: each Oz attack has a 67% chance to give 1 Electro particle (about 6.7 per Oz). The summoning hit, A4 and C6 give none."}
+        ],
+        "Elemental Burst": [
+          {"text": "If Fischl stays on the field, Oz appears about 1.9 s after casting; swapping out makes him appear as soon as the swap finishes. His first attack comes about 1.1 s after that."},
+          {"text": "The Burst's Oz is a new Oz: his stats lock in again when he appears."}
+        ],
+        "Ascension 4": [
+          {"text": "Only reactions from the active character's own hits count (Oz's hits don't, while Fischl is off the field): Overloaded, Electro-Charged, Lunar-Charged, Superconduct, Stellar-Conduct, Electro Swirl, Electro Crystallize, Hyperbloom, Quicken and Aggravate."},
+          {"text": "At most once every 0.5 s, with a timer per character."},
+          {"text": "Its damage uses the stats Oz locked in when he appeared. It always applies Electro (1 unit)."}
+        ],
+        "C1": [
+          {"text": "Only fires while Oz isn't on the field. The hit is Physical, counts as Normal Attack DMG and uses Fischl's stats at that moment."}
+        ],
+        "C4": [
+          {"text": "Its hit lands just before the Burst's own hit and applies strong Electro (2 units)."},
+          {"text": "The heal comes right after Oz appears, so buffs it triggers aren't locked into Oz."}
+        ],
+        "C6": [
+          {"text": "The coordinated attack fires when the active character (Fischl included) starts a Normal Attack, then every 1 s while they keep attacking. It uses the stats Oz locked in."}
+        ],
+        "Hexerei": [
+          {"text": "Any Overloaded, Electro-Charged or Lunar-Charged on an enemy counts, whoever triggers it, as long as Oz is out. Each new one restarts the 10 s."},
+          {"text": "Fischl keeps the bonus on or off the field; another party member has it only while active."},
+          {"text": "Oz, A4 and C6 use the stats locked in when Oz appeared, so Fischl's own bonus only helps them after a re-summon or a new Oz."},
+          {"text": "In gcsim the Hexerei update is on unless the slot's \"Witch's Homework done\" box is unticked (hexerei=0)."}
+        ]
+      },
+      "gaps": ["A1's Thundering Retribution (a fully charged Aimed Shot hitting Oz) isn't simulated."]
+    },
+    "Beidou": {
+      "role": "Electro sub-DPS and shielder. Her Burst adds lightning arcs to the active character's Normal and Charged hits, and her held Skill counters attacks.",
+      "gives": [
+        "Off-field Electro: while Stormbreaker is up, the active character's Normal and Charged hits release arcing lightning (at most once per second).",
+        "Shields: her held Skill shields Beidou; at C1 her Burst adds a 16% Max HP shield for the party.",
+        "C6: Electro RES −15% for nearby enemies during her Burst.",
+        "Stellar update: holding her Skill reaches full power without being hit, gives up to 16 Energy back, and at C6 in Radiance adds Cryo RES −15% and +200 EM for the active character."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Shield: 25.92% of Beidou's Max HP + 3,050 (Skill level 10), 250% absorption against Electro DMG", "who": "Beidou", "lasts": "Until she releases the Skill", "sim": "yes"},
+        {"from": "Burst", "type": "buff", "what": "DMG taken −34% (Burst level 10) and more interruption resistance", "who": "The active character", "lasts": "15 s", "sim": "no", "simNote": "gcsim doesn't simulate the DMG reduction (it rarely simulates incoming damage)."},
+        {"from": "A4", "type": "buff", "what": "Normal and Charged Attack DMG +15%; Normal and Charged ATK SPD +15%; shorter Charged Attack windup", "who": "Beidou", "lasts": "10 s", "often": "After each Tidecaller released with its maximum DMG Bonus", "needs": "Tidecaller at its maximum bonus: hit twice, a perfect counter (A1), or 2 Polaris stacks", "sim": "partly", "simNote": "The shorter Charged Attack windup isn't simulated."},
+        {"from": "Stellar", "type": "energy", "what": "+8 Energy per stack (up to +16), and Skill CD −4 s per stack", "who": "Beidou", "often": "Once every 15 s, when a held Tidecaller hits", "needs": "Witch's Revelation done", "sim": "experimental"},
+        {"from": "C1", "type": "buff", "what": "Shield: 16% of Beidou's Max HP, 250% absorption against Electro DMG", "who": "Party (protects the active character)", "lasts": "15 s", "often": "Each Burst", "sim": "yes"},
+        {"from": "C6", "type": "debuff", "what": "Electro RES −15%", "who": "Enemies near the active character", "lasts": "While Stormbreaker is active, plus 1.5 s", "sim": "yes"},
+        {"from": "C6", "type": "debuff", "what": "Cryo RES −15% (Stellar)", "who": "Enemies near the active character", "lasts": "While Stormbreaker is active, plus 1.5 s", "needs": "Witch's Revelation done; Beidou in Radiance: Stellar-Conduct (inside a Polestar Field)", "sim": "experimental"},
+        {"from": "C6", "type": "buff", "what": "Elemental Mastery +200 (Stellar)", "who": "The active character", "lasts": "While Stormbreaker is active, plus 1.5 s", "needs": "As above", "sim": "experimental"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "gcsim doesn't simulate hits taken: the DMG bonus is set by hand with skill[counter=1] or [counter=2] (one or two hits taken; 2 is the maximum and also triggers A4)."},
+          {"text": "The hit lands about 0.4 s after the press (or the release of a hold), around Beidou, and applies strong Electro (2 units). Its area grows with each hit taken."},
+          {"text": "Energy: 2 Electro particles, 3 after one hit taken, 4 at the maximum bonus."},
+          {"text": "The shield ends at the release; the CD starts then too."}
+        ],
+        "Elemental Burst": [
+          {"text": "Any party member's Normal and Charged hits release the lightning while they're on the field. Plunging Attacks don't."},
+          {"text": "Each discharge hits up to 3 enemies (5 at C2): the first enemy hit, then a jump to a random other enemy within 8 m of the last one. It can come back to an earlier enemy, never the same one twice in a row. Against a single enemy it hits once."},
+          {"text": "The lightning's damage locks in when the Burst is cast: buffs that arrive later don't change it."},
+          {"text": "Electro: each lightning hit applies 1 unit on the standard rule (the 1st hit, then every 3rd hit or once 2.5 s have passed), shared with C4's extra hits."},
+          {"text": "The initial hit applies very strong Electro (4 units)."},
+          {"text": "Neither the 15 s nor the 1 s lightning cooldown is extended by hitlag."}
+        ],
+        "Ascension 4": [
+          {"text": "With a Polaris hold, the 10 s start at the release. (The app's first version of the Stellar patch started them when the hold began; fixed.)"}
+        ],
+        "C4": [
+          {"text": "Triggered when Beidou takes damage while on the field. Each Normal Attack hit then adds a hit of 20% of her ATK as Electro (1 unit) on that enemy."},
+          {"text": "In gcsim Charged Attacks don't get the extra hit (gcsim's own note says they should).", "check": true}
+        ],
+        "C6": [
+          {"text": "The RES decrease is applied every 0.5 s, from 0.5 s after the cast, to enemies within 5 m of the active character, and lasts 1.5 s each time."},
+          {"text": "Stellar: Radiance is checked at each 0.5 s refresh; the +200 EM goes to whoever is on the field then."}
+        ],
+        "Stellar": [
+          {"text": "Holding builds 1 stack every 0.8 s, up to 2 (1.6 s). The hold delays the hit, the shield's end and the CD."},
+          {"text": "In gcsim hits taken and hold stacks don't add up: the larger of the two counts (still capped at 2).", "check": true},
+          {"text": "At 2 stacks the CD drop (8 s) is longer than the 7.5 s CD: the Skill is ready again right away."},
+          {"text": "In gcsim a held cast is written skill[hold=1] (full 1.6 s hold), or hold=<frames>; revelation=0 turns the update off."},
+          {"text": "\"Inside a Polestar Field\": in gcsim, while the active character stands in it (off-field party members follow the active character)."}
+        ]
+      },
+      "gaps": ["A1's perfect counter isn't simulated: use the maximum hit count (counter=2) instead.", "C4's trigger needs damage taken, which gcsim only simulates in fights where enemies attack."]
+    },
+    "Mona": {
+      "role": "Hydro support and burst nuker. Her Burst traps enemies in bubbles that pop into Omen, a large DMG bonus for the whole party against them.",
+      "gives": [
+        "Omen: +60% DMG (Burst level 10) for every party member's attacks on enemies whose bubble has popped, for 5 s.",
+        "Hydro application and a taunting Phantom from her Skill.",
+        "C1: +15% Hydro-related reaction DMG for whoever hits an Omen'd enemy. C4: +15% CRIT Rate for the party against Omen'd enemies.",
+        "Hexerei update: Omen lasts longer when Mona attacks, Vaporize bonuses for the party, and stronger C1, C2, C4 and C6."
+      ],
+      "effects": [
+        {"from": "Burst", "type": "debuff", "what": "Omen: DMG +60% (Burst level 10) against this enemy, including the hit that pops the bubble", "who": "Enemies whose Illusory Bubble pops (each enemy has its own Omen)", "lasts": "Omen Duration (5 s at Burst level 10)", "sim": "yes"},
+        {"from": "Hexerei", "type": "debuff", "what": "Omen lasts 2 s longer, up to 4 times per Omen", "who": "An Omen'd enemy hit by Mona's Normal or Charged Attack", "often": "At most once every 0.5 s per enemy", "needs": "Hexerei update; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "Hexerei", "type": "buff", "what": "Vaporize DMG +5% per Astral Glow stack (up to 3: +15%)", "who": "Party, except Mona", "lasts": "8 s, or until their next Vaporize uses it up", "often": "A stack each time Mona's Normal or Charged Attack hits", "needs": "Hexerei update; 2+ Hexerei characters", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Hydro DMG Bonus + 20% of her Energy Recharge", "who": "Mona", "lasts": "Always", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "Electro-Charged, Lunar-Charged, Vaporize, Hydro Swirl and Lunar-Crystallize DMG +15%; Frozen lasts 15% longer", "who": "The party member who hit (only them)", "lasts": "8 s", "often": "Each hit on an Omen'd enemy", "sim": "partly", "simNote": "The longer Frozen isn't simulated."},
+        {"from": "C1", "type": "buff", "what": "The +15% becomes +24% (160%) (Hexerei)", "who": "Off-field party members with the C1 bonus", "lasts": "As C1", "needs": "Hexerei update", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Elemental Mastery +80 (Hexerei)", "who": "Party", "lasts": "12 s", "often": "Each time Mona's Charged Attack hits", "needs": "Hexerei update", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "CRIT Rate +15%", "who": "Party, on their attacks against Omen'd enemies", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "CRIT DMG +15% (Hexerei)", "who": "Hexerei party members, on their attacks against Omen'd enemies", "needs": "Hexerei update", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Next Charged Attack DMG +60% per second of Illusory Torrent (up to +180%)", "who": "Mona", "lasts": "8 s, or until a Charged Attack hits", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Charged Attack DMG ×2 against Omen'd enemies, and C6 stacks also build while an Omen'd enemy is nearby (Hexerei)", "who": "Mona", "needs": "Hexerei update", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "The Phantom hits 4 times, about 1 s apart: the first about 1.4 s after a Tap (1.7 s after a Hold). It explodes about 5.5 s after a Tap (5.7 s after a Hold)."},
+          {"text": "Both the hits and the explosion lock in their damage when cast."},
+          {"text": "Hydro: the hits follow the standard rule (the 1st hit, then every 3rd hit or once 2.5 s have passed); the explosion always applies Hydro (1 unit)."},
+          {"text": "Energy: 3 Hydro particles (33% chance of 4), from the explosion."}
+        ],
+        "Elemental Burst": [
+          {"text": "The bubbles appear about 1.8 s after casting, on every enemy within 10 m, applying Hydro (1 unit) with no damage."},
+          {"text": "Any damage pops a bubble, except damage gcsim flags as having no impulse. gcsim pops it on the first Electro-Charged tick, which its own notes say should be the second.", "est": true},
+          {"text": "A bubble left alone pops by itself after 8 s, still applying Omen and dealing its explosion."},
+          {"text": "The explosion hits only that enemy, about one frame after the pop, applies strong Hydro (2 units), locks in its damage at the pop and gets Omen's bonus."},
+          {"text": "Omen's timer is extended by hitlag on that enemy."},
+          {"text": "In gcsim Omen's bonus (and C4's) also applies while the bubble is still up, so attacks that don't pop it get the bonus.", "check": true}
+        ],
+        "Ascension 1": [
+          {"text": "Needs an enemy within 15 m. A new Phantom every 2 s of continuous sprinting; they don't replace each other. Each explodes 2 s later (4 s into the sprint), applying Hydro (1 unit). It gives no Energy."}
+        ],
+        "Ascension 4": [
+          {"text": "Recalculated every 1 s from her Energy Recharge at that moment."}
+        ],
+        "C1": [
+          {"text": "The bonus starts just after the hit that triggers it, so that hit's own reaction doesn't get it."}
+        ],
+        "C2": [
+          {"text": "Rolled on each Normal Attack hit; the Charged Attack lands about 0.9 s later on that enemy."},
+          {"text": "Hexerei update: the first Normal Attack hit within 5 s after her Burst always triggers it, still once every 5 s."}
+        ],
+        "C4": [
+          {"text": "Also applies to Lunar-Charged and Lunar-Crystallize DMG on Omen'd enemies."}
+        ],
+        "C6": [
+          {"text": "A stack every 1 s of Illusory Torrent, up to 3. Each new stack restarts the 8 s.", "check": true},
+          {"text": "Hexerei update: stacks also build every 1 s while Mona is on the field and an enemy with Omen (or a bubble) is within 15 m. The ×2 multiplies the Charged Attack's base DMG, on top of the +180%."}
+        ],
+        "Hexerei": [
+          {"text": "The app has no in-game text for Mona's Hexerei update yet; these rows describe gcsim's code (its comments quote the C1, C2 and C4 changes).", "check": true},
+          {"text": "Astral Glow: at most one stack per 0.1 s; all stacks expire 8 s after the last one gained. The next Vaporize by any other party member uses them all."},
+          {"text": "In gcsim only Astral Glow and the Omen extension need 2+ Hexerei characters; the C1, C2, C4 and C6 changes only need Mona's update.", "check": true},
+          {"text": "C1's 160% is checked when the reaction lands: it applies if that member is off the field then.", "check": true},
+          {"text": "In gcsim the Hexerei update is on unless the slot's \"Witch's Homework done\" box is unticked (hexerei=0)."}
+        ]
+      },
+      "gaps": []
+    },
+    "Shenhe": {
+      "role": "Cryo support. Her Skill gives the party Icy Quills that add flat DMG from her ATK to Cryo hits, and her Burst field lowers enemy Cryo and Physical RES.",
+      "gives": [
+        "Icy Quill: each party member's Cryo Normal, Charged, Plunging, Skill and Burst hits deal extra flat DMG based on Shenhe's ATK (5 uses from Press, 7 from Hold).",
+        "Burst: enemies in the field lose Cryo and Physical RES (−15% at Burst level 10).",
+        "A1 / C2: the active character in her field gets +15% Cryo DMG, and at C2 +15% Cryo CRIT DMG.",
+        "A4: +15% Skill and Burst DMG for the party after a Press, or +15% Normal, Charged and Plunging DMG after a Hold."
+      ],
+      "effects": [
+        {"from": "Skill", "type": "buff", "what": "Icy Quill: Cryo Normal, Charged, Plunging, Skill and Burst DMG + (DMG Bonus × Shenhe's ATK: 82.2% of her ATK at Skill level 10). One use per enemy hit", "who": "Party (each member has their own uses)", "lasts": "10 s after Press, 15 s after Hold, or until 5 / 7 uses are spent", "often": "Each Skill", "sim": "yes"},
+        {"from": "Burst", "type": "debuff", "what": "Cryo and Physical RES − RES Decrease (15% at Burst level 10)", "who": "Enemies in the field", "lasts": "While in the field (12 s, 18 s at C2)", "sim": "yes"},
+        {"from": "A1", "type": "buff", "what": "Cryo DMG Bonus +15%", "who": "The active character in the field", "lasts": "While in the field", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Elemental Skill and Elemental Burst DMG +15%", "who": "Party", "lasts": "10 s", "often": "After a Press Skill", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "Normal, Charged and Plunging Attack DMG +15%", "who": "Party", "lasts": "15 s", "often": "After a Hold Skill", "sim": "yes"},
+        {"from": "C2", "type": "buff", "what": "Cryo CRIT DMG +15%", "who": "The active character in the field", "lasts": "While in the field (18 s at C2)", "sim": "yes"},
+        {"from": "C4", "type": "buff", "what": "Skill DMG +5% per Skyfrost Mantra stack (max 50 stacks, +250%)", "who": "Shenhe", "lasts": "Her next Skill uses up all stacks", "often": "One stack each time anyone's Icy Quill bonus triggers", "sim": "yes"},
+        {"from": "C6", "type": "buff", "what": "Icy Quill bonus on Normal and Charged Attacks doesn't use up a use", "who": "Party", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Quills go to every party member, on or off the field, the moment she casts. Her own Skill hit already uses one of hers, and gets A4's Press bonus."},
+          {"text": "The flat bonus uses Shenhe's ATK at each hit, not when she cast the Skill."},
+          {"text": "Recasting resets every member to 5 (Press) or 7 (Hold) uses and restarts the timer, even if more uses were left."},
+          {"text": "Reaction damage (Cryo Swirl, Superconduct, Stellar Swirl) doesn't use or get quills."},
+          {"text": "Cryo: Press and Hold always apply Cryo. Press applies 1 unit, Hold strong Cryo (2 units)."},
+          {"text": "Energy: Press gives 3 Cryo particles, Hold 4, once per cast. (gcsim v2.50.0 gave a Press 3 per enemy hit; this app fixes it.)"}
+        ],
+        "Elemental Burst": [
+          {"text": "The field starts about 0.8 s after casting. The cast hit lands at about 1.3 s, so it already gets the RES decrease. It always applies Cryo (1 unit)."},
+          {"text": "The field rechecks every 0.3 s. The RES decrease, A1 and C2 stay 0.6 s after leaving the field or after it ends."},
+          {"text": "DoT: 12 hits (18 at C2) in pairs about 0.5 s apart, a pair every 1.95 s, the first about 2.15 s after casting. Cryo follows the standard rule: the 1st hit, then every 3rd hit or once 2.5 s have passed."},
+          {"text": "The DoT locks in Shenhe's stats when the field starts, so A1's Cryo DMG Bonus doesn't raise it."}
+        ],
+        "Ascension 1": [
+          {"text": "Only the active character gets it, while standing in the field. Off-field party members never do."}
+        ],
+        "Ascension 4": [
+          {"text": "Every party member gets it, on or off the field. The Press and Hold bonuses are separate, so both can be up at once."}
+        ],
+        "C2": [
+          {"text": "Also adds 15% CRIT DMG to Stellar Swirl damage by a character who has the bonus."}
+        ],
+        "C4": [
+          {"text": "One stack per enemy hit, gained after the hit. The stacks are used by her next Skill's own hit."},
+          {"text": "In gcsim all stacks share one 60 s timer that each new stack restarts.", "check": true},
+          {"text": "With C6, Normal and Charged hits still give stacks even though they don't use quills."}
+        ]
+      },
+      "gaps": []
+    },
+    "Rosaria": {
+      "role": "Cryo sub-DPS and support. Her Ice Lance deals off-field Cryo DMG, and her A4 shares part of her CRIT Rate with the party.",
+      "gives": [
+        "A4: the rest of the party gets 15% of Rosaria's CRIT Rate (up to +15%) for 10 s after her Burst.",
+        "Off-field Cryo from the Ice Lance, every hit applying Cryo.",
+        "C6: −20% Physical RES on enemies hit by her Burst, for Physical teams."
+      ],
+      "effects": [
+        {"from": "A1", "type": "buff", "what": "CRIT Rate +12%", "who": "Rosaria", "lasts": "5 s", "often": "Each Skill that hits from behind", "sim": "yes"},
+        {"from": "A4", "type": "buff", "what": "CRIT Rate + 15% of Rosaria's CRIT Rate (max +15%)", "who": "Party, except Rosaria", "lasts": "10 s", "often": "Each Burst", "sim": "yes"},
+        {"from": "C1", "type": "buff", "what": "Normal Attack DMG +10% and ATK SPD +10%", "who": "Rosaria", "lasts": "4 s", "often": "Each CRIT hit", "sim": "partly", "simNote": "In gcsim, Plunging Attack CRIT hits don't trigger it."},
+        {"from": "C4", "type": "energy", "what": "+5 Energy", "who": "Rosaria", "often": "Once per Skill cast, on a CRIT hit", "sim": "yes"},
+        {"from": "C6", "type": "debuff", "what": "Physical RES −20%", "who": "Enemies hit by her Burst", "lasts": "10 s", "sim": "yes"}
+      ],
+      "hidden": {
+        "Elemental Skill": [
+          {"text": "Two hits about 0.23 s apart. Both always apply Cryo (1 unit each)."},
+          {"text": "Energy: 3 Cryo particles per cast, from the second hit."},
+          {"text": "gcsim assumes she always appears behind the enemy (the slot option nobehind=1 turns A1 off)."}
+        ],
+        "Elemental Burst": [
+          {"text": "The slash hits about 0.25 s after casting and the lance lands at about 0.93 s. The Ice Lance then hits every 2 s: 4 hits (6 with C2)."},
+          {"text": "Every Burst hit always applies Cryo (1 unit), with no element cooldown."},
+          {"text": "The Ice Lance hits lock in her stats when the lance lands."}
+        ],
+        "Ascension 1": [
+          {"text": "Starts at the Skill's first hit, so only the second hit gets the 12%. The second hit uses her stats when it lands (gcsim's TODO).", "est": true}
+        ],
+        "Ascension 4": [
+          {"text": "Locks in her CRIT Rate at the cast and doesn't update. Her own active buffs count, A1 included. It starts before the Burst's hits land."}
+        ],
+        "C1": [
+          {"text": "In gcsim it only triggers while Rosaria is on the field, so off-field Ice Lance CRITs don't count.", "check": true},
+          {"text": "The ATK SPD only speeds up her Normal Attacks."}
+        ],
+        "C4": [
+          {"text": "The first CRIT from either Skill hit counts."}
+        ],
+        "C6": [
+          {"text": "Every Burst hit, each Ice Lance hit included, reapplies it for 10 s, so it lasts until about 10 s after the last lance hit."}
+        ]
+      },
+      "gaps": []
     }
   }
 }

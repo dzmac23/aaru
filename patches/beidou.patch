@@ -10,6 +10,8 @@ What it simulates (see internal/characters/beidou/stellar.go for the details):
   - C6 (updated), in Radiance: while Stormbreaker is active, nearby opponents' Cryo RES -15% and
     the active character's EM +200.
   - A new skill param, hold (before this, gcsim refused skill[hold=1] for Beidou).
+A4 with a hold: its 10 s start when the held skill is released ("after unleashing"), not when the
+hold begins (found while writing the app's Library page).
 revelation=0 in her params turns it all off (as for Yae Miko). Checked: with revelation=0 every
 result is identical to gcsim v2.50.0 (20 fixed fights, C0 and C6, skill[counter=2]).
 
@@ -89,10 +91,10 @@ index 78ffd43..322c4e6 100644
        - name: E-Base
          shape: Circle
 diff --git a/internal/characters/beidou/skill.go b/internal/characters/beidou/skill.go
-index d960b10..68ab3ef 100644
+index d960b10..6b5b325 100644
 --- a/internal/characters/beidou/skill.go
 +++ b/internal/characters/beidou/skill.go
-@@ -34,6 +34,11 @@ func init() {
+@@ -34,9 +34,19 @@ func init() {
  func (c *char) Skill(p map[string]int) (action.Info, error) {
  	// 0 for base dmg, 1 for 1x bonus, 2 for max bonus
  	counter := p["counter"]
@@ -103,8 +105,17 @@ index d960b10..68ab3ef 100644
 +	}
  	if counter >= 2 {
  		counter = 2
- 		c.a4()
-@@ -60,9 +65,10 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+-		c.a4()
++		// kairi: A4 lasts 10 s "after unleashing" the skill, so a hold starts it on release.
++		if hold > 0 {
++			c.QueueCharTask(c.a4, hold)
++		} else {
++			c.a4()
++		}
+ 	}
+ 
+ 	ai := info.AttackInfo{
+@@ -60,9 +70,10 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
  	c.Core.QueueAttack(
  		ai,
  		combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, skillRadius[counter]),
@@ -117,7 +128,7 @@ index d960b10..68ab3ef 100644
  	)
  
  	// add shield
-@@ -74,15 +80,15 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+@@ -74,15 +85,15 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
  		Name:       "Tidecaller (Shield)",
  		HP:         shieldPer[c.TalentLvlSkill()]*c.MaxHP() + shieldBase[c.TalentLvlSkill()],
  		Ele:        attributes.Electro,
@@ -138,19 +149,6 @@ index d960b10..68ab3ef 100644
  		State:           action.SkillState,
  	}, nil
  }
-diff --git a/internal/characters/beidou/zz_beidou.dm.go b/internal/characters/beidou/zz_beidou.dm.go
-index 19ada5e..25b79e7 100644
---- a/internal/characters/beidou/zz_beidou.dm.go
-+++ b/internal/characters/beidou/zz_beidou.dm.go
-@@ -15,7 +15,7 @@ import (
- func init() {
- 	core.RegisterCharFunc(keys.Beidou, NewChar)
- 	paramsFor := map[action.Action][]string{
--		action.ActionSkill: {"counter"},
-+		action.ActionSkill: {"counter", "hold"},
- 	}
- 	validation.RegisterCharParamValidationFunc(keys.Beidou, func(a action.Action, keys []string) error {
- 		valid, ok := paramsFor[a]
 diff --git a/internal/characters/beidou/stellar.go b/internal/characters/beidou/stellar.go
 new file mode 100644
 index 0000000..5177cb1
@@ -234,3 +232,16 @@ index 0000000..5177cb1
 +		},
 +	})
 +}
+diff --git a/internal/characters/beidou/zz_beidou.dm.go b/internal/characters/beidou/zz_beidou.dm.go
+index 19ada5e..25b79e7 100644
+--- a/internal/characters/beidou/zz_beidou.dm.go
++++ b/internal/characters/beidou/zz_beidou.dm.go
+@@ -15,7 +15,7 @@ import (
+ func init() {
+ 	core.RegisterCharFunc(keys.Beidou, NewChar)
+ 	paramsFor := map[action.Action][]string{
+-		action.ActionSkill: {"counter"},
++		action.ActionSkill: {"counter", "hold"},
+ 	}
+ 	validation.RegisterCharParamValidationFunc(keys.Beidou, func(a action.Action, keys []string) error {
+ 		valid, ok := paramsFor[a]
