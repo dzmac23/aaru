@@ -62,6 +62,8 @@ Zibai: Fill = !while .{key}.radiance > 0 && .{key}.radiance < 70 { {key} attack;
 Mualani: Fill = !while .{key}.nightsoul.state && .{key}.momentum < 3 { {key} walk; }
 # Mizuki: stay in Dreamdrifter until it ends (her skill only attacks while she's on the field).
 Yumemizuki Mizuki: Fill = !while .{key}.status.dreamdrifter-state > 0 { wait(6); }
+# Varesa: sQ is the short Burst after a plunge, as KQM writes it (gcsim makes a Burst right after her plunge Volcanic Kablam itself).
+Varesa: sQ = burst
 # Earlier names, still understood.
 Kinich: L = !while .{key}.nightsoul.state && .{key}.nightsoul.points < 20 { {key} attack; }
 Mualani: M = !while .{key}.nightsoul.state && .{key}.momentum < 3 { {key} walk; }
@@ -215,6 +217,9 @@ Mualani: M = !while .{key}.nightsoul.state && .{key}.momentum < 3 { {key} walk; 
 /** Earlier built-in tables, so a saved copy that was never edited is upgraded automatically. */
 // The table before Aim and the special characters were added (it ended at "W = walk").
 const BEFORE_SPECIAL_CHARACTERS = SPECIAL_CHARACTERS_TABLE.slice(0, SPECIAL_CHARACTERS_TABLE.indexOf('Aim = aim'));
+const VARESA_SQ =
+  '# Varesa: sQ is the short Burst after a plunge, as KQM writes it (gcsim makes a Burst right after her plunge Volcanic Kablam itself).\n' + 'Varesa: sQ = burst\n';
+
 export const OLD_DEFAULT_TOKEN_TABLES = [
   BEFORE_SPECIAL_CHARACTERS.replace('W = walk\n', ''),
   BEFORE_SPECIAL_CHARACTERS,
@@ -223,7 +228,9 @@ export const OLD_DEFAULT_TOKEN_TABLES = [
   FILL_TABLE,
   FINISHER_TABLE,
   // Before Mizuki's Fill (with Mavuika's Dx).
-  DEFAULT_TOKEN_TABLE.replace('# Mizuki: stay in Dreamdrifter until it ends (her skill only attacks while she\'s on the field).\n' + 'Yumemizuki Mizuki: Fill = !while .{key}.status.dreamdrifter-state > 0 { wait(6); }\n', ''),
+  DEFAULT_TOKEN_TABLE.replace(VARESA_SQ, '').replace('# Mizuki: stay in Dreamdrifter until it ends (her skill only attacks while she\'s on the field).\n' + 'Yumemizuki Mizuki: Fill = !while .{key}.status.dreamdrifter-state > 0 { wait(6); }\n', ''),
+  // Before Varesa's sQ.
+  DEFAULT_TOKEN_TABLE.replace(VARESA_SQ, ''),
 ];
 
 export type TokenTable = {

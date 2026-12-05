@@ -178,6 +178,16 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
       } else if (!ok) {
         if (key === 'kaedeharakazuha' && a === 'low_plunge' && afterSkill) add('stop', `Kazuha's plunge after his skill must be a high plunge: use P, not lP (gcsim stops the run).`);
         else if (key === 'chiori' && a === 'low_plunge') add('stop', `Chiori can only low plunge right after a hold skill (hE lP); gcsim stops the run otherwise.`);
+        else if (key === 'varesa')
+          add(
+            'stop',
+            a === 'low_plunge'
+              ? `Varesa's plunge after her Charged Attack is a high plunge: use C P, not C lP (a low plunge needs Xianyun). gcsim stops the run.`
+              : `Varesa plunges straight after her Charged Attack, which leaps her into the air: put C right before P (for example Varesa E N1 C P). Otherwise a plunge needs Xianyun's burst. gcsim stops the run.`,
+          );
+        else if (key === 'alhaitham' || key === 'chiori') add('stop', `${name} can only low plunge right after a hold skill (hE lP); otherwise a plunge needs Xianyun's burst. gcsim stops the run.`);
+        else if (['ifa', 'chasca', 'wanderer'].includes(key)) add('stop', `${name} can low plunge right after their skill (E lP); otherwise a plunge needs Xianyun's burst. gcsim stops the run.`);
+        else if (key === 'gaming' || key === 'kaedeharakazuha') add('stop', `${name} can plunge right after their skill (E P); otherwise a plunge needs Xianyun's burst. gcsim stops the run.`);
         else add('stop', `${name} can only plunge while airborne, which needs Xianyun's burst (then J P) — and there's no Xianyun in this team. gcsim stops the run.`);
       }
     }
