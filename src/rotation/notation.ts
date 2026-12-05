@@ -10,7 +10,9 @@
 //   hE(1.5s)                     hold for 1.5 seconds (characters whose hold has a length)
 //   hE(60), C(beams=2)           gcsim options in brackets: a lone number sets the one option the
 //                                code already has (hE = skill[hold=1], so hE(60) = skill[hold=60])
-//   Fill                         a code that stands for a whole gcsim statement (Kinich, Zibai, Mualani)
+//   Fill                         a code that stands for a whole gcsim statement (Kinich, Zibai, Mualani, Mizuki)
+//   Fill(3s), Fill(2h)           Fill for at most 3 seconds; Mizuki: until her 2nd Dreamdrifter hit
+//   Wait(2s)                     stay on the character for 2 seconds doing nothing (anyone)
 //   attack:3, skill[hold=1]      gcsim actions, passed through unchanged
 //   Q?          only if ready (skill and burst only); otherwise skip it
 //   Q/E, Q/N3   "/" means otherwise: burst if ready, otherwise skill (or three attacks)
@@ -149,7 +151,7 @@ const actionText = (action: string, params: Record<string, number>, count: numbe
 
 /** Applies "(60)", "(1.5s)" or "(beams=2,hold=1)" to an action from the table. */
 function withOptions(action: string, options: string, code: string, codes: Map<string, string>): { action?: string; error?: string } {
-  if (action.startsWith('!')) return { error: `"${code}" stands for a whole gcsim statement, so it can't take options.` };
+  if (action.startsWith('!')) return fillLimit(action, options, code);
   const parsed = parseAction(action);
   const params = { ...parsed.params };
   for (const part of options.split(',').map((x) => x.trim()).filter(Boolean)) {
@@ -170,6 +172,47 @@ function withOptions(action: string, options: string, code: string, codes: Map<s
     }
   }
   return { action: actionText(parsed.action, params, parsed.count) };
+}
+
+/** A Fill loop as written in the table: "!while CONDITION { BODY }". */
+const FILL_LOOP = /^!while (.+?) \{ (.+) \}$/;
+/** Fills that can also stop after a number of hits, and the gcsim field that counts them (patches/fixes.patch). */
+const FILL_HITS: { match: RegExp; field: string }[] = [{ match: /dreamdrifter-state/, field: 'hits' }];
+
+/**
+ * Fill with a limit: Fill(3s) keeps going for at most 3 seconds, Fill(2h) (Mizuki) until her 2nd
+ * Dreamdrifter attack. Either way it also stops when Fill would. The time counts from where Fill
+ * starts; frames come from gcsim's clock, f().
+ */
+function fillLimit(action: string, options: string, code: string): { action?: string; error?: string } {
+  const loop = action.match(FILL_LOOP);
+  if (!loop || !/^fill$/i.test(code)) return { error: `"${code}" stands for a whole gcsim statement, so it can't take options.` };
+  const [, condition, body] = loop;
+  const hits = FILL_HITS.find((h) => h.match.test(condition));
+  const howTo = hits ? `write ${code}(3s) for at most 3 seconds, or ${code}(2h) for 2 hits` : `write ${code}(3s) for at most 3 seconds`;
+  const opt = options.trim().match(/^(\d+(?:\.\d+)?)\s*([sh])$/i);
+  if (!opt) return { error: `"${code}(${options})": ${howTo}.` };
+  const n = Number(opt[1]);
+  if (opt[2].toLowerCase() === 'h') {
+    if (!hits) return { error: `"${code}(${options})": only Mizuki's Fill counts hits; ${howTo}.` };
+    if (!Number.isInteger(n) || n < 1) return { error: `"${code}(${options})": hits are whole numbers from 1, like ${code}(2h).` };
+    return { action: `!while ${condition} && .{key}.${hits.field} < ${n} { ${body} }` };
+  }
+  const frames = Math.round(n * 60);
+  if (frames < 1) return { error: `"${code}(${options})" is too short.` };
+  return { action: `!{ let fill_end = f() + ${frames}; while ${condition} && f() < fill_end { ${body} } }` };
+}
+
+/** Wait(2s): stay on the character for 2 seconds doing nothing (a lone number is frames, like hE(60)). */
+function waitFrames(token: string): { frames?: number; error?: string } | undefined {
+  const m = token.match(/^wait(?:\((.*)\))?$/i);
+  if (!m) return undefined;
+  const opt = (m[1] ?? '').trim();
+  const sec = opt.match(/^(\d+(?:\.\d+)?)\s*s$/i);
+  const frames = sec ? Math.round(Number(sec[1]) * 60) : /^\d+$/.test(opt) ? Number(opt) : undefined;
+  if (frames === undefined) return { error: `"${token}": write Wait(2s) to stay on the character for 2 seconds.` };
+  if (frames < 1) return { error: `"${token}" is too short.` };
+  return { frames };
 }
 
 /**
@@ -200,6 +243,8 @@ export function translateCodes(token: string, codes: Map<string, string>): { act
     const p = parseAction(token);
     return { actions: [token], moves: [{ ...p, code: token }] };
   };
+  const wait = waitFrames(token);
+  if (wait) return wait.error ? { error: wait.error } : { actions: [`!wait(${wait.frames});`], moves: [{ action: 'wait', params: { frames: wait.frames! }, count: 1, code: 'Wait' }] };
   if (isGcsimSyntax(token)) return passThrough();
   const lower = token.toLowerCase();
   const sorted = [...codes.keys()].sort((a, b) => b.length - a.length);
@@ -230,7 +275,8 @@ export function translateCodes(token: string, codes: Map<string, string>): { act
     if (action.startsWith('!')) {
       if (count > 1) return { error: `"${written}${digits}": "${written}" already repeats until it's done, so it can't take a number.` };
       actions.push(action);
-      moves.push({ action: 'statement', params: {}, count: 1, code: written });
+      const hits = options?.[1].match(/^\s*(\d+)\s*h\s*$/i)?.[1];
+      moves.push({ action: 'statement', params: options ? { limit: 1, ...(hits ? { hits: Number(hits) } : {}) } : {}, count: 1, code: written });
       continue;
     }
     const parsed = parseAction(action);
@@ -387,8 +433,8 @@ function translateTurn(
     }
     plain.forEach((a, j) => {
       // Kinich, Zibai: attack until the bar is full before each skill (does nothing otherwise).
-      // Not straight after Fill, which already filled it.
-      if (topUp && /^skill\b/.test(a) && !plain[j - 1]?.startsWith('!')) {
+      // Not straight after Fill, which already filled it (a Fill with a time limit may not have).
+      if (topUp && /^skill\b/.test(a) && !plain[j - 1]?.startsWith('!while ')) {
         topUps.push(statements.length);
         statements.push(`while ${topUp.condition(key)} { ${key} attack; }`);
       }

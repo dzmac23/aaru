@@ -115,6 +115,11 @@ describe('special characters', () => {
     expect(check('Mizuki E Fill N3', team)).toEqual([]);
     expect(levels(check('Mizuki Fill', team))).toEqual(['tip']);
     expect(levels(check('Mizuki E N3', team))).toEqual(['wait']);
+    // After Fill(2s) she may still be in Dreamdrifter: no warning either way.
+    expect(check('Mizuki E Fill(2s) N3', team)).toEqual([]);
+    expect(check('Mizuki E Fill(7h) > Bennett E', team)).toEqual([]);
+    expect(check('Mizuki E Wait(1s) Q', team)).toEqual([]);
+    expect(levels(check('Mizuki E Fill(20h)', team))).toEqual(['tip']);
   });
 
   it('warns when Chasca swaps out mid-ride (gcsim waits), not when she ends it first', () => {
@@ -185,6 +190,28 @@ describe('shorthand: options and statement codes', () => {
       'yumemizukimizuki skill, burst;',
       'while .yumemizukimizuki.status.dreamdrifter-state > 0 { wait(6); }',
     ]);
+    // Fill with a limit: at most so many seconds (any Fill), or so many hits (Mizuki).
+    const mizuki = ['Yumemizuki Mizuki', 'Bennett'];
+    expect(turn('Mizuki E Fill(3s)', mizuki).statements?.[1]).toBe(
+      '{ let fill_end = f() + 180; while .yumemizukimizuki.status.dreamdrifter-state > 0 && f() < fill_end { wait(6); } }',
+    );
+    expect(turn('Mizuki E fill(2H)', mizuki).statements?.[1]).toBe(
+      'while .yumemizukimizuki.status.dreamdrifter-state > 0 && .yumemizukimizuki.hits < 2 { wait(6); }',
+    );
+    expect(turn('Mualani E Fill(1.5s) N', ['Mualani']).statements?.[1]).toBe(
+      '{ let fill_end = f() + 90; while .mualani.nightsoul.state && .mualani.momentum < 3 && f() < fill_end { mualani walk; } }',
+    );
+    expect(turn('Mualani E Fill(2h)', ['Mualani']).error).toMatch(/only Mizuki's Fill counts hits/);
+    expect(turn('Mizuki E Fill(1.5h)', mizuki).error).toMatch(/whole numbers/);
+    expect(turn('Mizuki E Fill(fast)', mizuki).error).toMatch(/Fill\(3s\) for at most 3 seconds, or Fill\(2h\) for 2 hits/);
+    // After a Fill with a time limit Kinich's bar may not be full, so the top-up stays.
+    expect(turn('Kinich E Fill(1s) E', ['Kinich']).statements?.slice(-2)[0]).toBe('while .kinich.nightsoul.state && .kinich.nightsoul.points < 20 { kinich attack; }');
+    // Wait: anyone, in seconds (or frames).
+    expect(turn('Bennett Q Wait(1s) E', ['Bennett']).statements).toEqual(['bennett burst;', 'wait(60);', 'bennett skill;']);
+    expect(turn('Bennett wait(0.5s)', ['Bennett']).statements).toEqual(['wait(30);']);
+    expect(turn('Bennett Wait(45)', ['Bennett']).statements).toEqual(['wait(45);']);
+    expect(turn('Bennett Wait', ['Bennett']).error).toMatch(/write Wait\(2s\)/);
+    expect(turn('Bennett Wait(0s)', ['Bennett']).error).toMatch(/too short/);
     expect(turn('Kinich Fill2', ['Kinich']).error).toMatch(/already repeats until it's done/);
     expect(turn('Kirara sE', ['Kirara']).statements).toEqual(['kirara skill[short_hold=1];']);
     expect(turn('Neuvillette sC', ['Neuvillette']).statements).toEqual(['neuvillette charge[short=1];']);

@@ -127,6 +127,8 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
   // Not set yet means "not in that state": every character starts a turn after a swap in no state.
   const flag = (f: string) => (state.flags.has(f) ? state.flags.get(f) : false);
   const set = (f: string, v: boolean) => state.flags.set(f, move.conditional ? null : v);
+  // What Fill leads to; a Fill with a limit, Fill(3s), may stop before it gets there.
+  const afterFill = (f: string, v: boolean) => state.flags.set(f, move.conditional || move.params.limit ? null : v);
   const a = move.action;
   const isSkill = a === 'skill';
   const held = isSkill && (move.params.hold ?? 0) > 0;
@@ -227,7 +229,7 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
         }
       } else if (isFill(move)) {
         if (flag('grapple') === false) add('tip', `Fill only works while Kinich is grappling (after his E); here it does nothing.`);
-        set('full', true);
+        afterFill('full', true);
       } else if ((a === 'charge' || PLUNGES.has(a)) && flag('grapple') === true && !move.conditional) {
         add('stop', `No Charged Attack or plunge while Kinich is grappling: gcsim stops the run.`);
       }
@@ -239,7 +241,7 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
         set('stacks', false);
       } else if (isFill(move)) {
         if (flag('surf') === false) add('tip', `Fill only works while Mualani is surfing (after her E); here it does nothing.`);
-        set('stacks', true);
+        afterFill('stacks', true);
       } else if (a === 'attack' && flag('surf') === true) {
         if (flag('stacks') === false && !move.conditional) add('tip', `This bite has fewer than 3 stacks (a weak bite). Put Fill before it to surf until 3 stacks for the Surging Bite (E Fill N).`);
         set('stacks', false);
@@ -287,7 +289,9 @@ function applyMove(ctx: Ctx, state: State, move: Move) {
       if (isSkill) set('dd', flag('dd') === true ? false : true);
       else if (isFill(move)) {
         if (flag('dd') === false) add('tip', `Fill only works while Mizuki is in Dreamdrifter (after her E); here it does nothing.`);
-        set('dd', false);
+        const hits = move.params.hits;
+        if (hits > 14) add('tip', `Dreamdrifter lasts about 7 hits, or up to 14 when both of Mizuki's Swirl extensions happen, so it ends before ${hits} hits.`);
+        afterFill('dd', false);
       } else if (['attack', 'charge', 'jump', 'aim'].includes(a) && flag('dd') === true && !move.conditional) add('wait', `During Dreamdrifter, Mizuki can only dash, walk, burst or cancel with E; this move makes gcsim wait until Dreamdrifter ends.`);
       break;
     case 'xianyun':

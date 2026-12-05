@@ -181,17 +181,60 @@ index d208f03..3436a48 100644
  	c.QueueCharTask(func() {
  		c.c6RevelationUpdate()
 diff --git a/internal/characters/mizuki/mizuki.go b/internal/characters/mizuki/mizuki.go
-index 9977863..c278e85 100644
+index 9977863..ec8c100 100644
 --- a/internal/characters/mizuki/mizuki.go
 +++ b/internal/characters/mizuki/mizuki.go
-@@ -25,6 +25,7 @@ type char struct {
+@@ -25,7 +25,9 @@ type char struct {
  	c6Buff                          []float64
  	c6revelationBuff                []float64
  	revelation                      bool
 +	revelationBuffSrc               int // kairi: the Dreamdrifter state the Stellar bonus was readied in
  	revelationBuff                  []float64
++	cloudHits                       int // kairi: Dreamdrifter's continuous attacks so far, for the app's Fill(7h)
  }
  
+ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+@@ -83,6 +85,20 @@ func (c *char) lowestHPChar() int {
+ 	return lowestIdx
+ }
+ 
++// kairi: .yumemizukimizuki.hits is how many continuous attacks the current Dreamdrifter has sent
++// out (0 outside Dreamdrifter). The app's Fill(7h) stays on Mizuki until the 7th one.
++func (c *char) Condition(fields []string) (any, error) {
++	switch fields[0] {
++	case "hits":
++		if c.StatusIsActive(dreamDrifterStateKey) {
++			return c.cloudHits, nil
++		}
++		return 0, nil
++	default:
++		return c.Character.Condition(fields)
++	}
++}
++
+ func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
+ 	if !c.StatusIsActive(dreamDrifterStateKey) {
+ 		return c.Character.ActionReady(a, p)
+diff --git a/internal/characters/mizuki/skill.go b/internal/characters/mizuki/skill.go
+index f74d3a5..f7b9984 100644
+--- a/internal/characters/mizuki/skill.go
++++ b/internal/characters/mizuki/skill.go
+@@ -202,6 +202,7 @@ func (c *char) startCloudAttacks() {
+ 
+ 	// First cloud is launched at approximately 20f after skill activation.
+ 	c.cloudSrc = c.Core.F
++	c.cloudHits = 0 // kairi
+ 	c.cloudTask(c.cloudSrc, cloudFirstHit)
+ 	c.revelationShareEM(c.cloudSrc)
+ }
+@@ -255,6 +256,7 @@ func (c *char) cloudTask(src, hitmark int) {
+ 			c.cloudTravel,
+ 			c.particleCB,
+ 		)
++		c.cloudHits++ // kairi
+ 		c.cloudTask(src, cloudHitInterval)
+ 	}, hitmark)
+ }
 diff --git a/internal/characters/mizuki/stellar.go b/internal/characters/mizuki/stellar.go
 index 96cc3ec..7c3e380 100644
 --- a/internal/characters/mizuki/stellar.go
