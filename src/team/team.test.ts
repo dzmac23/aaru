@@ -151,4 +151,14 @@ describe('repairing saved or imported team data', () => {
     expect(cleanTeam([1, 2, 3])).toBeUndefined();
     expect(cleanTeam([{}, null, 'x', { character: 'Skirk' }])!.map((s) => s.character)).toEqual([null, null, null, 'Skirk']);
   });
+
+  it('warns, without blocking, when a level 80+ character has no artifact set (easy to miss: set bonuses are not on the character screen)', async () => {
+    const data = await loadGameData();
+    const t = placeholderTeam(data);
+    t[0] = { ...t[0], sets: { mode: 'none' } };
+    const warning = checkTeam(t, data).find((p) => p.slot === 0 && /no artifact set/.test(p.message));
+    expect(warning?.blocking).toBe(false);
+    t[0] = { ...t[0], level: '70' };
+    expect(checkTeam(t, data).some((p) => /no artifact set/.test(p.message))).toBe(false);
+  });
 });
