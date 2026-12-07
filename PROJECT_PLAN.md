@@ -76,21 +76,21 @@ These were reached in planning or along the way and stand unless the owner says 
 | `data/characters.json` | 129 playable characters (seven Traveler elements as separate entries): element, weapon, rarity, ascension stat, stats at every level, gcsim key, C3/C5 talents, `gcsim_patch` for patched ones | `scripts/export_game_data.js` (genshin-db) |
 | `data/weapons.json` | 246 weapons of 3★ and up: stats at every level, passive template with R1–R5 values, gcsim key | same |
 | `data/artifact_sets.json` | 63 sets: 2- and 4-piece text, gcsim key | same |
-| `data/talents.json` | 2,726 parsed talent rows (scaling per level) | `scripts/parse.py` |
 | `data/library.json` | The Library's game text and each talent's scaling exactly as the game stores it | `scripts/export_library_text.mjs` |
 | `data/library_details.json` | Hand-written Library details: At a glance, What the game doesn't tell you, All effects in one place | by hand, checked against gcsim |
 | `data/library_updates.json` | Hexerei and Stellar update texts (not in the open data yet) | by hand, from the game |
 | `data/special_mechanics.json`, `data/gcsim_rules.json` | Special characters' notes and codes; combo lengths and Charged Attack rules | by hand; `scripts/export_character_rules.mjs` |
 | `data/team_mechanics.json` | Who enables Stellar and Lunar reactions, who counts as Hexerei or Moonsign | `scripts/export_team_mechanics.mjs` |
 | `data/enemies.json` | gcsim's 462 enemies with real resistances | `scripts/export_enemies.mjs` |
-| `data/level_multipliers.json`, `data/reactions.json`, `data/gcsim_keys.json` | Reaction level multipliers, reaction coefficients, name → gcsim key | prototype scripts |
+| `data/gcsim_keys.json` | Name → gcsim key for characters, weapons and sets | `scripts/keymap.py` |
 | `public/benchmarks.json` | Current Abyss and Stygian boss HP | `scripts/fetch_benchmarks.mjs`, daily |
-| `data/buffs.json` | 1,023 machine-read buff rows (+225 unparsed) | prototype scripts |
 
-`data/buffs.json` isn't used by the app. Its character rows are replaced by the Library's
-hand-checked effects lists (correct for every reviewed character); its weapon and set rows would
-need a review before any feature uses them. A full audit was considered and put off, since it
-would change nothing the app shows.
+Removed in December 2026 because nothing used them (they're in the git history if ever needed):
+`data/buffs.json` (1,023 machine-read buff rows, with known errors; the Library's hand-checked
+effects lists replace its character rows), `data/talents.json` (parsed talent scaling; the Library
+reads the game's own scaling from `library.json`), and `data/level_multipliers.json` and
+`data/reactions.json` (for the dropped sheet mode; gcsim has its own). The prototype scripts can
+still recreate the first two.
 
 When the game updates, regenerate the data from a newer genshin-db with the scripts (see
 `scripts/README.md`) and bump the gcsim tag.

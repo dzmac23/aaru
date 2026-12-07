@@ -13,7 +13,7 @@
 
 ## Data pipeline (prototype)
 
-These scripts produced the game data in `data/`. They were written as one-off tools during prototyping, so they use flat relative paths (for example `raw.json` in the working directory, `../raw.json` from the Node scripts) and should be tidied into a proper pipeline (one command, paths under `data/`) before being relied on. The logic is the valuable part.
+These scripts produced the game data in `data/` (`characters.json`, `weapons.json`, `artifact_sets.json`, `gcsim_keys.json`). Some of their outputs (`talents.json`, `buffs.json`) were removed from `data/` because the app doesn't use them; the scripts still write them in their working folder. They were written as one-off tools during prototyping, so they use flat relative paths (for example `raw.json` in the working directory, `../raw.json` from the Node scripts) and should be tidied into a proper pipeline (one command, paths under `data/`) before being relied on. The logic is the valuable part.
 
 ## Order of operations
 
@@ -22,7 +22,7 @@ These scripts produced the game data in `data/`. They were written as one-off to
 3. `export_buff_text.js` exports weapon passive templates with R1 to R5 values, artifact set texts, and every character passive and constellation text to `buffsrc.json`.
 4. `bparse.py` is the text parser that turns descriptions into buff rows (stat, attack-type filter, element filter, target, basis stat, values, stacks, default always-on). `blib.py` runs it over everything and writes `lib_auto.json` plus a review list of texts it could not convert.
 5. `manual.py` holds hand-checked overrides keyed by (owner, item) and the talent-scaled team buffs (Bennett Q, Sara E, Furina Q, Shenhe E and so on). Manual rows replace auto rows for the same item.
-6. `final_lib.py` merges auto rows, manual rows and talent buffs, maps every C3/C5 constellation to the talent it boosts, and writes `lib_final.json` (published as `data/buffs.json`, which the app doesn't use: for characters, the Library's hand-checked effects lists in `data/library_details.json` replace it).
+6. `final_lib.py` merges auto rows, manual rows and talent buffs, maps every C3/C5 constellation to the talent it boosts, and writes `lib_final.json` (published as `data/buffs.json`; removed from `data/`, since the app doesn't use it: for characters, the Library's hand-checked effects lists in `data/library_details.json` replace it).
 7. `keymap.py` maps names to gcsim keys using gcsim's `pkg/shortcut/*.dm.go` alias tables (gcsim source must be downloaded first). Published as `data/gcsim_keys.json`.
 
 ## Library text

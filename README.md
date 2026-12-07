@@ -60,7 +60,6 @@ Your data stays on each device; nothing is uploaded. After the first visit the a
 - `?` on a move that a later move depends on can make gcsim stop (for example `Kazuha tE? P`: if the skill is skipped, Kazuha isn't airborne for the plunge). gcsim's message says so.
 - Known gcsim quirks the live checks point out: Kinich's held cannon fires 18 frames faster than the game (gcsim declares the correction but never uses it), so write a plain `E` for the cannon; Lyney's `c2_stacks` option only takes effect above 3; Sandrone's passive compares Decoding Power at the wrong scale; Zibai's wait for Radiance is labelled "InsufficientStamina" in gcsim's logs.
 - The live checks follow each character through the rotation but can't know everything (energy, cooldowns, stacks): after a `?` or `|` move, or a `!` line, they stop guessing until the next swap.
-- `data/buffs.json` (machine-read buffs from game text) isn't used by the app. For characters, the Library's hand-checked **All effects in one place** replaces it; its rows have known errors (wrong targets, stats and always-on flags), so don't rely on it.
 - Library details (At a glance, What the game doesn't tell you, All effects) exist for 37 characters so far; other characters show the game text only.
 
 ### What's next

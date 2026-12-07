@@ -48,7 +48,8 @@ Legend: ✔ done · ◐ in progress · ☐ planned
 - ✔ gcsim bugs found during the review fixed (`patches/fixes.patch`, plus Linnea's and Beidou's patches)
 - ☐ Library pages for the characters below level 70
 - ✔ Docs brought up to date: README, PROJECT_PLAN (rewritten for the app as it is), this roadmap, scripts and reference notes
-- ⏸ **Buff-list audit**, put off: `data/buffs.json` turned out not to be used by the app (the Team check reads `data/team_mechanics.json`), and the Library's effects lists already replace its character rows. Worth doing only if a feature needs the weapon and set rows
+- ✔ Clean-up: unused data files removed (`buffs.json`, `talents.json`, `level_multipliers.json`, `reactions.json`)
+- ✖ **Buff-list audit**, dropped: `data/buffs.json` turned out not to be used by the app (the Team check reads `data/team_mechanics.json`), and the Library's effects lists replace its character rows; the file was removed (it's in the git history)
 
 ### Ongoing track: game coverage
 *Every phase · PRs 22–25, 35, 42, 45, 67 and each gcsim fix*
