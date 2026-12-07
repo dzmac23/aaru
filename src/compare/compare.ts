@@ -7,16 +7,16 @@
 // including pasted configs and runs imported from someone else.
 
 import type { RunRecord } from '../history/model';
-import { characterName, summarize, type GcsimResult, type ResultsView } from '../results/summarize';
-import { formatLevel } from '../team/level';
+import { summarize, type GcsimResult, type ResultsView } from '../results/summarize';
+import { levelToGcsim as formatLevel } from '../team/level';
 import { ARTIFACT_STATS, TOTAL_STATS, type Slot } from '../team/model';
 import { rotationBoxes, rotationName } from '../rotation/notation';
 
 /** Scenario A compared with Scenario B. */
-export type Verdict = 'a-better' | 'a-worse' | 'too-close';
+type Verdict = 'a-better' | 'a-worse' | 'too-close';
 
 /** A real difference this big (as a share of B) is "clearly" better or worse. */
-export const CLEAR_DIFFERENCE = 0.05;
+const CLEAR_DIFFERENCE = 0.05;
 
 export type DpsComparison = {
   /** What is compared: team DPS (higher is better), or time to kill in seconds (lower is better). */
@@ -109,7 +109,7 @@ export function formatMetric(d: DpsComparison, n: number): string {
 }
 
 /** Fight settings that differ between the runs, as plain sentences. */
-export function fairnessCheck(a: RunRecord, b: RunRecord, enemyName: (key: string) => string = (k) => k): string[] {
+function fairnessCheck(a: RunRecord, b: RunRecord, enemyName: (key: string) => string = (k) => k): string[] {
   const sa = a.result as Settings;
   const sb = b.result as Settings;
   const out: string[] = [];
@@ -192,7 +192,7 @@ function configChanges(a: string, b: string): string[] {
 }
 
 /** What differs between the two runs' inputs. */
-export function inputChanges(a: RunRecord, b: RunRecord): string[] {
+function inputChanges(a: RunRecord, b: RunRecord): string[] {
   const out: string[] = [];
   if (a.team && b.team) {
     for (let i = 0; i < 4; i++) {
@@ -306,4 +306,3 @@ export function verdictText(d: DpsComparison): string {
   return `Scenario A was ${how} than Scenario B by ${amount}`;
 }
 
-export { characterName };

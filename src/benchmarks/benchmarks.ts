@@ -10,8 +10,8 @@
 // gcsim's DPS is a best case (no dodging, immune phases or chasing the boss), so real clears need
 // headroom: by default the app asks for 25% more than the bare HP ÷ time.
 
-export type Recommendation = { kind: 'element' | 'mechanic'; name: string };
-export type Boss = {
+type Recommendation = { kind: 'element' | 'mechanic'; name: string };
+type Boss = {
   name: string;
   title: string;
   fearless: number;
@@ -21,13 +21,13 @@ export type Boss = {
   mechanics: string[];
 };
 export type StygianSeason = { id: number; version: string; bosses: Boss[] };
-export type AbyssHalf = { chamber: number; half: number; level: number; hp: number; enemies: string[] };
+type AbyssHalf = { chamber: number; half: number; level: number; hp: number; enemies: string[] };
 export type AbyssCycle = { id: number; version: string; open: string; close: string; blessing: { name: string; text: string }; secondsFor3Stars: number; halves: AbyssHalf[] };
 export type Benchmarks = { updated: string; source: string; liveVersion: string; abyss: AbyssCycle[]; stygian: StygianSeason[] };
 
 export const HEADROOM = 0.25;
-export const STYGIAN_SECONDS = 120;
-export const DIRE_FAST_SECONDS = 180;
+const STYGIAN_SECONDS = 120;
+const DIRE_FAST_SECONDS = 180;
 
 /** DPS that counts: the team's DPS, or with headroom, the DPS once 25% is set aside. */
 export const usable = (dps: number, headroom: boolean) => (headroom ? dps / (1 + HEADROOM) : dps);
@@ -62,7 +62,7 @@ export function abyssNow(b: Benchmarks, dps: number, headroom: boolean) {
   };
 }
 
-export type Tally = { clears: number; total: number; average: number; hardest?: Fight };
+type Tally = { clears: number; total: number; average: number; hardest?: Fight };
 function tally(fights: Fight[]): Tally {
   const hardest = fights.reduce<Fight | undefined>((a, f) => (!a || f.needed > a.needed ? f : a), undefined);
   return { clears: fights.filter((f) => f.clears).length, total: fights.length, average: fights.reduce((a, f) => a + f.needed, 0) / (fights.length || 1), hardest };

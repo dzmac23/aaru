@@ -4,7 +4,7 @@ import { canShareFiles } from '../history/files';
 import { ProblemReports } from '../problems/ProblemActions';
 import { updateStatusText, type UpdateStatus } from '../update/useAppUpdate';
 
-export type HomeTarget = 'Setup' | 'Run' | 'Results' | 'Library';
+type HomeTarget = 'Setup' | 'Run' | 'Results' | 'Library';
 
 type Props = {
   onGo: (screen: HomeTarget) => void;

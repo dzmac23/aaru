@@ -20,7 +20,7 @@ export type Check = { section: Turn['section']; index: number; level: CheckLevel
 /** From data/gcsim_rules.json. */
 export type ChargeRule = { normals: number | null; charge: 'mid-combo' | 'not-after-full' | 'after-attack' | 'free' };
 
-export type CheckMember = { key: string; name: string; constellation: number };
+type CheckMember = { key: string; name: string; constellation: number };
 
 type State = {
   /** Normal Attacks in a row since the last other action; null when unknown. */

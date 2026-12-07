@@ -23,18 +23,18 @@ import type { TokenTable } from '../rotation/tokens';
 import type { Team } from '../team/model';
 
 // 60 fights: a change that only makes failures rarer (not gone) very likely still fails at least once.
-export const FIGHTS = 60;
+const FIGHTS = 60;
 
 export type Runner = (config: string, fights: number, countAll?: boolean) => Promise<{ tried: number; failures: number; failure?: string }>;
 
 /** A rare failure is studied with less ER until it fails in at least this many of FIGHTS fights. */
-export const RARE_MIN = 5;
+const RARE_MIN = 5;
 const ER_CUTS = [0.2, 0.3, 0.4, 0.5];
 
 /** The config with `cut` less Energy Recharge for every character (0.2 = 20 percentage points). */
 export const withLessEr = (config: string, cut: number) =>
   config.replace(/^(\S+ add stats(?: [^\n]*?)?) er=(-?[0-9.]+)/gm, (_, head: string, er: string) => `${head} er=${Math.max(Number(er) - cut, -0.5).toFixed(3)}`);
-export type Diagnosis = {
+type Diagnosis = {
   /** A plain-English answer, with what to change. */
   verdict: string;
   /** True: about energy; false: not; undefined: couldn't tell. */

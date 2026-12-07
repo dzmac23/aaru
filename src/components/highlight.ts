@@ -37,7 +37,7 @@ const EVERYDAY = new Set(
   ].map((t) => t.toLowerCase()),
 );
 
-export type HighlightKind = 'gold' | 'bold' | `el-${string}`;
+type HighlightKind = 'gold' | 'bold' | `el-${string}`;
 
 /** How a **highlight** is shown; `plain` lists terms that are just bold here (a character's talent names). */
 export function highlightKind(term: string, plain?: ReadonlySet<string>): HighlightKind {

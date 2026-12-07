@@ -6,7 +6,7 @@
 import mechanics from '../../data/team_mechanics.json';
 
 export type UpdateMechanic = 'Hexerei' | 'Stellar' | 'Act VIII';
-export type ExperimentalUpdate = { patch: string; mechanic: UpdateMechanic };
+type ExperimentalUpdate = { patch: string; mechanic: UpdateMechanic };
 
 /** "Hexerei update", "Stellar update", "Act VIII talent" (the Traveler's, from the Archon Quest). */
 export const updateName = (mechanic: UpdateMechanic) => (mechanic === 'Act VIII' ? 'Act VIII talent' : `${mechanic} update`);

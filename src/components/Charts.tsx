@@ -226,7 +226,7 @@ function niceTicks(max: number, count: number): number[] {
 }
 
 /** 136478 -> "136K", 1234567 -> "1.2M". */
-export function compact(v: number): string {
+function compact(v: number): string {
   if (v >= 1e6) return `${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M`;
   if (v >= 1e3) return `${Math.round(v / 1e3)}K`;
   return String(Math.round(v));

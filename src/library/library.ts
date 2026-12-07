@@ -6,9 +6,9 @@ import { useEffect, useState } from 'react';
 import type { ArtifactSet, Weapon } from '../data/gameData';
 import type { UpdateMechanic } from '../team/experimental';
 
-export type TalentText = { kind: string; name: string; text: string };
-export type PassiveText = { name: string; unlock: string; text: string };
-export type ConstellationText = { level: number; name: string; text: string };
+type TalentText = { kind: string; name: string; text: string };
+type PassiveText = { name: string; unlock: string; text: string };
+type ConstellationText = { level: number; name: string; text: string };
 export type CharacterText = {
   title: string;
   region: string;
@@ -76,7 +76,7 @@ export type CharacterUpdate = {
   text_source?: 'gcsim';
   texts: UpdateText[];
 };
-export type UpdateText = { name: string; unlock: string; text: string };
+type UpdateText = { name: string; unlock: string; text: string };
 
 /**
  * Whether an update text belongs under a talent, passive or constellation: its unlock is that place
@@ -90,7 +90,7 @@ export function updateTextsFor(update: CharacterUpdate | undefined, place: strin
 }
 
 /** The places on a character's page that update texts can go under. */
-export function updatePlaces(text: CharacterText): string[] {
+function updatePlaces(text: CharacterText): string[] {
   return [...text.talents.map((t) => t.kind), ...text.passives.map((p) => p.unlock), ...text.constellations.map((c) => `Constellation ${c.level}`)];
 }
 

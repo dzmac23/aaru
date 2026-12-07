@@ -4,7 +4,7 @@
 // by luck: the difference is measured fight by fight.
 
 /** One average 5★ artifact substat roll (the usual value theorycrafters use). */
-export type Roll = { stat: 'cd' | 'cr' | 'atk%' | 'hp%' | 'def%' | 'em' | 'er'; label: string; value: number; shown: string };
+type Roll = { stat: 'cd' | 'cr' | 'atk%' | 'hp%' | 'def%' | 'em' | 'er'; label: string; value: number; shown: string };
 export const ROLLS: Roll[] = [
   { stat: 'cd', label: 'CRIT DMG', value: 0.0662, shown: '6.6%' },
   { stat: 'cr', label: 'CRIT Rate', value: 0.0331, shown: '3.3%' },

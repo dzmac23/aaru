@@ -12,7 +12,7 @@ const BOUNDARIES = CAPS.slice(0, 6);
 
 export const MAX_ASCENSION = 6;
 
-export type Level = { level: number; ascension: number };
+type Level = { level: number; ascension: number };
 
 /** The ascension a level implies before choosing to ascend: the caps it's already above. */
 function minAscension(level: number): number {
@@ -53,7 +53,6 @@ export function levelToGcsim(key: string): string {
 }
 
 /** For people: "81/90". */
-export const formatLevel = levelToGcsim;
 
 /**
  * Interpolates per-level values (base stats) from the breakpoints in the game data ("1", "20",

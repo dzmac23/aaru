@@ -147,7 +147,7 @@ export default function ResultsScreen({ run, name, label, onRename, olderRun, on
   );
 }
 
-export type RunActions = {
+type RunActions = {
   /** Puts the run's team, rotation and fight settings back on Setup (only runs made from Setup). */
   onLoad?: () => void;
   onExport: (share: boolean) => void;

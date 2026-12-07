@@ -13,7 +13,7 @@ type GoodCharacter = { key: string; level: number; constellation: number; ascens
 type GoodWeapon = { key: string; level: number; ascension: number; refinement: number; location: string };
 type GoodSubstat = { key: string; value: number };
 type GoodArtifact = { setKey: string; slotKey: string; level: number; rarity: number; mainStatKey: string; location: string; substats: GoodSubstat[] };
-export type GoodExport = { format: string; source?: string; characters?: GoodCharacter[]; weapons?: GoodWeapon[]; artifacts?: GoodArtifact[] };
+type GoodExport = { format: string; source?: string; characters?: GoodCharacter[]; weapons?: GoodWeapon[]; artifacts?: GoodArtifact[] };
 
 /** A character's build from the account: the slot fields to fill in, and what couldn't be read. */
 export type AccountBuild = {
@@ -35,7 +35,7 @@ export type Account = {
 };
 
 /** Letters only, lowercase: how GOOD keys and the app's names are compared ("Hu Tao" = "HuTao"). */
-export const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 
 /** A GOOD character key as the app's name: "TravelerCryo" → "Traveler (Cryo)", "YumemizukiMizuki" → "Yumemizuki Mizuki". */
 export function characterName(key: string, data: GameData): string | undefined {
@@ -103,7 +103,7 @@ export function setChoice(setKeys: string[], data: GameData): { sets: SetChoice;
 }
 
 /** One character's build from the export. */
-export function buildFor(char: GoodCharacter, good: GoodExport, data: GameData): AccountBuild | undefined {
+function buildFor(char: GoodCharacter, good: GoodExport, data: GameData): AccountBuild | undefined {
   const name = characterName(char.key, data);
   if (!name) return undefined;
   const character = data.character.get(name)!;
