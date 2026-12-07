@@ -16,6 +16,9 @@ for(const c of chars){const t=g.talents(c.name); if(!t){console.error('no talent
     tal.push({char:c.name,cat,tname:t[k].name,labels:t[k].attributes.labels,params:t[k].attributes.parameters});}}
 const weps=[];
 for(const n of g.weapons('names',{matchCategories:true})){const w=g.weapons(n); if(w.rarity<3) continue;
+  // genshin-db lists some weapons more than once under the same name (Prized Isshin Blade's three
+  // forms): keep one, since the app keys everything by name.
+  if(weps.some((x)=>x.name===w.name)) continue;
   weps.push({name:w.name,type:w.weaponText,rarity:w.rarity,substat:w.mainStatText||'',version:w.version,
    effect:w.effectName||'', r1:(w.r1&&w.r1.description)||'',
    stats:WK.map(([l,p])=>{const s=w.stats(l,p||undefined);return {key:l+p,atk:s.attack,spec:s.specialized};})});}
