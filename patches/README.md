@@ -1,6 +1,12 @@
-# Patches: characters and weapons gcsim doesn't include yet
+# Patches: changes to gcsim
 
-Each `<name>.patch` here adds one character or weapon to gcsim, from an **unmerged gcsim pull
+The app's engine is gcsim plus these patches: characters and weapons gcsim doesn't include yet,
+Hexerei/Stellar updates, fixes against the in-game text, gcsim's own fixes ahead of its next
+release, and engine additions. The sections below list each kind.
+
+## Characters and weapons gcsim doesn't include yet
+
+Each of these patches adds one character or weapon to gcsim, from an **unmerged gcsim pull
 request**, sometimes with small fixes from this project. They are experimental: gcsim's maintainers
 haven't reviewed or accepted the code, so results may not match the game. The app marks them
 "Experimental" (pickers, slot and team check); for characters, gcsim also flags them as incomplete
@@ -14,7 +20,7 @@ in every result (gcsim has no such flag for weapons).
 | `starsealed.patch` | Starsealed Edict (5★ catalyst) | [genshinsim/gcsim#3279](https://github.com/genshinsim/gcsim/pull/3279) at 2b3320f (based on v2.50.0): only the weapon, without three unrelated gcsim fixes on that branch (see the top of the file). **Merged into gcsim main on 2026-11-20**: delete this patch when moving to the next gcsim release |
 | `vodyanitsa.patch` | Vodyanitsa | [genshinsim/gcsim#3274](https://github.com/genshinsim/gcsim/pull/3274) by a gcsim maintainer, at 5fb8aa6 (based on v2.50.0), applied after `nefer.patch`, plus: its Stellar Swirl timing change only in teams with her (other teams unchanged), marked incomplete (see the top of the file) |
 
-### Hexerei and Stellar updates
+## Hexerei and Stellar updates
 
 Updates to characters gcsim already has, written by this project from the in-game text (gcsim
 doesn't have them yet). The app labels them like the patches above: "Experimental" in the character
@@ -31,7 +37,7 @@ check and the Library say they're experimental.
 | `traveler.patch` | The Act VIII "True Moon" Additional Talents of the Anemo, Geo, Electro, Dendro, Hydro and Pyro Travelers (special Charged Attacks: Whirlwind, Rockfell, Detonate, Verdessence, Tidebound, Inferno); gcsim has the Cryo one and the stat bonuses | In-game text (see the top of the file) |
 | `venti.patch` | Venti's Hexerei update: Hexerei: Secret Rite and enhanced C1, C2, C4, C6 | In-game text; [genshinsim/gcsim#2715](https://github.com/genshinsim/gcsim/pull/2715) (unmerged) as a starting point, with its mistakes fixed (see the top of the file) |
 
-### Fixes
+## Fixes
 
 Corrections to characters gcsim already has, where its code differs from the in-game text. Found while
 writing the Library details; each changed line is marked `kairi:`. Unlike the updates above, these
@@ -42,7 +48,7 @@ marks the effects they touch "Fixed in this app".
 | --- | --- | --- |
 | `fixes.patch` | Lauma A4 (0.04% Skill DMG per EM, not 0.4%, from her current EM) and C4 (4 Energy, not 5); Mavuika C1 (8 s, not 10 s) and C6 (Scorching Ring 500% of ATK, not 400%); Ineffa C4 (its 4 s cooldown is now checked); Columbina C4 (4 Energy once per Gravity Interference, not per hit; its Max HP bonus on every hit) and C6 (Hydro CRIT DMG from different Lunar reactions doesn't stack); Sucrose C4 (1–7 s, not whole seconds 1–6); Noelle A1 (a Geo shield, not Cryo); Geo shields absorb 150% of any DMG (shared shield code); Mizuki C6 (Stellar Swirl CRIT only in Dreamdrifter) and the Stellar update's C6 (CRIT from EM capped at 20%/80%, not a minimum); Mizuki's Stellar bonus (readied only by her Swirls in Dreamdrifter, used on that Dreamdrifter's periodic attacks); Mizuki's `.yumemizukimizuki.hits` (how many periodic attacks the current Dreamdrifter has sent out, for the app's `Fill(4h)`: an addition, not a fix); Shenhe (a pressed Skill's particles once per cast, not per enemy); Zhongli C6 (heal capped by the healed character's Max HP); Diluc C2 (its 1.5 s cooldown is now started, not just checked); Ganyu C1 (Cryo RES −15% lasts 6 s, not 5 s); Baizhu (his Skill's heal scales with the Skill level, not the Burst level) | In-game text (see the top of the file). If a later gcsim release fixes one of these, the patch stops applying: remove that part. |
 
-### gcsim's own fixes, ahead of its next release
+## gcsim's own fixes, ahead of its next release
 
 Fixes from gcsim itself that aren't in a gcsim release yet. Like the fixes above they aren't
 labelled experimental in the app, but those in `upstreampending.patch` haven't been reviewed by
@@ -54,7 +60,7 @@ that includes them, the build says so: then delete the file, or the part gcsim n
 | `upstream.patch` | Merged into gcsim main after v2.50.0: Ascendant Gleam keeps updating after a Moonsign character's Skill or Burst; Mizuki's C2 shred starts after Dreamdrifter does and her Stellar EM share follows her current EM; Stellar Swirl gets its own element timer; Mavuika's bike Charged Attack frames and travel; Nocturne's Curtain Call (CRIT DMG on Lunar reactions, several wielders); Key of Khaj-Nisut (several wielders) | gcsim #3272, #3253, #3275, #3277, #3283, #3280 |
 | `upstreampending.patch` | Open gcsim pull requests: Yelan C4 (stops growing on Skill reuse); Flower-Wreathed Feathers with Chasca; Nocturne's Curtain Call (special-reaction event); Breezeborne Refrain (activation, several wielders); `set_starting_moonridge_dew(n)` | gcsim #3278, #3276, #3288, #3289, #3284 |
 
-### Engine additions
+## Engine additions
 
 | Patch | What it adds | Why |
 | --- | --- | --- |
@@ -70,7 +76,8 @@ downloads into `.cache/` is reset to the clean tag first, so edited patches appl
 - **leaves it** if it's already applied (only in a checkout you pass in `GCSIM_SRC`, which is never reset);
 - **skips it**, with a note, if gcsim now includes that character or weapon itself (the patch no
   longer applies and the folder it adds, such as `internal/characters/<name>` or
-  `internal/weapons/<type>/<name>`, exists). Then delete the patch and remove `gcsim_patch` from
+  `internal/weapons/<type>/<name>`, exists). Only a folder the patch creates counts, so fixes to
+  existing code never get skipped silently. Then delete the patch and remove `gcsim_patch` from
   `data/characters.json` or `data/weapons.json`;
 - **stops the build** otherwise, so a patch that no longer fits a new gcsim version is noticed.
 

@@ -2,7 +2,7 @@
 
 | File | What it is |
 | --- | --- |
-| `Genshin_Damage_Calculator.xlsx` | The original Excel workbook. Its formulas are the source for the Phase 2 sheet-mode templates. |
+| `Genshin_Damage_Calculator.xlsx` | The original Excel workbook the project started from. Kept for history: the sheet mode that was to reuse its formulas was dropped (see `PROJECT_PLAN.md`). |
 | `GcsimRunner.bas` | The Excel macro that drove gcsim from the workbook. |
 | `sample_gcsim_config.txt` | A **placeholder test team** (see below). |
 | `sample_gcsim_result.json` | gcsim's own result for that placeholder test team (500 iterations, about 35,100 team DPS). |

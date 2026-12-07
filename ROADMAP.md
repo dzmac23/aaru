@@ -37,7 +37,7 @@ Legend: ✔ done · ◐ in progress · ☐ planned
 - ✔ "How does this team stack up?": real Abyss and Stygian boss HP, updated daily
 
 ### Phase 4: True to the current game ◐
-*30 Nov 2026 – now · PRs 41–45, 50–65*
+*30 Nov 2026 – now · PRs 41–45, 50–68*
 
 - ✔ Hexerei, Stellar, Lunar and Moonsign team checks; Hexerei/Stellar updates (Venti, Albedo, Klee, Beidou…)
 - ✔ "Quest done" switches (Witch's Homework, Witch's Revelation, Act VIII, Skirk's story quest)
@@ -47,12 +47,14 @@ Legend: ✔ done · ◐ in progress · ☐ planned
 - ✔ Library review, 37 characters (all level 70+): At a glance, What the game doesn't tell you, All effects in one place
 - ✔ gcsim bugs found during the review fixed (`patches/fixes.patch`, plus Linnea's and Beidou's patches)
 - ☐ Library pages for the characters below level 70
-- ☐ **Buff-list audit**: correct `data/buffs.json` from the review's findings (wrong stats, targets, always-on rows, missing effects); the Team check warnings read from it
+- ✔ Docs brought up to date: README, PROJECT_PLAN (rewritten for the app as it is), this roadmap, scripts and reference notes
+- ⏸ **Buff-list audit**, put off: `data/buffs.json` turned out not to be used by the app (the Team check reads `data/team_mechanics.json`), and the Library's effects lists already replace its character rows. Worth doing only if a feature needs the weapon and set rows
 
 ### Ongoing track: game coverage
-*Every phase · PRs 22–25, 35, 42, 45 and each gcsim fix*
+*Every phase · PRs 22–25, 35, 42, 45, 67 and each gcsim fix*
 
 - ✔ Characters and weapons gcsim doesn't have yet, as patches: Linnea, Nefer, Vodyanitsa, Starsealed Edict, Hymn of the Maelstrom
+- ✔ gcsim's own newer fixes brought in ahead of its next release (`upstream.patch`, `upstreampending.patch`); Hymn and Nefer moved to their pull requests' newer versions
 - ☐ Each game patch: new characters, weapons and sets; data and Library text refreshed; patches dropped once gcsim includes them
 
 ## Next
@@ -67,8 +69,12 @@ Legend: ✔ done · ◐ in progress · ☐ planned
 - ☐ A weekly farming schedule built from that priority and the domain calendar
 
 ### Phase 7: Recommendations from your gear ☐
-- ☐ Best weapon and artifact set for each character in your team, tested by sims on what you own
+- ☐ Best weapon and artifact set for each character in your team, tested by sims on what you own ("Try alternatives": rank the options in the same team, with Compare's "could be luck" check)
 - ☐ Artifact optimizer (last, only if still wanted)
+
+### Ideas, not scheduled
+- "Why this number?": tap a damage source in Results to see one hit taken apart from gcsim's fight log (stat, talent %, DMG Bonus, crit, resistance and DEF, active buffs)
+- In-app "Source code" link, "Powered by gcsim" credit and "not affiliated with HoYoverse" note, before promoting the app to others (working name: Aaru)
 
 ### Maybe, later
 - Builds and teams from external sites (their data mostly isn't open, so it's a risky source)
