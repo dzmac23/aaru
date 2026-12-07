@@ -10,7 +10,7 @@ in every result (gcsim has no such flag for weapons).
 | --- | --- | --- |
 | `linnea.patch` | Linnea | [genshinsim/gcsim#2596](https://github.com/genshinsim/gcsim/pull/2596) at 0e439a5, plus three timing fixes and three fixes against the in-game text (Burst while Lumi is out, C2, C6; see the top of the file) |
 | `nefer.patch` | Nefer | [genshinsim/gcsim#3045](https://github.com/genshinsim/gcsim/pull/3045) at 4932d0e, moved onto v2.50.0 after `linnea.patch`, plus fixes: plunge removed, N4 length, burst energy timing, burst Veil bonus, no Slither movement, marked incomplete (see the top of the file) |
-| `hymn.patch` | Hymn of the Maelstrom (5★ catalyst) | [genshinsim/gcsim#3282](https://github.com/genshinsim/gcsim/pull/3282) at fbea026 (based on gcsim main after #3279): only the weapon, plus a fix: its Max HP and ATK buffs shared one stat array, so each also added the other's bonus (see the top of the file) |
+| `hymn.patch` | Hymn of the Maelstrom (5★ catalyst) | [genshinsim/gcsim#3282](https://github.com/genshinsim/gcsim/pull/3282) at e333737 (based on gcsim main after #3279; its "Fix stacking issue" commit): only the weapon, plus a fix: its Max HP and ATK buffs shared one stat array, so each also added the other's bonus (see the top of the file) |
 | `starsealed.patch` | Starsealed Edict (5★ catalyst) | [genshinsim/gcsim#3279](https://github.com/genshinsim/gcsim/pull/3279) at 2b3320f (based on v2.50.0): only the weapon, without three unrelated gcsim fixes on that branch (see the top of the file). **Merged into gcsim main on 2026-11-20**: delete this patch when moving to the next gcsim release |
 | `vodyanitsa.patch` | Vodyanitsa | [genshinsim/gcsim#3274](https://github.com/genshinsim/gcsim/pull/3274) by a gcsim maintainer, at 5fb8aa6 (based on v2.50.0), applied after `nefer.patch`, plus: its Stellar Swirl timing change only in teams with her (other teams unchanged), marked incomplete (see the top of the file) |
 
@@ -41,6 +41,18 @@ marks the effects they touch "Fixed in this app".
 | Patch | Fixes | Source |
 | --- | --- | --- |
 | `fixes.patch` | Lauma A4 (0.04% Skill DMG per EM, not 0.4%, from her current EM) and C4 (4 Energy, not 5); Mavuika C1 (8 s, not 10 s) and C6 (Scorching Ring 500% of ATK, not 400%); Ineffa C4 (its 4 s cooldown is now checked); Columbina C4 (4 Energy once per Gravity Interference, not per hit; its Max HP bonus on every hit) and C6 (Hydro CRIT DMG from different Lunar reactions doesn't stack); Sucrose C4 (1–7 s, not whole seconds 1–6); Noelle A1 (a Geo shield, not Cryo); Geo shields absorb 150% of any DMG (shared shield code); Mizuki C6 (Stellar Swirl CRIT only in Dreamdrifter) and the Stellar update's C6 (CRIT from EM capped at 20%/80%, not a minimum); Mizuki's Stellar bonus (readied only by her Swirls in Dreamdrifter, used on that Dreamdrifter's periodic attacks); Mizuki's `.yumemizukimizuki.hits` (how many periodic attacks the current Dreamdrifter has sent out, for the app's `Fill(4h)`: an addition, not a fix); Shenhe (a pressed Skill's particles once per cast, not per enemy); Zhongli C6 (heal capped by the healed character's Max HP); Diluc C2 (its 1.5 s cooldown is now started, not just checked); Ganyu C1 (Cryo RES −15% lasts 6 s, not 5 s); Baizhu (his Skill's heal scales with the Skill level, not the Burst level) | In-game text (see the top of the file). If a later gcsim release fixes one of these, the patch stops applying: remove that part. |
+
+### gcsim's own fixes, ahead of its next release
+
+Fixes from gcsim itself that aren't in a gcsim release yet. Like the fixes above they aren't
+labelled experimental in the app, but those in `upstreampending.patch` haven't been reviewed by
+gcsim's maintainers. Both files list each commit at the top. When the app moves to a gcsim release
+that includes them, the build says so: then delete the file, or the part gcsim now has.
+
+| Patch | What | Source |
+| --- | --- | --- |
+| `upstream.patch` | Merged into gcsim main after v2.50.0: Ascendant Gleam keeps updating after a Moonsign character's Skill or Burst; Mizuki's C2 shred starts after Dreamdrifter does and her Stellar EM share follows her current EM; Stellar Swirl gets its own element timer; Mavuika's bike Charged Attack frames and travel; Nocturne's Curtain Call (CRIT DMG on Lunar reactions, several wielders); Key of Khaj-Nisut (several wielders) | gcsim #3272, #3253, #3275, #3277, #3283, #3280 |
+| `upstreampending.patch` | Open gcsim pull requests: Yelan C4 (stops growing on Skill reuse); Flower-Wreathed Feathers with Chasca; Nocturne's Curtain Call (special-reaction event); Breezeborne Refrain (activation, several wielders); `set_starting_moonridge_dew(n)` | gcsim #3278, #3276, #3288, #3289, #3284 |
 
 ### Engine additions
 
