@@ -50,7 +50,7 @@ export type FinishedRun = {
 };
 
 /** What's needed to measure rotation timing after a run (see rotation/timing.ts). */
-export type TimingRequest = {
+type TimingRequest = {
   config: string;
   turns: Turn[];
   durationSeconds: number;

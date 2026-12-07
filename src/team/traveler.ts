@@ -5,7 +5,7 @@
 import type { GameData } from '../data/gameData';
 import type { Slot, Team } from './model';
 
-export type TravelerGender = 'aether' | 'lumine';
+type TravelerGender = 'aether' | 'lumine';
 
 export const isTravelerKey = (key: string | null | undefined) => !!key && /^(aether|lumine)/.test(key);
 
@@ -19,7 +19,7 @@ export function withTravelerGender(config: string, team: Team, data: GameData): 
 }
 
 /** A config with every Traveler key switched to Aether's or Lumine's. */
-export function withGender(config: string, gender: TravelerGender): string {
+function withGender(config: string, gender: TravelerGender): string {
   return config.replace(/\b(?:aether|lumine)(anemo|geo|electro|dendro|hydro|pyro|cryo)\b/g, `${gender}$1`);
 }
 

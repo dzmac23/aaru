@@ -88,7 +88,7 @@ const elementOf = (slot: Slot, data: GameData) => data.character.get(slot.charac
 const keyOf = (slot: Slot, data: GameData) => data.character.get(slot.character!)!.gcsim_key ?? undefined;
 
 /** Asks gcsim for a one-character config's snapshot. Tests pass the engine directly. */
-export type Snapshotter = (config: string) => Promise<number[]>;
+type Snapshotter = (config: string) => Promise<number[]>;
 
 /** The character's stats with the given artifact stats (in game units: percentages as percentages). */
 async function statsWith(slot: Slot, data: GameData, artifacts: Record<TotalKey, number>, snap: Snapshotter): Promise<Record<TotalKey, number>> {

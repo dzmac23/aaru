@@ -8,7 +8,7 @@ import type { Character, Weapon } from '../data/gameData';
 import { interpolateStats } from './level';
 import { artifactsFromTotals, type ArtifactStatKey, type Slot } from './model';
 
-export type StatTotals = {
+type StatTotals = {
   hp: number;
   atk: number;
   def: number;

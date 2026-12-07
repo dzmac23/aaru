@@ -15,8 +15,8 @@ import type { Turn } from './notation';
 
 export const FPS = 60;
 
-export type Marker = { frame: number; msg: string };
-export type Replay = { markers: Marker[]; endFrame: number };
+type Marker = { frame: number; msg: string };
+type Replay = { markers: Marker[]; endFrame: number };
 /** Seconds. */
 export type Span = { mean: number; min: number; max: number };
 

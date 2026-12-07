@@ -12,7 +12,7 @@ import { SwitchConfirm } from './Switcher';
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** A text box with Save/Cancel, used for naming teams and rotations. */
-export function NameInput({ initial, placeholder, onSave, onCancel, saveLabel = 'Save' }: { initial: string; placeholder: string; onSave: (v: string) => void; onCancel: () => void; saveLabel?: string }) {
+function NameInput({ initial, placeholder, onSave, onCancel, saveLabel = 'Save' }: { initial: string; placeholder: string; onSave: (v: string) => void; onCancel: () => void; saveLabel?: string }) {
   const [value, setValue] = useState(initial);
   const save = () => value.trim() && onSave(value.trim());
   return (

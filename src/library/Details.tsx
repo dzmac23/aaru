@@ -41,7 +41,7 @@ function LevelSelect({ levels, value, onChange, label }: { levels: string[]; val
   );
 }
 
-export function GcsimStatus({ item }: { item: { gcsim_key: string | null; gcsim_patch?: string } }) {
+function GcsimStatus({ item }: { item: { gcsim_key: string | null; gcsim_patch?: string } }) {
   if (!item.gcsim_key) return <span className="badge warn-badge">Not in gcsim yet</span>;
   if (item.gcsim_patch) return <span className="badge gold">Experimental in gcsim</span>;
   // A character gcsim has, with an update this app adds (Venti, Albedo, Klee, Beidou).

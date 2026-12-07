@@ -50,7 +50,7 @@ export function teamMembers(team: Team, data: GameData): TeamMember[] {
 }
 
 /** The marker printed before a turn in the timing config: "kc o2" (opener turn 2), "kc l3" (loop turn 3). */
-export function turnMarker(turn: Pick<Turn, 'section' | 'index'>): string {
+function turnMarker(turn: Pick<Turn, 'section' | 'index'>): string {
   return `kc ${turn.section === 'opener' ? 'o' : 'l'}${turn.index}`;
 }
 
@@ -144,7 +144,7 @@ export function buildConfig(
  * enemy's real resistance to each element (and its freeze resistance). gcsim adds resist= to the
  * per-element values, so the two are never combined.
  */
-export function enemyResistance(enemy: Enemy | undefined, settings: SimSettings): string {
+function enemyResistance(enemy: Enemy | undefined, settings: SimSettings): string {
   if (!enemy) return `resist=${num(settings.enemyResist / 100)}`;
   const parts = ENEMY_ELEMENTS.map((e) => `${e}=${num(enemy.resist[e])}`);
   if (enemy.freezeResist > 0) parts.push(`freeze_resist=${num(enemy.freezeResist)}`);

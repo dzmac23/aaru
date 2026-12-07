@@ -166,7 +166,7 @@ export type KillView = {
 };
 
 /** gcsim's "fight until it dies" mode, used when the enemies have HP. */
-export const KILL_MODE = 2;
+const KILL_MODE = 2;
 
 /** The time-to-kill part of a result, or undefined for a fixed-length fight. */
 export function killView(r: GcsimResult): KillView | undefined {
@@ -203,7 +203,7 @@ function energySourceLabel(key: string): string {
 }
 
 /** Smooths gcsim's per-bucket team damage into DPS over a sliding window. */
-export function damageOverTime(buckets: Buckets | undefined, windowSeconds = 5): DamageOverTime | undefined {
+function damageOverTime(buckets: Buckets | undefined, windowSeconds = 5): DamageOverTime | undefined {
   const size = buckets?.bucket_size;
   const values = buckets?.buckets?.map((b) => b.mean);
   if (!size || !values?.length) return undefined;

@@ -133,7 +133,7 @@ const isGcsimSyntax = (token: string) => {
 const isGcsimWord = (token: string) => /^[a-z]{4,}$/.test(token);
 
 /** "skill[hold=1]" -> { action: "skill", params: { hold: 1 } }; "attack:3" -> count 3. */
-export function parseAction(text: string): { action: string; params: Record<string, number>; count: number } {
+function parseAction(text: string): { action: string; params: Record<string, number>; count: number } {
   const m = text.match(/^([a-z_]+)(?:\[([^\]]*)\])?(?::(\d+))?$/);
   if (!m) return { action: text, params: {}, count: 1 };
   const params: Record<string, number> = {};
@@ -296,7 +296,7 @@ export const TOP_UP: Record<string, { condition: (key: string) => string; what: 
 };
 
 /** Turns actions into gcsim statements: runs of actions as "key a, b;", "!…" entries as written. */
-export function actionsToStatements(key: string, actions: string[]): string[] {
+function actionsToStatements(key: string, actions: string[]): string[] {
   const out: string[] = [];
   let run: string[] = [];
   const flush = () => {

@@ -7,7 +7,7 @@ function jsonFile(name: string, text: string, type = 'application/json'): File {
   return new File([text], name, { type });
 }
 
-export function downloadFile(name: string, text: string, type = 'application/json'): void {
+function downloadFile(name: string, text: string, type = 'application/json'): void {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
@@ -27,7 +27,7 @@ export function canShareFiles(): boolean {
 }
 
 /** Opens the share sheet. Resolves false if the person cancelled or sharing failed. */
-export async function shareFile(name: string, text: string, type = 'application/json'): Promise<boolean> {
+async function shareFile(name: string, text: string, type = 'application/json'): Promise<boolean> {
   try {
     await navigator.share({ files: [jsonFile(name, text, type)], title: name });
     return true;
@@ -40,7 +40,7 @@ export async function shareFile(name: string, text: string, type = 'application/
  * True in the app installed to an iPhone or iPad home screen, where a normal download often just
  * opens the file instead of saving it (navigator.standalone only exists on iOS/iPadOS).
  */
-export function isIosHomeScreenApp(): boolean {
+function isIosHomeScreenApp(): boolean {
   return typeof navigator !== 'undefined' && (navigator as { standalone?: boolean }).standalone === true;
 }
 

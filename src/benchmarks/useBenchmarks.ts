@@ -14,7 +14,7 @@ async function fetchBenchmarks(cache: RequestCache): Promise<Benchmarks> {
   return (cached = (await r.json()) as Benchmarks);
 }
 
-export type CheckStatus = 'idle' | 'checking' | 'new' | 'same' | 'error';
+type CheckStatus = 'idle' | 'checking' | 'new' | 'same' | 'error';
 
 export function useBenchmarks() {
   const [data, setData] = useState<Benchmarks | undefined>(cached);

@@ -11,7 +11,7 @@
 
 import type { Slot } from './model';
 
-export type Quest = {
+type Quest = {
   /** gcsim's option that turns the update off (set to 0). */
   param: string;
   /** The checkbox: "Witch's Homework done". */
