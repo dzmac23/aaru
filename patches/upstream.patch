@@ -1,0 +1,385 @@
+Fixes merged into gcsim's main branch after v2.50.0, not in a release yet. Applied here so the app
+gets them now; when the app moves to a gcsim release that includes them, the build says this patch
+is already applied (or no longer applies): then delete this file.
+
+Commits (github.com/genshinsim/gcsim), in this order:
+  8a97c4d (#3272) Nocturne's Curtain Call: CRIT DMG on Lunar reaction damage; several wielders
+  a72469a (#3253) Mavuika: bike Charged Attack frames and travel; no false "target not in range" stop
+  a284a49 (#3275) Mizuki: C2 shred starts after Dreamdrifter does; Stellar EM share follows her current EM
+  3501915 (#3277) Key of Khaj-Nisut: several wielders
+  41bfe49 (#3283) Ascendant Gleam keeps updating after a Moonsign character's Skill or Burst
+  cc50429 (#3280) Stellar Swirl: its own element timer (not ordinary Swirl's)
+Left out: the website files (ui/). Starsealed Edict (#3279) is in starsealed.patch.
+
+diff --git a/internal/weapons/catalyst/nocturnes/nocturnes.go b/internal/weapons/catalyst/nocturnes/nocturnes.go
+index f7eac895..ca6e34d6 100644
+--- a/internal/weapons/catalyst/nocturnes/nocturnes.go
++++ b/internal/weapons/catalyst/nocturnes/nocturnes.go
+@@ -12,8 +12,10 @@ import (
+ )
+ 
+ const (
+-	ICDKey  = "nocturnes-curtain-call-icd"
+-	buffKey = "nocturnes-curtain-call-buff"
++	ICDKey    = "nocturnes-curtain-call-icd"
++	buffName  = "nocturnes-curtain-call-buff"
++	hpBuffKey = buffName + "-hp"
++	cdBuffKey = buffName + "-cd"
+ )
+ 
+ type Weapon struct {
+@@ -74,18 +76,19 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 			return
+ 		}
+ 
+-		if !char.StatusIsActive(buffKey) {
++		if !char.StatusIsActive(cdBuffKey) {
+ 			return
+ 		}
+ 
+-		atk.Snapshot.Stats[attributes.CD] += 0.4 + float64(r)*0.2
++		atk.Snapshot.Stats[attributes.CD] += critBuff[attributes.CD]
+ 	}
+ 
+-	c.Events.Subscribe(event.OnSpecialReactionAttack, onLunarReactionAttackF, buffKey)
+-	c.Events.Subscribe(event.OnEnemyDamage, onDmgF, buffKey)
+-	c.Events.Subscribe(event.OnLunarCharged, onReactF, buffKey)
+-	c.Events.Subscribe(event.OnLunarBloom, onReactF, buffKey)
+-	c.Events.Subscribe(event.OnLunarCrystallize, onReactF, buffKey)
++	key := fmt.Sprintf("%v-%v", buffName, char.Base.Key.String())
++	c.Events.Subscribe(event.OnSpecialReactionAttack, onLunarReactionAttackF, key)
++	c.Events.Subscribe(event.OnEnemyDamage, onDmgF, key)
++	c.Events.Subscribe(event.OnLunarCharged, onReactF, key)
++	c.Events.Subscribe(event.OnLunarBloom, onReactF, key)
++	c.Events.Subscribe(event.OnLunarCrystallize, onReactF, key)
+ 
+ 	return w, nil
+ }
+@@ -97,14 +100,14 @@ func nocturneBuff(char *character.CharWrapper, energy float64, hpBuff, critBuff
+ 	}
+ 
+ 	char.AddStatMod(character.StatMod{
+-		Base: modifier.NewBaseWithHitlag(fmt.Sprintf("%v-hp", buffKey), 12*60),
++		Base: modifier.NewBaseWithHitlag(hpBuffKey, 12*60),
+ 		Amount: func() []float64 {
+ 			return hpBuff
+ 		},
+ 	})
+ 
+ 	char.AddAttackMod(character.AttackMod{
+-		Base: modifier.NewBaseWithHitlag(fmt.Sprintf("%v-cd", buffKey), 12*60),
++		Base: modifier.NewBaseWithHitlag(cdBuffKey, 12*60),
+ 		Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
+ 			if !atk.Info.AttackTag.IsLunar() {
+ 				return nil
+diff --git a/internal/characters/mavuika/charge.go b/internal/characters/mavuika/charge.go
+index b7d55900..6f78d4ca 100644
+--- a/internal/characters/mavuika/charge.go
++++ b/internal/characters/mavuika/charge.go
+@@ -15,16 +15,15 @@ import (
+ )
+ 
+ var (
+-	chargeFrames           []int
+-	bikeChargeFrames       []int
+-	bikeChargeFinalFrames  []int
+-	bikeHittableEntityList []HittableEntity
++	chargeFrames          []int
++	bikeChargeFrames      []int
++	bikeChargeFinalFrames []int
+ )
+ 
+ // Minimum CA time before CAF anim is 50f
+ var (
+ 	bikeChargeAttackMinimumDuration = 50
+-	bikeChargeAttackStartupHitmark  = 35
++	bikeChargeAttackStartupHitmark  = 34
+ )
+ 
+ // Maximum CA time before CAF anim is 375f
+@@ -210,7 +209,7 @@ func (c *char) BikeCharge(p map[string]int) (action.Info, error) {
+ 		// Hold CA logic
+ 		c.HoldBikeChargeAttack(durationCA, skippedWindupFrames, bikeHittableEntities)
+ 	} else {
+-		hasValidTarget, _, _ := c.HasValidTargetCheck(bikeHittableEntities)
++		hasValidTarget := c.HasValidTargetCheck(bikeHittableEntities)
+ 		if !hasValidTarget {
+ 			c.Core.Log.NewEvent("Mav's CA has no valid targets, defaulting to max buffered frames", glog.LogCharacterEvent, c.Index())
+ 			durationCA = maxBufferedBikeChargeFrames + 2 // Arbitrary
+@@ -637,22 +636,16 @@ func (c *char) IsGadgetHittable(v info.Gadget) (HittableEntity, bool, error) {
+ 	return newGadget, isIntersecting, hitboxError
+ }
+ 
+-func (c *char) HasValidTargetCheck(bikeHittableEntities []HittableEntity) (bool, action.Info, error) {
+-	isTargetForCountsHittable := false
++func (c *char) HasValidTargetCheck(bikeHittableEntities []HittableEntity) bool {
+ 	if len(bikeHittableEntities) == 0 {
+-		c.SetHittableEntityList(bikeHittableEntities)
+-		return false, action.Info{}, errors.New("no valid targets within flamestrider area")
++		return false
+ 	}
+ 	for _, t := range bikeHittableEntities {
+ 		if t.Entity == c.Core.Combat.PrimaryTarget() {
+-			isTargetForCountsHittable = true
+-			break
++			return true
+ 		}
+ 	}
+-	if !isTargetForCountsHittable {
+-		return false, action.Info{}, errors.New("primary target is not within flamestrider area")
+-	}
+-	return true, action.Info{}, nil
++	return false
+ }
+ 
+ // Currently used for dendro cores spawning, other movements/additions should not happen mid-CA anim
+@@ -692,14 +685,6 @@ func (c *char) bikeChargeAttackUnhook() {
+ 	c.Core.Events.Unsubscribe(event.OnDendroCore, "mavuika-bike-gadget-check")
+ }
+ 
+-func (*char) SetHittableEntityList(bikeHittableEntities []HittableEntity) {
+-	bikeHittableEntityList = bikeHittableEntities
+-}
+-
+-func (*char) GetHittableEntityList() []HittableEntity {
+-	return bikeHittableEntityList
+-}
+-
+ // Iterate through CA frames, starting at hitmark
+ func (c *char) CalculateValidCollisionFrames(durationCA int, collisionFrames [2]int, lastHitFrame int) []int {
+ 	validFrames := []int{}
+diff --git a/internal/characters/mavuika/config.yml b/internal/characters/mavuika/config.yml
+index bed1eac5..ac75a639 100644
+--- a/internal/characters/mavuika/config.yml
++++ b/internal/characters/mavuika/config.yml
+@@ -71,14 +71,14 @@ abilities:
+         center: Player
+         offset: [0, 0.5]
+         radius: 2.2
+-        hitlag: {time: 0.09, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.09, scale: 0.01, defense_halt: true }
+ 
+       - name: N2
+         shape: Box
+         center: Player
+         offset: [0, -1.3]
+         box: [3.3, 4.3]
+-        hitlag: {time: 0.05, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.05, scale: 0.01, defense_halt: true }
+ 
+       - name: N3
+         shape: Box
+@@ -91,35 +91,35 @@ abilities:
+         center: Player
+         offset: [0, -0.8]
+         radius: 3.2
+-        hitlag: {time: 0.1, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.1, scale: 0.01, defense_halt: true }
+ 
+       - name: N1-Flamestrider
+         shape: Circle
+         center: Player
+         offset: [0, 1.5]
+         radius: 3.2
+-        hitlag: {time: 0.09, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.09, scale: 0.01, defense_halt: true }
+ 
+       - name: N2-Flamestrider
+         shape: Circle
+         center: Player
+         offset: [0, 1.85]
+         radius: 3.5
+-        hitlag: {time: 0.08, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.08, scale: 0.01, defense_halt: true }
+ 
+       - name: N3-Flamestrider
+         shape: Circle
+         center: Player
+         offset: [0, 0.5]
+         radius: 3
+-        hitlag: {time: 0.04, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.04, scale: 0.01, defense_halt: true }
+ 
+       - name: N4-Flamestrider
+         shape: Box
+         center: Player
+         offset: [0, -0.8]
+         box: [3.5, 4.5]
+-        hitlag: {time: 0.03, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.03, scale: 0.01, defense_halt: true }
+ 
+       - name: N5-Flamestrider
+         shape: Circle
+@@ -132,28 +132,28 @@ abilities:
+         center: Player
+         offset: [0, 1.5]
+         radius: 3.7
+-        hitlag: {time: 0.09, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.09, scale: 0.01, defense_halt: true }
+ 
+       - name: Q-N2-Flamestrider
+         shape: Circle
+         center: Player
+         offset: [0, 1.85]
+         radius: 4
+-        hitlag: {time: 0.08, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.08, scale: 0.01, defense_halt: true }
+ 
+       - name: Q-N3-Flamestrider
+         shape: Circle
+         center: Player
+         offset: [0, 0.5]
+         radius: 3.7
+-        hitlag: {time: 0.04, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.04, scale: 0.01, defense_halt: true }
+ 
+       - name: Q-N4-Flamestrider
+         shape: Box
+         center: Player
+         offset: [0, -0.8]
+         box: [4.5, 5.5]
+-        hitlag: {time: 0.03, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.03, scale: 0.01, defense_halt: true }
+ 
+       - name: Q-N5-Flamestrider
+         shape: Circle
+@@ -172,7 +172,7 @@ abilities:
+         center: Player
+         offset: [0, 0.3]
+         radius: 3.3
+-        hitlag: {time: 0.15, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.15, scale: 0.01, defense_halt: true }
+ 
+       - name: CA-Flamestrider-Cyclic
+         note: This is an approximation because we do not actually know the real AoE. This is a moving hitbox. It moves at varying speeds in a circle of radius 4.0m around the player with a hitbox radius of 3.0m.
+@@ -184,14 +184,14 @@ abilities:
+         center: Player
+         offset: [0, 2]
+         radius: 4
+-        hitlag: {time: 0.04, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.04, scale: 0.01, defense_halt: true }
+ 
+       - name: Q-CA-Flamestrider-Final
+         shape: Circle
+         center: Player
+         offset: [0, 2]
+         radius: 4.5
+-        hitlag: {time: 0.04, scale: 0.01, defense_halt: true}
++        hitlag: { time: 0.04, scale: 0.01, defense_halt: true }
+ 
+   - name: plunge
+     hitbox:
+@@ -288,8 +288,8 @@ abilities:
+ 
+   - name: dash
+     params:
+-      charge_cancel: "1 to allow an early cancel (cdc), 0 for no early cancel (default). An early-cancelled dash allows a Flamestrider Charge Attack to begin as soon as the dash hitmark (or 2f, if collision is skipped). Only applies to Flamestrider dash following a charge attack or finisher. Note: after Mavuika has completed a revolution, when she is between 12:00 and 1:30 as the hourhand on a clock (approx) she is unable to perform an early cancel. An error is thrown if this param is used and the dash is not preceded by and followed by a biked charge (cyclic or finisher)."
+-      travel: "Duration before Flamestrider hits the enemy. Values between 6 (default) and 24 inclusive. Only applies to Flamestrider dash. If collision is not set to 0, all abilities must wait at least <travel> frames before they can cancel dash."
++      charge_cancel: "1 to allow an early cancel (cdc), 0 for no early cancel (default). An early-cancelled dash allows a Flamestrider Charge Attack to begin as soon as the dash hitmark. Only applies to Flamestrider dash following a charge attack or finisher. Note: after Mavuika has completed a revolution, when she is between 12:00 and 1:30 as the hourhand on a clock (approx) she is unable to perform an early cancel. An error is thrown if this param is used and the dash is not preceded by and followed by a biked charge (cyclic or finisher)."
++      travel: "Duration before Flamestrider hits the enemy. Values between 2 and 24 inclusive (default 6). Only applies to Flamestrider dash. If collision is not set to 0, all abilities must wait at least <travel> frames before they can cancel dash."
+       collision: "0 for no collision dmg, 1 for collision dmg (default). Only applies to Flamestrider dash."
+     hitbox:
+       - name: Dash
+diff --git a/internal/characters/mavuika/dash.go b/internal/characters/mavuika/dash.go
+index d89371e1..f477748d 100644
+--- a/internal/characters/mavuika/dash.go
++++ b/internal/characters/mavuika/dash.go
+@@ -41,8 +41,8 @@ func (c *char) Dash(p map[string]int) (action.Info, error) {
+ 	if travel > 24 {
+ 		travel = 24
+ 	}
+-	if travel < 6 {
+-		travel = 6
++	if travel < 2 {
++		travel = 2
+ 	}
+ 
+ 	// Travel is set to 2 to represent cancel frames instead of hitmark, if damage is skipped
+diff --git a/internal/characters/mizuki/skill.go b/internal/characters/mizuki/skill.go
+index f74d3a52..d703076e 100644
+--- a/internal/characters/mizuki/skill.go
++++ b/internal/characters/mizuki/skill.go
+@@ -105,8 +105,6 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 		c.dreamDrifterExtensionsRemaining = dreamDrifterExtensions
+ 	}
+ 
+-	c.c2ShredTask(c.Core.F)
+-
+ 	travel, ok := p["travel"]
+ 	if !ok {
+ 		c.cloudTravel = cloudTravelTime
+@@ -125,6 +123,8 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 
+ 	c.applyDreamDrifterEffect()
+ 
++	c.c2ShredTask(c.Core.F)
++
+ 	c.SetCDWithDelay(action.ActionSkill, skillCd, skillCdDelay)
+ 
+ 	return action.Info{
+diff --git a/internal/characters/mizuki/stellar.go b/internal/characters/mizuki/stellar.go
+index 96cc3ecf..0cdf9ec1 100644
+--- a/internal/characters/mizuki/stellar.go
++++ b/internal/characters/mizuki/stellar.go
+@@ -91,7 +91,7 @@ func (c *char) revelationInit() {
+ 	c.Core.Events.Subscribe(event.OnEnemyHit, onSkillHit, "mizuki-on-skill-hit")
+ 
+ 	c.revelationBuff = make([]float64, attributes.EndStatType)
+-	c.revelationBuff[attributes.EM] = c.Stat(attributes.EM) * 0.1
++	c.revelationBuff[attributes.EM] = c.NonExtraStat(attributes.EM) * 0.1
+ 	for _, char := range c.Core.Player.Chars() {
+ 		char.AddStatMod(character.StatMod{
+ 			Base:  modifier.NewBase(revelationShareEMKey, -1),
+@@ -119,6 +119,7 @@ func (c *char) revelationShareEM(src int) {
+ 		return
+ 	}
+ 
++	c.revelationBuff[attributes.EM] = c.NonExtraStat(attributes.EM) * 0.1
+ 	c.QueueCharTask(func() {
+ 		c.revelationShareEM(src)
+ 	}, 0.5*60)
+diff --git a/internal/weapons/sword/keyofkhajnisut/keyofkhajnisut.go b/internal/weapons/sword/keyofkhajnisut/keyofkhajnisut.go
+index c18761fa..4fbe7cc7 100644
+--- a/internal/weapons/sword/keyofkhajnisut/keyofkhajnisut.go
++++ b/internal/weapons/sword/keyofkhajnisut/keyofkhajnisut.go
+@@ -98,7 +98,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 		}
+ 
+ 		char.AddStatus(icdKey, cd, true)
+-	}, "khaj-nisut")
++	}, "khaj-nisut-"+char.Base.Key.String())
+ 
+ 	return w, nil
+ }
+diff --git a/pkg/simulation/setup.go b/pkg/simulation/setup.go
+index a65de9c0..ce8500e3 100644
+--- a/pkg/simulation/setup.go
++++ b/pkg/simulation/setup.go
+@@ -475,11 +475,11 @@ func setupAscendantGleam(core *core.Core) {
+ 	}
+ 
+ 	hook := func(args ...any) {
+-		src = core.F
+ 		char := core.Player.ActiveChar()
+ 		if char.Moonsign != 0 {
+ 			return
+ 		}
++		src = core.F
+ 
+ 		for _, c := range core.Player.Chars() {
+ 			c.AddReactBonusMod(character.ReactBonusMod{
+diff --git a/pkg/reactable/stellarswirl.go b/pkg/reactable/stellarswirl.go
+index 9575c620..aa5db394 100644
+--- a/pkg/reactable/stellarswirl.go
++++ b/pkg/reactable/stellarswirl.go
+@@ -41,8 +41,8 @@ func (r *Reactable) queueStellarSwirl(charIndex int, mod info.ReactionModKey) {
+ 		DamageSrc:        r.self.Key(),
+ 		Abil:             "Stellar Swirl",
+ 		AttackTag:        attacks.AttackTagReactionStellarSwirl,
+-		ICDTag:           attacks.ICDTagSwirlCryo,   // TODO: use stellar swirl ICD tag
+-		ICDGroup:         attacks.ICDGroupReactionA, // TODO: use stellar swirl ICD group
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
+ 		StrikeType:       attacks.StrikeTypeDefault,
+ 		Element:          attributes.Anemo,
+ 		IgnoreDefPercent: 1,

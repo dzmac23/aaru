@@ -48,7 +48,9 @@ for patch in "$repo_root"/patches/*.patch; do
   name="$(basename "$patch" .patch)"
   # The character or weapon folder the patch adds (e.g. internal/characters/linnea or
   # internal/weapons/catalyst/starsealed): if gcsim already has it, gcsim includes it itself.
-  adds="$(grep -m1 -oE '^\+\+\+ b/internal/(characters|weapons/[a-z]+)/[a-z0-9]+/' "$patch" | sed -e 's#^+++ b/##' -e 's#/$##' || true)"
+  # Only a folder the patch creates counts (a "--- /dev/null" file there): patches that change
+  # characters gcsim already has (fixes, upstream) add no folder, so they fail loudly instead.
+  adds="$(grep -A1 -E '^--- /dev/null' "$patch" | grep -m1 -oE '^\+\+\+ b/internal/(characters|weapons/[a-z]+)/[a-z0-9]+/' | sed -e 's#^+++ b/##' -e 's#/$##' || true)"
   if git -C "$src" apply --reverse --check "$patch" 2>/dev/null; then
     echo "Patch $name: already applied"
     patches+=("$name")

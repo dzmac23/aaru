@@ -1,0 +1,445 @@
+Fixes from open gcsim pull requests: not merged or reviewed by gcsim's maintainers yet, so results
+they touch are experimental. When gcsim merges and releases them, the build says this patch is
+already applied (or no longer applies): then delete this file, or the part gcsim now has.
+
+Pull requests (github.com/genshinsim/gcsim), at these commits:
+  #3278 ffc8338  Yelan C4: the HP bonus no longer keeps growing when she reuses her Skill
+  #3276 8a463e4  Flower-Wreathed Feathers with Chasca: the DMG bonus stops when her aim is released
+                 (adds an "aim released" event; nothing else listens to it)
+  #3288 d3eafc2  Nocturne's Curtain Call: uses the special-reaction attack event
+  #3289 2de6375  Breezeborne Refrain: activation and several wielders
+  #3284 1788d92  set_starting_moonridge_dew(n) for configs (like set_starting_verdant_dew)
+Left out: website files (ui/) and the pull requests' new test files.
+
+diff --git a/internal/characters/yelan/skill.go b/internal/characters/yelan/skill.go
+index eff101b2..3261b76f 100644
+--- a/internal/characters/yelan/skill.go
++++ b/internal/characters/yelan/skill.go
+@@ -58,20 +58,17 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 		}
+ 	}
+ 
+-	if !c.StatusIsActive("yelanc4") {
+-		c.c4count = 0
+-		c.Core.Log.NewEvent("c4 stacks set to 0", glog.LogCharacterEvent, c.Index())
+-	}
++	enemiesMarked := 0
+ 
+ 	// add a task to loop through targets and mark them
+-	marked, ok := p[skillTargetCountTag]
++	maxMarks, ok := p[skillTargetCountTag]
+ 	// default 1
+ 	if !ok {
+-		marked = 1
++		maxMarks = 1
+ 	}
+ 	c.Core.Tasks.Add(func() {
+ 		for _, t := range c.Core.Combat.Enemies() {
+-			if marked == 0 {
++			if enemiesMarked == maxMarks {
+ 				break
+ 			}
+ 			e, ok := t.(*enemy.Enemy)
+@@ -81,11 +78,7 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 			e.SetTag(skillMarkedTag, 1)
+ 			c.Core.Log.NewEvent("marked by Lifeline", glog.LogCharacterEvent, c.Index()).
+ 				Write("target", e.Key())
+-			marked--
+-			c.c4count++
+-			if c.Base.Cons >= 4 {
+-				c.AddStatus("yelanc4", 25*60, true)
+-			}
++			enemiesMarked++
+ 		}
+ 	}, skillHitmark) // TODO: frames for hold e
+ 
+@@ -120,7 +113,6 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 			e.SetTag(skillMarkedTag, 0)
+ 			c.Core.Log.NewEvent("damaging marked target", glog.LogCharacterEvent, c.Index()).
+ 				Write("target", e.Key())
+-			marked--
+ 			// queueing attack one frame later
+ 			// TODO: does hold have different attack size? don't think so?
+ 			c.Core.QueueAttack(ai, combat.NewSingleTargetHit(e.Key()), 1, 1, c.particleCB, cb)
+@@ -128,14 +120,11 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
+ 
+ 		// activate c4 if relevant
+ 		// TODO: check if this is accurate
+-		if c.Base.Cons >= 4 && c.c4count > 0 {
++		if c.Base.Cons >= 4 && enemiesMarked > 0 {
+ 			m := make([]float64, attributes.EndStatType)
+-			m[attributes.HPP] = float64(c.c4count) * 0.1
+-			if m[attributes.HPP] > 0.4 {
+-				m[attributes.HPP] = 0.4
+-			}
++			m[attributes.HPP] = 0.1 * float64(min(enemiesMarked, 4))
+ 			c.Core.Log.NewEvent("c4 activated", glog.LogCharacterEvent, c.Index()).
+-				Write("enemies count", c.c4count)
++				Write("enemies count", enemiesMarked)
+ 			for _, char := range c.Core.Player.Chars() {
+ 				char.AddStatMod(character.StatMod{
+ 					Base:         modifier.NewBaseWithHitlag("yelan-c4", 25*60),
+diff --git a/internal/characters/yelan/yelan.go b/internal/characters/yelan/yelan.go
+index 87675c89..5cc2a3bc 100644
+--- a/internal/characters/yelan/yelan.go
++++ b/internal/characters/yelan/yelan.go
+@@ -24,7 +24,6 @@ type char struct {
+ 	breakthrough bool // tracks breakthrough state
+ 	c2icd        int
+ 	c6count      int
+-	c4count      int // keep track of number of enemies tagged
+ 	burstWatcher *minazuki.Watcher
+ }
+ 
+diff --git a/internal/characters/chasca/aimed.go b/internal/characters/chasca/aimed.go
+index 08dcd248..35e418fc 100644
+--- a/internal/characters/chasca/aimed.go
++++ b/internal/characters/chasca/aimed.go
+@@ -9,6 +9,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+ 	"github.com/genshinsim/gcsim/pkg/core/combat"
++	"github.com/genshinsim/gcsim/pkg/core/event"
+ 	"github.com/genshinsim/gcsim/pkg/core/glog"
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ )
+@@ -192,6 +193,9 @@ func (c *char) fireBullets() {
+ 		return
+ 	}
+ 
++	// the charge ends the moment the volley is released
++	c.Core.Events.Emit(event.OnAimRelease, c.Index())
++
+ 	ai := info.AttackInfo{
+ 		ActorIndex:     c.Index(),
+ 		Abil:           "Shadowhunt Shell",
+diff --git a/internal/weapons/bow/flowerwreathedfeathers/flowerwreathedfeathers.go b/internal/weapons/bow/flowerwreathedfeathers/flowerwreathedfeathers.go
+index cfcc49b5..ec5f8728 100644
+--- a/internal/weapons/bow/flowerwreathedfeathers/flowerwreathedfeathers.go
++++ b/internal/weapons/bow/flowerwreathedfeathers/flowerwreathedfeathers.go
+@@ -16,7 +16,9 @@ import (
+ 
+ const (
+ 	buffStatus = "flowerwreathedfeathers"
+-	icdStatus  = "flowerwreathedfeathers-icd"
++	// one stack is gained every 0.5s spent charging (i.e. in the aiming state)
++	stackInterval = 0.5 * 60
++	maxStacks     = 6
+ )
+ 
+ type Weapon struct {
+@@ -26,14 +28,21 @@ type Weapon struct {
+ 	char     *character.CharWrapper
+ 	stacks   int
+ 	leaveSrc int
++	stackSrc int
+ }
+ 
+ func (w *Weapon) SetIndex(idx int) { w.Index = idx }
+ func (w *Weapon) Init() error      { return nil }
+ 
+-// Decreases Gliding Stamina consumption by 15%. When using Aimed Shots, the DMG dealt by Charged Attacks
+-// increases by 6% every 0.5s. This effect can stack up to 6 times and will be removed 10s after leaving
+-// Aiming Mode.
++// Decreases Gliding Stamina consumption by 15%. When using Aimed Shots, the DMG dealt by Charged
++// Attacks increases by 6% every 0.5s. This effect can stack up to 6 times and will be removed 10s
++// after leaving Aiming Mode.
++//
++// Implementation: each aim action starts a charging window; one stack is gained for every 0.5s
++// (30 frames) of charge time. Charging stops the moment the aimed shot is released (event.OnAimRelease,
++// e.g. Chasca's Shadowhunt volley release / a standard bow shot leaving the bow at its snapshot frame),
++// so a whole volley snapshots the stack count it was charged with. The stacks are removed 10s after
++// the character leaves Aiming Mode, unless they re-enter it in the meantime.
+ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
+ 	w := &Weapon{
+ 		c:    c,
+@@ -56,22 +65,28 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 		},
+ 	})
+ 
++	// a new aim action starts a new charging window
+ 	c.Events.Subscribe(event.OnAimShoot, func(args ...any) {
+ 		if c.Player.Active() != char.Index() {
+ 			return
+ 		}
+-		if char.StatusIsActive(icdStatus) {
++		// cancel any pending buff removal and start stacking
++		w.leaveSrc = -1
++		w.stackSrc = c.F
++		char.QueueCharTask(w.stackTick(w.stackSrc), stackInterval)
++	}, fmt.Sprintf("flower-wreathed-aim-%v", char.Base.Key.String()))
++
++	// the shot was released: charging is over, stop stacking
++	c.Events.Subscribe(event.OnAimRelease, func(args ...any) {
++		if len(args) < 1 {
+ 			return
+ 		}
+-		char.AddStatus(icdStatus, 0.5*60, true)
+-
+-		w.leaveSrc = -1
+-		if w.stacks < 6 {
+-			w.stacks++
++		idx, ok := args[0].(int)
++		if !ok || idx != char.Index() {
++			return
+ 		}
+-		c.Log.NewEvent("flower-wreathed feathers proc'd", glog.LogWeaponEvent, char.Index()).
+-			Write("stacks", w.stacks)
+-	}, fmt.Sprintf("flower-wreathed-aim-%v", char.Base.Key.String()))
++		w.stackSrc++
++	}, fmt.Sprintf("flower-wreathed-release-%v", char.Base.Key.String()))
+ 
+ 	c.Events.Subscribe(event.OnStateChange, func(args ...any) {
+ 		prev := args[0].(action.AnimationState)
+@@ -86,6 +101,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 		if w.leaveSrc != -1 {
+ 			return
+ 		}
++		// left aiming mode: remove the buff after 10s
+ 		w.leaveSrc = c.F
+ 		char.QueueCharTask(w.clearBuff(w.leaveSrc), 10*60)
+ 	}, fmt.Sprintf("flower-wreathed-state-%v", char.Base.Key.String()))
+@@ -106,6 +122,29 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 	return w, nil
+ }
+ 
++// stackTick gains one stack every 0.5s while the charge is ongoing (character on field, in the
++// aiming state, and the shot has not been released yet). The src guard kills stale tick chains
++// when a new aim starts charging or when the shot is released.
++func (w *Weapon) stackTick(src int) func() {
++	return func() {
++		if w.stackSrc != src {
++			return
++		}
++		if w.c.Player.Active() != w.char.Index() {
++			return
++		}
++		if w.c.Player.CurrentState() != action.AimState {
++			return
++		}
++		if w.stacks < maxStacks {
++			w.stacks++
++			w.c.Log.NewEvent("flower-wreathed feathers stack gained", glog.LogWeaponEvent, w.char.Index()).
++				Write("stacks", w.stacks)
++		}
++		w.char.QueueCharTask(w.stackTick(src), stackInterval)
++	}
++}
++
+ func (w *Weapon) clearBuff(src int) func() {
+ 	return func() {
+ 		if w.leaveSrc != src {
+diff --git a/pkg/core/attack.go b/pkg/core/attack.go
+index a3d5f868..e8223a9c 100644
+--- a/pkg/core/attack.go
++++ b/pkg/core/attack.go
+@@ -1,6 +1,8 @@
+ package core
+ 
+ import (
++	"github.com/genshinsim/gcsim/pkg/core/attacks"
++	"github.com/genshinsim/gcsim/pkg/core/event"
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ )
+ 
+@@ -61,6 +63,16 @@ func (c *Core) QueueAttack(
+ 		}
+ 	}
+ 
++	// charged (Extra-tag) attacks with a snapshot phase signal their release at the
++	// snapshot frame; used by e.g. flowerwreathedfeathers to know when charging stops.
++	// snapshotDelay <= 0 (immediate or no-snapshot) queues don't signal a release here
++	// because their queue frame is not the charge end (e.g. already-released follow-ups).
++	if a.AttackTag == attacks.AttackTagExtra && snapshotDelay > 0 {
++		c.Tasks.Add(func() {
++			c.Events.Emit(event.OnAimRelease, a.ActorIndex)
++		}, snapshotDelay)
++	}
++
+ 	switch {
+ 	case snapshotDelay < 0:
+ 		// snapshotDelay < 0 means we don't need a snapshot; optimization for reaction
+diff --git a/pkg/core/event/event.go b/pkg/core/event/event.go
+index c09f0497..3417ff14 100644
+--- a/pkg/core/event/event.go
++++ b/pkg/core/event/event.go
+@@ -76,6 +76,7 @@ const (
+ 	OnChargeAttack // nil
+ 	OnPlunge       // nil
+ 	OnAimShoot     // nil
++	OnAimRelease   // char index; emitted when an aimed/charged (AttackTagExtra) attack is released, i.e. at its snapshot frame
+ 	OnDash
+ 	OnSpecialReactionAttack // target, AttackEvent; event so predamagemods can be applied to the individual lunar/stellar contributions. Emitted once per contributor
+ 	OnMoondriftHarmony      // target, AttackEvent;
+diff --git a/internal/weapons/catalyst/nocturnes/nocturnes.go b/internal/weapons/catalyst/nocturnes/nocturnes.go
+index ca6e34d6..3ecec712 100644
+--- a/internal/weapons/catalyst/nocturnes/nocturnes.go
++++ b/internal/weapons/catalyst/nocturnes/nocturnes.go
+@@ -66,7 +66,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 		nocturneBuff(char, energy, hpBuff, critBuff)
+ 	}
+ 
+-	onLunarReactionAttackF := func(args ...any) {
++	onSpecialReactionAttackF := func(args ...any) {
+ 		atk := args[1].(*info.AttackEvent)
+ 		if atk.Info.ActorIndex != char.Index() {
+ 			return
+@@ -84,7 +84,7 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 	}
+ 
+ 	key := fmt.Sprintf("%v-%v", buffName, char.Base.Key.String())
+-	c.Events.Subscribe(event.OnSpecialReactionAttack, onLunarReactionAttackF, key)
++	c.Events.Subscribe(event.OnSpecialReactionAttack, onSpecialReactionAttackF, key)
+ 	c.Events.Subscribe(event.OnEnemyDamage, onDmgF, key)
+ 	c.Events.Subscribe(event.OnLunarCharged, onReactF, key)
+ 	c.Events.Subscribe(event.OnLunarBloom, onReactF, key)
+diff --git a/pkg/core/player/character/mods.go b/pkg/core/player/character/mods.go
+index 8ffa1b33..5b46df8f 100644
+--- a/pkg/core/player/character/mods.go
++++ b/pkg/core/player/character/mods.go
+@@ -66,7 +66,7 @@ func (c *CharWrapper) AddStatus(key string, dur int, hitlag bool) {
+ // Add an AttackMod.
+ //
+ // Note: If the AttackMod can affect Lunar reaction damage, an additional subscription
+-// to OnLunarReactionAttack should be added to apply the AttackMod to individual contributions
++// to OnSpecialReactionAttack should be added to apply the AttackMod to individual contributions
+ //
+ //	m := make([]float64, attributes.EndStatType)
+ //	m[attributes.CR] = 0.12
+diff --git a/internal/weapons/bow/breezebornerefrain/breezebornerefrain.go b/internal/weapons/bow/breezebornerefrain/breezebornerefrain.go
+index 43c9208f..b2644565 100644
+--- a/internal/weapons/bow/breezebornerefrain/breezebornerefrain.go
++++ b/internal/weapons/bow/breezebornerefrain/breezebornerefrain.go
+@@ -13,26 +13,62 @@ import (
+ const (
+ 	erBufffKey      = "breezeborne-refrain-er"
+ 	viperKey        = "thus-lied-the-viper"
++	viperBuffKey    = "thus-lied-the-viper-buff"
+ 	hymnStackICDKey = "hymn-of-the-pure-stack-icd"
+ )
+ 
+ type Weapon struct {
+ 	Index        int
+ 	stackCounter int
++	core         *core.Core
++	stellarBuff  float64
+ }
+ 
+ func (w *Weapon) SetIndex(idx int) { w.Index = idx }
+-func (w *Weapon) Init() error      { return nil }
++
++func (w *Weapon) Init() error {
++	// NewWeapon runs before the full party exists. Register the team modifier here.
++	for _, ch := range w.core.Player.Chars() {
++		ch.AddReactBonusMod(character.ReactBonusMod{
++			// The permanent modifier must not activate the holder's temporary status.
++			Base:   modifier.NewBase(viperBuffKey, -1),
++			Amount: w.reactionBonus,
++		})
++	}
++	return nil
++}
++
++func (w *Weapon) reactionBonus(ai info.AttackInfo) float64 {
++	switch ai.AttackTag {
++	case attacks.AttackTagDirectStellarConduct,
++		attacks.AttackTagDirectStellarSwirl,
++		attacks.AttackTagReactionStellarSwirl:
++	default:
++		return 0
++	}
++
++	// Keep one non-stacking team modifier, but consider every holder's own
++	// activation window and refinement instead of whichever holder initialized last.
++	var bonus float64
++	for _, ch := range w.core.Player.Chars() {
++		holder, ok := ch.Equip.Weapon.(*Weapon)
++		if ok && ch.StatusIsActive(viperKey) {
++			bonus = max(bonus, holder.stellarBuff)
++		}
++	}
++	return bonus
++}
+ 
+ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile) (info.Weapon, error) {
+-	w := &Weapon{}
+ 	r := p.Refine
++	w := &Weapon{
++		core:        c,
++		stellarBuff: 0.18 + 0.06*float64(r),
++	}
+ 
+ 	erBuff := make([]float64, attributes.EndStatType)
+ 	erBuff[attributes.ER] = 0.15 + float64(r)*0.05
+ 
+-	stellarBuff := 0.18 + 0.06*float64(r)
+-
+ 	char.AddStatMod(character.StatMod{
+ 		Base: modifier.NewBase(erBufffKey, -1),
+ 		Amount: func() []float64 {
+@@ -40,27 +76,6 @@ func NewWeapon(c *core.Core, char *character.CharWrapper, p info.WeaponProfile)
+ 		},
+ 	})
+ 
+-	// TODO: how does this work with multiple holders that are different refine levels?
+-	for _, ch := range c.Player.Chars() {
+-		ch.AddReactBonusMod(character.ReactBonusMod{
+-			Base: modifier.NewBase(viperKey, -1),
+-			Amount: func(ai info.AttackInfo) float64 {
+-				if !char.StatusIsActive(viperKey) {
+-					return 0
+-				}
+-				switch ai.AttackTag {
+-				case
+-					attacks.AttackTagDirectStellarConduct,
+-					attacks.AttackTagDirectStellarSwirl,
+-					attacks.AttackTagReactionStellarSwirl:
+-					return stellarBuff
+-				default:
+-					return 0
+-				}
+-			},
+-		})
+-	}
+-
+ 	onSkillOrBurstHit := func(args ...any) {
+ 		atk, ok := args[1].(*info.AttackEvent)
+ 		if !ok {
+diff --git a/pkg/gcs/eval/sysfunc.go b/pkg/gcs/eval/sysfunc.go
+index 600b34b1..5101ab90 100644
+--- a/pkg/gcs/eval/sysfunc.go
++++ b/pkg/gcs/eval/sysfunc.go
+@@ -38,6 +38,7 @@ func (e *Eval) initSysFuncs(env *Env) {
+ 	e.addSysFunc("is_target_dead", e.isTargetDead, env)
+ 	e.addSysFunc("pick_up_crystallize", e.pickUpCrystallize, env)
+ 	e.addSysFunc("set_starting_verdant_dew", e.setStartingVerdantDew, env)
++	e.addSysFunc("set_starting_moonridge_dew", e.setStartingMoonridgeDew, env)
+ 	e.addSysFunc("movement", e.movement, env)
+ 
+ 	// math
+@@ -361,6 +362,25 @@ func (e *Eval) setStartingVerdantDew(c *ast.CallExpr, env *Env) (Obj, error) {
+ 	return &null{}, nil
+ }
+ 
++func (e *Eval) setStartingMoonridgeDew(c *ast.CallExpr, env *Env) (Obj, error) {
++	objs, err := e.validateArguments(c, env, typNum)
++	if err != nil {
++		return nil, err
++	}
++	f := ntoi(objs[0].(*number))
++
++	if f < 0 || f > 3 {
++		return nil, fmt.Errorf("invald value for set_starting_moonridge_dew, expected integer between 0-3, got %v", f)
++	}
++
++	if e.Core.F > 1 {
++		return nil, fmt.Errorf("cannot call set_starting_moonridge_dew after frame 1, got frame %v", e.Core.F)
++	}
++
++	e.Core.Player.SetMoonridgeDew(int(f))
++	return &null{}, nil
++}
++
+ func (e *Eval) movement(c *ast.CallExpr, env *Env) (Obj, error) {
+ 	objs, err := e.validateArguments(c, env, typNum)
+ 	if err != nil {
