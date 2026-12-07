@@ -74,7 +74,7 @@ These were reached in planning or along the way and stand unless the owner says 
 | File | What it is | Made by |
 | --- | --- | --- |
 | `data/characters.json` | 129 playable characters (seven Traveler elements as separate entries): element, weapon, rarity, ascension stat, stats at every level, gcsim key, C3/C5 talents, `gcsim_patch` for patched ones | `scripts/export_game_data.js` (genshin-db) |
-| `data/weapons.json` | 246 weapons of 3★ and up: stats at every level, passive template with R1–R5 values, gcsim key | same |
+| `data/weapons.json` | 244 weapons of 3★ and up: stats at every level, passive template with R1–R5 values, gcsim key | same |
 | `data/artifact_sets.json` | 63 sets: 2- and 4-piece text, gcsim key | same |
 | `data/library.json` | The Library's game text and each talent's scaling exactly as the game stores it | `scripts/export_library_text.mjs` |
 | `data/library_details.json` | Hand-written Library details: At a glance, What the game doesn't tell you, All effects in one place | by hand, checked against gcsim |

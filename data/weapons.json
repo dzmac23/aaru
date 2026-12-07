@@ -10391,7 +10391,7 @@
   "rarity": 4,
   "substat": "CRIT Rate",
   "passive_name": "A Candle Woven From the Night",
-  "passive_template": "For every party member other than the equipping character: \u00b7 Who is of the same Elemental Type as the equipper: The equipping character's Elemental Mastery is increased by {0}; \u00b7 Who is not of the same Elemental Type as the equipper: The equipping character's ATK increases by {1}. The two effects described above can stack up to 3 times in total, with Elemental Mastery buffs applied first.",
+  "passive_template": "For every party member other than the equipping character: · Who is of the same Elemental Type as the equipper: The equipping character's Elemental Mastery is increased by {0}; · Who is not of the same Elemental Type as the equipper: The equipping character's ATK increases by {1}. The two effects described above can stack up to 3 times in total, with Elemental Mastery buffs applied first.",
   "refinement_values": [
    [
     "64",
@@ -14202,7 +14202,7 @@
   "rarity": 4,
   "substat": "ATK",
   "passive_name": "Strong Strike",
-  "passive_template": "Effective only on the following platform: \n\"PlayStation\u00ae\"\nDealing Cryo DMG to opponents increases this character's Normal and Charged Attack DMG by 10% for 6s. This effect can have a maximum of 2 stacks. Additionally, when Aloy equips Predator, ATK is increased by 66.",
+  "passive_template": "Effective only on the following platform: \n\"PlayStation®\"\nDealing Cryo DMG to opponents increases this character's Normal and Charged Attack DMG by 10% for 6s. This effect can have a maximum of 2 stacks. Additionally, when Aloy equips Predator, ATK is increased by 66.",
   "refinement_values": [
    [],
    null,
@@ -14487,182 +14487,6 @@
     "level": "90",
     "base_atk": 674.3345459999999,
     "substat_value": 0.220512
-   }
-  ]
- },
- {
-  "name": "Prized Isshin Blade",
-  "type": "Sword",
-  "rarity": 4,
-  "substat": "ATK",
-  "passive_name": "Wandering Striker",
-  "passive_template": "When a Normal, Charged, or Plunging Attack hits an opponent, it will release an Accursed Spirit, dealing AoE DMG equal to 180% of ATK and restoring 100% of ATK as HP. This effect can be triggered once every 8s. The DMG done by this weapon's wielder is decreased by 50%.",
-  "refinement_values": [
-   [],
-   null,
-   null,
-   null,
-   null
-  ],
-  "gcsim_key": null,
-  "stats": [
-   {
-    "level": "1",
-    "base_atk": 42.401,
-    "substat_value": 0.09
-   },
-   {
-    "level": "20",
-    "base_atk": 108.92816900000001,
-    "substat_value": 0.15902999999999998
-   },
-   {
-    "level": "20+",
-    "base_atk": 134.828169,
-    "substat_value": 0.15902999999999998
-   },
-   {
-    "level": "40",
-    "base_atk": 204.83222,
-    "substat_value": 0.23175
-   },
-   {
-    "level": "40+",
-    "base_atk": 230.83222,
-    "substat_value": 0.23175
-   },
-   {
-    "level": "50",
-    "base_atk": 265.85544600000003,
-    "substat_value": 0.26811
-   },
-   {
-    "level": "50+",
-    "base_atk": 291.755446,
-    "substat_value": 0.26811
-   },
-   {
-    "level": "60",
-    "base_atk": 326.77867200000003,
-    "substat_value": 0.30446999999999996
-   },
-   {
-    "level": "60+",
-    "base_atk": 352.678672,
-    "substat_value": 0.30446999999999996
-   },
-   {
-    "level": "70",
-    "base_atk": 387.659497,
-    "substat_value": 0.34074
-   },
-   {
-    "level": "70+",
-    "base_atk": 413.659497,
-    "substat_value": 0.34074
-   },
-   {
-    "level": "80",
-    "base_atk": 448.682723,
-    "substat_value": 0.37710000000000005
-   },
-   {
-    "level": "80+",
-    "base_atk": 474.582723,
-    "substat_value": 0.37710000000000005
-   },
-   {
-    "level": "90",
-    "base_atk": 509.605949,
-    "substat_value": 0.41346
-   }
-  ]
- },
- {
-  "name": "Prized Isshin Blade",
-  "type": "Sword",
-  "rarity": 4,
-  "substat": "ATK",
-  "passive_name": "Wandering Striker",
-  "passive_template": "When a Normal, Charged, or Plunging Attack hits an opponent, it will release an Accursed Spirit, dealing AoE DMG equal to 180% of ATK and restoring 100% of ATK as HP. This effect can be triggered once every 8s. The DMG done by this weapon's wielder is decreased by 50%.",
-  "refinement_values": [
-   [],
-   null,
-   null,
-   null,
-   null
-  ],
-  "gcsim_key": null,
-  "stats": [
-   {
-    "level": "1",
-    "base_atk": 42.401,
-    "substat_value": 0.09
-   },
-   {
-    "level": "20",
-    "base_atk": 108.92816900000001,
-    "substat_value": 0.15902999999999998
-   },
-   {
-    "level": "20+",
-    "base_atk": 134.828169,
-    "substat_value": 0.15902999999999998
-   },
-   {
-    "level": "40",
-    "base_atk": 204.83222,
-    "substat_value": 0.23175
-   },
-   {
-    "level": "40+",
-    "base_atk": 230.83222,
-    "substat_value": 0.23175
-   },
-   {
-    "level": "50",
-    "base_atk": 265.85544600000003,
-    "substat_value": 0.26811
-   },
-   {
-    "level": "50+",
-    "base_atk": 291.755446,
-    "substat_value": 0.26811
-   },
-   {
-    "level": "60",
-    "base_atk": 326.77867200000003,
-    "substat_value": 0.30446999999999996
-   },
-   {
-    "level": "60+",
-    "base_atk": 352.678672,
-    "substat_value": 0.30446999999999996
-   },
-   {
-    "level": "70",
-    "base_atk": 387.659497,
-    "substat_value": 0.34074
-   },
-   {
-    "level": "70+",
-    "base_atk": 413.659497,
-    "substat_value": 0.34074
-   },
-   {
-    "level": "80",
-    "base_atk": 448.682723,
-    "substat_value": 0.37710000000000005
-   },
-   {
-    "level": "80+",
-    "base_atk": 474.582723,
-    "substat_value": 0.37710000000000005
-   },
-   {
-    "level": "90",
-    "base_atk": 509.605949,
-    "substat_value": 0.41346
    }
   ]
  },
@@ -20783,7 +20607,7 @@
   "rarity": 4,
   "substat": "ATK",
   "passive_name": "Descension",
-  "passive_template": "Effective only on the following platform: \n\"PlayStation\u00ae\"\nHitting opponents with Normal and Charged Attacks grants a {0} chance to deal {1} ATK as DMG in a small AoE. This effect can only occur once every 10s. Additionally, if the Traveler equips the Sword of Descension, their ATK is increased by {2}.",
+  "passive_template": "Effective only on the following platform: \n\"PlayStation®\"\nHitting opponents with Normal and Charged Attacks grants a {0} chance to deal {1} ATK as DMG in a small AoE. This effect can only occur once every 10s. Additionally, if the Traveler equips the Sword of Descension, their ATK is increased by {2}.",
   "refinement_values": [
    [
     "50%",
