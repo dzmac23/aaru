@@ -1,82 +1,105 @@
 Nefer for gcsim, from an unmerged gcsim pull request, moved onto gcsim v2.50.0 (+ linnea.patch),
-plus fixes for the problems gcsim's tests and review found.
+plus fixes this project still needs.
 
-Source: https://github.com/genshinsim/gcsim/pull/3045 ("Nefer try 2") by dersario, commits d833248
-        and 4932d0e (2026-09-20), based on an older gcsim (d6be803); replayed onto v2.50.0 with
-        linnea.patch applied, without conflicts. Apply after linnea.patch (patches apply in name order).
+Source: https://github.com/genshinsim/gcsim/pull/3285 (Nefer) by Aurceive and Matoba004, at its head
+        commit c0d0ea1 (2026-11-23), based on gcsim main 2663bac (newer than v2.50.0, but none of the
+        files it touches changed between v2.50.0 and 2663bac, so nothing else from main is needed);
+        applied onto v2.50.0 with linnea.patch applied, without conflicts. Apply after linnea.patch
+        (patches apply in name order). Replaces the earlier port of pull request #3045.
 Not reviewed or accepted by gcsim's maintainers: results are experimental.
 
-Left out: the website files (ui/).
+Left out: the website and docs files (ui/). Also left out, because they change nothing once the fix
+below is in: the pull request's edits to internal/characters/skirk/dash.go and
+internal/template/character/stam.go (they only switched dash stamina to the new stamina-spec call
+and skipped it when the cost is 0).
 
+Stamina: the pull request lets a character say how much stamina an action needs and when it is
+spent (used by Nefer: her charged attack needs about 1 s of Slither stamina, 18.15, to start; a tap
+costs nothing; holding drains 18.15 per second). Characters without it behave as before.
 Verdant Dew: the pull request adds a general "Verdant Dew rate" hook to gcsim's player code. Only
-Nefer (her ascension passive and C4) uses it; without her, Dew generation is unchanged (checked with
-a Lunar-Bloom team: identical results with and without this patch).
+Nefer (her ascension passive and C4) uses it; without her, Dew generation is unchanged.
+Checked: a Skirk team, a Lunar-Bloom team without Nefer and a stamina-limited team give identical
+results with and without this patch (same seeds).
 
 Fixes added by this project:
   - Marked "incomplete" in gcsim (as linnea.patch does for Linnea), so every result with her shows
     gcsim's "may not match the game exactly yet" warning.
-  - Plunge removed: it dealt damage but had no frames, so gcsim's ability test crashed, and its
-    timings were never counted. Plunging gives gcsim's usual "not implemented" error.
-  - Normal attack 4: the animation (51) was shorter than its measured walk cancel (63); now 63.
-  - Burst energy: ConsumeEnergy(60) drained energy 60 frames late (the argument is a delay, not an
-    amount). Her drain frame isn't counted; 4 frames, the delay gcsim uses most often.
-  - Burst damage bonus from Veil stacks: it lasted 90 frames and ended before both hits (104, 149),
-    so it never applied. It now lasts until the second hit (150 frames), as gcsim's review asked.
   - Slither (held charged attack) no longer walks her towards the enemy (no other gcsim character
-    moves the player; the review asked for it). Seeds of Deceit appear around the enemy, inside her
-    6 m pickup radius.
+    moves the player; gcsim's review asked for it). Seeds of Deceit appear around the enemy, inside
+    her 6 m pickup radius.
+  - Charged attacks with a stamina cost of 0 (e.g. claymore charged attacks, Neuvillette, Lauma)
+    still call gcsim's stamina use, as before: the pull request skipped it, which would change when
+    stamina starts to regenerate for other characters.
+Earlier fixes no longer needed (the pull request fixed them itself): plunge (she has none; plunging
+gives gcsim's usual "not implemented" error), normal attack 4 length (now 63), burst energy drain
+timing (now a 7-frame delay), burst Veil damage bonus duration (now lasts 10 s).
 
 Known open points (not changed here): most of her kit hasn't been reviewed by gcsim yet; the Seeds
-of Deceit pickup radius (6 m) is the author's assumption; untested fixes proposed in review
-(Phantasm second hit after a cancel, C6 end hit) aren't included.
+of Deceit pickup radius (6 m) is the author's assumption.
 
 This file is applied by scripts/build-gcsim.sh. When gcsim includes Nefer itself, the build skips
 it and says so; then delete this file.
 
 diff --git a/internal/characters/nefer/asc.go b/internal/characters/nefer/asc.go
 new file mode 100644
-index 00000000..378a5b6a
+index 00000000..8e6dfb3d
 --- /dev/null
 +++ b/internal/characters/nefer/asc.go
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,104 @@
 +package nefer
 +
 +import (
-+	"math"
-+
 +	"github.com/genshinsim/gcsim/pkg/core/attacks"
 +	"github.com/genshinsim/gcsim/pkg/core/attributes"
 +	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
 +	"github.com/genshinsim/gcsim/pkg/core/info"
 +	"github.com/genshinsim/gcsim/pkg/reactable"
 +)
 +
 +const (
 +	lunarbloomBonusKey = "nefer-lunarbloom-bonus"
-+	p2DewWindowKey     = "nefer-p2-dew-window"
-+	p2DewRateKey       = "nefer-p2-dew-rate"
-+	p2DewWindowDur     = 5 * 60
++	a4DewWindowKey     = "nefer-p2-dew-window"
++	a4DewRateKey       = "nefer-p2-dew-rate"
++	a4DewWindowDur     = 5 * 60
 +)
 +
-+func (c *char) p2Active() bool {
-+	return c.Base.Ascension >= 4
-+}
-+
-+func (c *char) p2DewRateBonus() float64 {
-+	bonusSteps := math.Floor(max(c.Stat(attributes.EM)-500, 0) / 100)
-+	return min(bonusSteps*0.1, 0.5)
-+}
-+
-+func (c *char) p2Init() {
-+	if !c.p2Active() {
++func (c *char) a1Init() {
++	if c.Base.Ascension < 1 {
 +		return
 +	}
 +
-+	c.Core.Player.AddVerdantDewRateMod(p2DewRateKey, -1, func() (float64, bool) {
-+		if !c.StatusIsActive(shadowDanceKey) || !c.slitherActive() || !c.StatusIsActive(p2DewWindowKey) {
++	if c.Core.Player.GetMoonsignLevel() < 2 {
++		return
++	}
++
++	c.Core.Events.Subscribe(event.OnDendroCore, func(args ...any) {
++		if !c.StatusIsActive(seedWindowKey) {
++			return
++		}
++
++		core, ok := args[0].(info.Gadget)
++		if !ok || core.GadgetTyp() != info.GadgetTypDendroCore {
++			return
++		}
++		if c.isSeedOfDeceit(core) {
++			return
++		}
++
++		c.replaceDendroCoreWithSeed(core)
++	}, "nefer-a1-seed-conversion")
++}
++
++func (c *char) a4Init() {
++	if c.Base.Ascension < 4 {
++		return
++	}
++
++	c.Core.Player.AddVerdantDewRateMod(a4DewRateKey, -1, func() (float64, bool) {
++		if !c.StatusIsActive(shadowDanceKey) || !c.StatusIsActive(a4DewWindowKey) {
 +			return 0, false
 +		}
-+		return c.p2DewRateBonus(), false
++		return c.a4BuffAmt, false
 +	})
 +
 +	c.Core.Events.Subscribe(event.OnLunarBloom, func(args ...any) {
@@ -84,8 +107,30 @@ index 00000000..378a5b6a
 +		if atk.Info.ActorIndex < 0 || atk.Info.ActorIndex >= len(c.Core.Player.Chars()) {
 +			return
 +		}
-+		c.AddStatus(p2DewWindowKey, p2DewWindowDur, true)
-+	}, p2DewWindowKey)
++		c.AddStatus(a4DewWindowKey, a4DewWindowDur, true)
++		c.updateDewRateBonusStart(c.Core.F)
++	}, a4DewWindowKey)
++}
++
++func (c *char) updateDewRateBonusStart(src int) {
++	c.a4BuffSrc = src
++	c.updateDewRateBonus(src)
++}
++
++func (c *char) updateDewRateBonus(src int) {
++	if src != c.a4BuffSrc {
++		return
++	}
++
++	if !c.StatusIsActive(a4DewWindowKey) {
++		return
++	}
++
++	c.a4BuffAmt = min(max(c.Stat(attributes.EM)-500, 0)/1000, 0.5)
++
++	c.QueueCharTask(func() {
++		c.updateDewRateBonus(src)
++	}, 0.5*60)
 +}
 +
 +func (c *char) lunarbloomInit() {
@@ -96,15 +141,21 @@ index 00000000..378a5b6a
 +		if atk.Info.AttackTag != attacks.AttackTagDirectLunarBloom {
 +			return
 +		}
-+		atk.Info.BaseDmgBonus += min(c.Stat(attributes.EM)*0.000175, 0.14)
++		bonus := min(c.Stat(attributes.EM)*0.000175, 0.14)
++
++		if c.Core.Flags.LogDebug {
++			c.Core.Log.NewEvent("nefer adding lunarbloom base damage", glog.LogCharacterEvent, c.Index()).Write("bonus", bonus)
++		}
++
++		atk.Info.BaseDmgBonus += bonus
 +	}, lunarbloomBonusKey)
 +}
 diff --git a/internal/characters/nefer/attack.go b/internal/characters/nefer/attack.go
 new file mode 100644
-index 00000000..ad766fe9
+index 00000000..d16bf1b8
 --- /dev/null
 +++ b/internal/characters/nefer/attack.go
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,104 @@
 +package nefer
 +
 +import (
@@ -125,62 +176,79 @@ index 00000000..ad766fe9
 +}
 +
 +var (
-+	attackFrames   [][]int
-+	attackHitmarks = []int{10, 8, 26, 22}
-+	attackHitboxes = [][]float64{{2, 8}, {2, 8}, {2.5, 9}, {2.8, 8}}
-+	attackOffsets  = []float64{0, 0, 0, -0.5}
++	attackFrames           [][]int
++	attackHitmarks         = [][]int{{10}, {8}, {10, 10 + 16}, {22}}
++	attackHitlagHaltFrames = []float64{0.035, 0.035, 0.03, 0.05}
++	attackHitboxes         = [][][]float64{{{1.5}}, {{2, 3.5}}, {{2.1}, {2.5, 3}}, {{2.5}}}
++	attackOffsets          = [][]float64{{0.5}, {0}, {1.2, -0.3}, {1}}
 +)
 +
 +func init() {
 +	attackFrames = make([][]int, normalHitNum)
 +
-+	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0], 40)
++	attackFrames[0] = frames.InitNormalCancelSlice(attackHitmarks[0][0], 40)
 +	attackFrames[0][action.ActionAttack] = 15
-+	attackFrames[0][action.ActionCharge] = 40
 +	attackFrames[0][action.ActionWalk] = 33
 +
-+	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1], 38)
++	attackFrames[1] = frames.InitNormalCancelSlice(attackHitmarks[1][0], 38)
 +	attackFrames[1][action.ActionAttack] = 20
-+	attackFrames[1][action.ActionCharge] = 38
 +	attackFrames[1][action.ActionWalk] = 34
 +
-+	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2], 62)
++	attackFrames[2] = frames.InitNormalCancelSlice(attackHitmarks[2][1], 62)
 +	attackFrames[2][action.ActionAttack] = 49
-+	attackFrames[2][action.ActionCharge] = 62
 +	attackFrames[2][action.ActionWalk] = 50
 +
-+	attackFrames[3] = frames.InitNormalCancelSlice(attackHitmarks[3], 51)
-+	attackFrames[3][action.ActionWalk] = 63
-+	attackFrames[3][action.InvalidAction] = 63 // kairi: the animation can't end before the measured walk cancel (63)
++	attackFrames[3] = frames.InitNormalCancelSlice(attackHitmarks[3][0], 63)
 +	attackFrames[3][action.ActionAttack] = 51
 +}
 +
 +func (c *char) Attack(p map[string]int) (action.Info, error) {
 +	ai := info.AttackInfo{
-+		ActorIndex: c.Index(),
-+		Abil:       fmt.Sprintf("Normal %v", c.NormalCounter+1),
-+		AttackTag:  attacks.AttackTagNormal,
-+		ICDTag:     attacks.ICDTagNormalAttack,
-+		ICDGroup:   attacks.ICDGroupDefault,
-+		StrikeType: attacks.StrikeTypeDefault,
-+		Element:    attributes.Dendro,
-+		Durability: 25,
-+		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
++		ActorIndex:       c.Index(),
++		Abil:             fmt.Sprintf("Normal %v", c.NormalCounter+1),
++		AttackTag:        attacks.AttackTagNormal,
++		ICDTag:           attacks.ICDTagNormalAttack,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeDefault,
++		Element:          attributes.Dendro,
++		Durability:       25,
++		HitlagFactor:     0.01,
++		HitlagHaltFrames: attackHitlagHaltFrames[c.NormalCounter],
++		Mult:             attack[c.NormalCounter][c.TalentLvlAttack()],
 +	}
 +
-+	cb := combat.NewBoxHit(
-+		c.Core.Combat.Player(),
-+		c.Core.Combat.PrimaryTarget(),
-+		info.Point{Y: attackOffsets[c.NormalCounter]},
-+		attackHitboxes[c.NormalCounter][0],
-+		attackHitboxes[c.NormalCounter][1],
-+	)
++	var cb info.AttackPattern
++
++	if c.NormalCounter == 1 {
++		cb = combat.NewBoxHit(
++			c.Core.Combat.Player(),
++			c.Core.Combat.PrimaryTarget(),
++			info.Point{Y: attackOffsets[c.NormalCounter][0]},
++			attackHitboxes[c.NormalCounter][0][0],
++			attackHitboxes[c.NormalCounter][0][1],
++		)
++	} else {
++		cb = combat.NewCircleHit(
++			c.Core.Combat.Player(),
++			c.Core.Combat.PrimaryTarget(),
++			info.Point{Y: attackOffsets[c.NormalCounter][0]},
++			attackHitboxes[c.NormalCounter][0][0],
++		)
++	}
 +
 +	if c.NormalCounter == 2 {
-+		c.Core.QueueAttack(ai, cb, 10, 10)
-+		c.Core.QueueAttack(ai, cb, 26, 26)
++		c.Core.QueueAttack(ai, cb, attackHitmarks[c.NormalCounter][0], attackHitmarks[c.NormalCounter][0])
++
++		cb = combat.NewBoxHit(
++			c.Core.Combat.Player(),
++			c.Core.Combat.PrimaryTarget(),
++			info.Point{Y: attackOffsets[c.NormalCounter][0]},
++			attackHitboxes[c.NormalCounter][1][0],
++			attackHitboxes[c.NormalCounter][1][1],
++		)
++		c.Core.QueueAttack(ai, cb, attackHitmarks[c.NormalCounter][1], attackHitmarks[c.NormalCounter][1])
 +	} else {
-+		c.Core.QueueAttack(ai, cb, attackHitmarks[c.NormalCounter], attackHitmarks[c.NormalCounter])
++		c.Core.QueueAttack(ai, cb, attackHitmarks[c.NormalCounter][0], attackHitmarks[c.NormalCounter][0])
 +	}
 +
 +	defer c.AdvanceNormalIndex()
@@ -192,15 +260,12 @@ index 00000000..ad766fe9
 +		State:           action.NormalAttackState,
 +	}, nil
 +}
-+
-+// kairi: the plunge was removed. It had no frames (gcsim's ability test crashed on it) and its
-+// timings were never counted, so plunging gives gcsim's usual "not implemented" error instead.
 diff --git a/internal/characters/nefer/burst.go b/internal/characters/nefer/burst.go
 new file mode 100644
-index 00000000..8d672d83
+index 00000000..ad61207e
 --- /dev/null
 +++ b/internal/characters/nefer/burst.go
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,97 @@
 +package nefer
 +
 +import (
@@ -214,47 +279,37 @@ index 00000000..8d672d83
 +	"github.com/genshinsim/gcsim/pkg/modifier"
 +)
 +
-+var burstFrames []int
-+
-+const neferBurstBonusKey = "nefer-burst-veil-bonus"
-+
-+const (
-+	burstAttackCancelFrame         = 119
-+	burstNormalChargeCancelFrame   = 131
-+	burstPhantasmChargeCancelFrame = 124
-+	burstSkillCancelFrame          = 119
-+	burstDashCancelFrame           = 120
-+	burstJumpCancelFrame           = 120
-+	burstSwapCancelFrame           = 118
-+	burstWalkCancelFrame           = 119
-+	burstAnimationLength           = 131
++var (
++	burstFrames   []int
++	burstHitmarks = []int{101, 101 + 44}
 +)
 +
++const burstBonusKey = "nefer-burst-veil-bonus"
++
 +func init() {
-+	burstFrames = frames.InitAbilSlice(burstAnimationLength)
-+	burstFrames[action.ActionAttack] = burstAttackCancelFrame
-+	burstFrames[action.ActionSkill] = burstSkillCancelFrame
-+	burstFrames[action.ActionDash] = burstDashCancelFrame
-+	burstFrames[action.ActionJump] = burstJumpCancelFrame
-+	burstFrames[action.ActionSwap] = burstSwapCancelFrame
-+	burstFrames[action.ActionWalk] = burstWalkCancelFrame
++	burstFrames = frames.InitAbilSlice(131)
++	burstFrames[action.ActionAttack] = 119
++	burstFrames[action.ActionSkill] = 119
++	burstFrames[action.ActionDash] = 120
++	burstFrames[action.ActionJump] = 120
++	burstFrames[action.ActionSwap] = 118
++	burstFrames[action.ActionWalk] = 119
 +}
 +
 +func (c *char) Burst(p map[string]int) (action.Info, error) {
 +	stacks := c.consumeVeilStacks()
 +	bonus := 0.0
 +	if stacks > 0 {
-+		bonus = float64(stacks) * burst[4][c.TalentLvlBurst()]
++		bonus = float64(stacks) * veil_bonus[c.TalentLvlBurst()]
 +	}
 +
 +	if bonus > 0 {
 +		m := make([]float64, attributes.EndStatType)
 +		m[attributes.DmgP] = bonus
 +		c.AddAttackMod(character.AttackMod{
-+			// kairi: was 90 frames, which ended before both hits (104 and 149): last until the second hit.
-+			Base: modifier.NewBase(neferBurstBonusKey, 149+1),
++			Base: modifier.NewBaseWithHitlag(burstBonusKey, 10*60),
 +			Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-+				if atk.Info.Abil != "Sacred Vow: True Eye's Phantasm (Hit 1)" && atk.Info.Abil != "Sacred Vow: True Eye's Phantasm (Hit 2)" {
++				if atk.Info.AttackTag != attacks.AttackTagElementalBurst {
 +					return nil
 +				}
 +				return m
@@ -266,45 +321,40 @@ index 00000000..8d672d83
 +		ActorIndex: c.Index(),
 +		Abil:       "Sacred Vow: True Eye's Phantasm (Hit 1)",
 +		AttackTag:  attacks.AttackTagElementalBurst,
-+		ICDTag:     attacks.ICDTagElementalBurst,
++		ICDTag:     attacks.ICDTagNeferElementalBurst,
 +		ICDGroup:   attacks.ICDGroupDefault,
 +		StrikeType: attacks.StrikeTypeDefault,
 +		Element:    attributes.Dendro,
 +		Durability: 25,
-+		Mult:       burst[0][c.TalentLvlBurst()],
-+		FlatDmg:    c.Stat(attributes.EM) * burst[1][c.TalentLvlBurst()],
++		Mult:       vow_1_att[c.TalentLvlBurst()],
++		FlatDmg:    c.Stat(attributes.EM) * vow_1_em[c.TalentLvlBurst()],
 +	}
 +	ai2 := info.AttackInfo{
 +		ActorIndex: c.Index(),
 +		Abil:       "Sacred Vow: True Eye's Phantasm (Hit 2)",
 +		AttackTag:  attacks.AttackTagElementalBurst,
-+		ICDTag:     attacks.ICDTagElementalBurst,
++		ICDTag:     attacks.ICDTagNeferElementalBurst,
 +		ICDGroup:   attacks.ICDGroupDefault,
 +		StrikeType: attacks.StrikeTypeDefault,
 +		Element:    attributes.Dendro,
 +		Durability: 25,
-+		Mult:       burst[2][c.TalentLvlBurst()],
-+		FlatDmg:    c.Stat(attributes.EM) * burst[3][c.TalentLvlBurst()],
++		Mult:       vow_2_att[c.TalentLvlBurst()],
++		FlatDmg:    c.Stat(attributes.EM) * vow_2_em[c.TalentLvlBurst()],
 +	}
 +
-+	ap := combat.NewBoxHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), nil, 6, 10)
-+	// The burst animation can be cancelled into a swap before the delayed
-+	// second hit lands. Keep the hit tasks independent from the animation lock.
-+	c.Core.QueueAttack(ai1, ap, 104, 104)
-+	c.Core.QueueAttack(ai2, ap, 149, 149)
++	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 6.5)
++	c.Core.QueueAttack(ai1, ap, burstHitmarks[0], burstHitmarks[0])
++	c.Core.QueueAttack(ai2, ap, burstHitmarks[1], burstHitmarks[1])
 +
 +	c.SetCD(action.ActionBurst, 15*60)
-+	// kairi: the argument is a delay in frames, not an amount. Her drain frame isn't counted; 4 is
-+	// the delay gcsim uses most often.
-+	c.ConsumeEnergy(4)
++	c.ConsumeEnergy(7)
 +
 +	return action.Info{
 +		Frames: func(next action.Action) int {
 +			if next == action.ActionCharge {
 +				if c.canTriggerPhantasm() {
-+					return burstPhantasmChargeCancelFrame
++					return 124
 +				}
-+				return burstNormalChargeCancelFrame
 +			}
 +			return burstFrames[next]
 +		},
@@ -315,10 +365,10 @@ index 00000000..8d672d83
 +}
 diff --git a/internal/characters/nefer/charge.go b/internal/characters/nefer/charge.go
 new file mode 100644
-index 00000000..0531a469
+index 00000000..8c7f8a67
 --- /dev/null
 +++ b/internal/characters/nefer/charge.go
-@@ -0,0 +1,430 @@
+@@ -0,0 +1,447 @@
 +package nefer
 +
 +import (
@@ -327,35 +377,42 @@ index 00000000..0531a469
 +	"github.com/genshinsim/gcsim/pkg/core/attacks"
 +	"github.com/genshinsim/gcsim/pkg/core/attributes"
 +	"github.com/genshinsim/gcsim/pkg/core/combat"
-+	"github.com/genshinsim/gcsim/pkg/core/glog"
 +	"github.com/genshinsim/gcsim/pkg/core/info"
 +)
 +
 +const (
-+	basicChargeWindup       = 20
-+	basicChargeHitmark      = 44
-+	slitherMaxDuration      = 150
-+	slitherActivationFrames = 60
-+	slitherMinCancelFrames  = 24
-+	slitherMoveInterval     = 1
-+	slitherMoveDistance     = 0.1
-+	slitherStamInterval     = 1
-+	slitherStamTickCost     = 18.15 / 60.0
-+	phantasmAnimationLength = 106
-+	phantasmConsumeDewFrame = 9
-+	phantasmHit1            = 10
-+	phantasmHit2            = 15
-+	phantasmHit3            = 23
-+	phantasmHit4            = 24
-+	phantasmHit5            = 25
-+	c6PhantasmHit2EM        = 0.85
-+	c6PhantasmEndEM         = 1.20
++	chargeWindup             = 20
++	chargeHitmark            = 24
++	phantasmPostAttackCancel = 69
++	phantasmPostChargeCancel = 65
++	slitherMaxDuration       = 150
++	slitherActivationFrames  = 60
++	slitherMinCancelFrames   = 24
++	slitherMoveInterval      = 1
++	slitherMoveDistance      = 0.1
++	slitherStamInterval      = 1
++	slitherStamTickCost      = 18.15 / 60.0
++	phantasmAnimationLength  = 106
++	phantasmConsumeDewFrame  = 9
++	c6PhantasmHit2EM         = 0.85
++	c6PhantasmEndEM          = 1.20
 +)
 +
-+var chargeFrames []int
++var (
++	chargeFrames       []int
++	phantasmFrames     []int
++	phantasmHitmarks   = []int{10, 10 + 19, 10 + 19 + 8, 10 + 19 + 8 + 24, 10 + 19 + 8 + 24}
++	phantasmHitboxes   = []float64{1, 3.3, 3.3, 2.75, 4}
++	phantasmOffsets    = [][]float64{{0, 1}, {0.3, 1}, {-0.3, 1}, {0, 2.75}, {0, 2.75}}
++	chargeHitlagFrames = []float64{0.06, 0.08}
++)
 +
 +func basicChargeCanQueueAfter() int {
 +	return min(chargeFrames[action.ActionAttack], chargeFrames[action.ActionSwap])
++}
++
++func phantasmChargeCanQueueAfter(phaseStartOffset int) int {
++	return phaseStartOffset + 1
 +}
 +
 +func init() {
@@ -367,16 +424,60 @@ index 00000000..0531a469
 +	chargeFrames[action.ActionJump] = 48
 +	chargeFrames[action.ActionSwap] = 28
 +	chargeFrames[action.ActionWalk] = 71
++
++	phantasmFrames = frames.InitAbilSlice(105)
++	phantasmFrames[action.ActionAttack] = 69
++	phantasmFrames[action.ActionCharge] = 65
++	phantasmFrames[action.ActionSkill] = phantasmHitmarks[0]
++	phantasmFrames[action.ActionBurst] = phantasmHitmarks[0]
++	phantasmFrames[action.ActionDash] = phantasmHitmarks[0]
++	phantasmFrames[action.ActionJump] = phantasmHitmarks[0]
++	phantasmFrames[action.ActionSwap] = phantasmHitmarks[0]
 +}
 +
 +func (c *char) ActionStam(a action.Action, p map[string]int) float64 {
 +	if a != action.ActionCharge {
 +		return c.Character.ActionStam(a, p)
 +	}
++	return 0
++}
++
++func (c *char) ActionStamina(a action.Action, p map[string]int) action.StaminaSpec {
++	if a != action.ActionCharge {
++		timing := action.StaminaConsumeOnExec
++		if a == action.ActionDash {
++			timing = action.StaminaConsumeByAbility
++		}
++		cost := c.Character.ActionStam(a, p)
++		return action.StaminaSpec{
++			Requirement: cost,
++			Consume:     cost,
++			Timing:      timing,
++		}
++	}
 +	if c.canTriggerPhantasm() {
++		return action.StaminaSpec{
++			Timing: action.StaminaConsumeByAbility,
++		}
++	}
++	// Entering Slither is a hard prerequisite for any non-Phantasm charged-attack
++	// route. Based on current in-game observation, Nefer needs roughly one second
++	// worth of Slither stamina available to begin that route, but this threshold is
++	// not consumed up front. Actual stamina consumption still happens only through
++	// the Slither tick drain once Slither has non-zero duration.
++	return action.StaminaSpec{
++		Requirement: c.slitherActivationThreshold(),
++		Timing:      action.StaminaConsumeByAbility,
++	}
++}
++
++func (c *char) slitherActivationThreshold() float64 {
++	req := slitherStamTickCost * slitherActivationFrames
++	req *= 1 + c.Core.Player.StamPercentMod(action.ActionCharge)
++	if req < 0 {
 +		return 0
 +	}
-+	return slitherStamTickCost * slitherActivationFrames
++	return req
 +}
 +
 +// ChargeAttack uses `hold` as an explicit hold duration in frames.
@@ -405,7 +506,6 @@ index 00000000..0531a469
 +	if c.canTriggerPhantasm() {
 +		return c.tapPhantasmChargeAttack()
 +	}
-+	c.Core.Player.RestoreStam(c.Core.Player.AbilStamCost(c.Index(), action.ActionCharge, p))
 +	c.clearPhantasmChargeLoop()
 +	return c.basicChargeAttack()
 +}
@@ -418,21 +518,26 @@ index 00000000..0531a469
 +	c.clearPhantasmChargeLoop()
 +	src := c.Core.F
 +	c.chargeRoute.src = src
++	windup := 0
++
++	if c.Core.Player.CurrentState() == action.NormalAttackState {
++		windup = chargeWindup
++	}
++
++	if c.Core.Player.CurrentState() == action.BurstState {
++		windup = chargeWindup
++	}
++
 +	c.QueueCharTask(func() {
 +		c.startPhantasmPhase(src)
-+	}, basicChargeWindup)
++	}, chargeWindup-windup)
 +
 +	return action.Info{
 +		Frames: func(next action.Action) int {
-+			switch next {
-+			case action.ActionBurst, action.ActionDash:
-+				return basicChargeWindup + phantasmHit1
-+			default:
-+				return basicChargeWindup + phantasmAnimationLength
-+			}
++			return chargeWindup - windup + phantasmFrames[next]
 +		},
-+		AnimationLength: basicChargeWindup + phantasmAnimationLength,
-+		CanQueueAfter:   1,
++		AnimationLength: chargeWindup - windup + phantasmAnimationLength,
++		CanQueueAfter:   chargeWindup - windup + 1,
 +		State:           action.ChargeAttackState,
 +		OnRemoved: func(next action.AnimationState) {
 +			if c.chargeRoute.src != src {
@@ -451,48 +556,54 @@ index 00000000..0531a469
 +		return c.tapPhantasmChargeAttack()
 +	}
 +
-+	c.Core.Player.RestoreStam(c.Core.Player.AbilStamCost(c.Index(), action.ActionCharge, p))
 +	c.clearPhantasmChargeLoop()
 +	src := c.Core.F
-+	windup := basicChargeWindup
++	windup := 0
 +	slitherDuration := heldChargeDuration(p)
 +	c.chargeRoute.src = src
++
++	if c.Core.Player.CurrentState() == action.NormalAttackState {
++		windup = chargeWindup
++	}
++
 +	c.QueueCharTask(func() {
 +		if c.chargeRouteInterrupted(src) {
 +			return
 +		}
 +		c.startSlitherPhase(src)
-+	}, windup)
++	}, chargeWindup-windup)
 +	c.QueueCharTask(func() {
 +		c.finishHeldCharge(src)
-+	}, windup+slitherDuration)
++	}, chargeWindup-windup+slitherDuration)
 +
 +	return action.Info{
 +		Frames: func(next action.Action) int {
 +			if c.phantasmActive() {
 +				phaseStartOffset := c.chargeRoute.phantasmStartFrame - src
 +				switch next {
-+				case action.ActionBurst, action.ActionDash:
-+					return phaseStartOffset + phantasmHit1
++				case action.ActionAttack:
++					return phaseStartOffset + phantasmPostAttackCancel
++				case action.ActionCharge:
++					return phaseStartOffset + phantasmPostChargeCancel
 +				default:
 +					return phaseStartOffset + phantasmAnimationLength
 +				}
 +			}
 +			if c.chargeRoute.releaseStartFrame > 0 {
 +				phaseStartOffset := c.chargeRoute.releaseStartFrame - src
-+				return phaseStartOffset + chargeFrames[next]
++				return phaseStartOffset + phantasmFrames[next]
 +			}
 +			switch next {
-+			case action.ActionBurst, action.ActionDash:
-+				return windup + slitherMinCancelFrames
 +			case action.ActionCharge:
-+				return windup + slitherDuration + chargeFrames[next]
++				return chargeWindup - windup + slitherDuration + phantasmFrames[next]
++			case action.ActionAttack, action.ActionSkill, action.ActionBurst, action.ActionDash, action.ActionJump, action.ActionSwap, action.ActionWalk:
++				return chargeWindup - windup + slitherMinCancelFrames
 +			default:
-+				return windup + slitherDuration + chargeFrames[action.InvalidAction]
++				return chargeWindup - windup + slitherDuration + phantasmFrames[action.InvalidAction]
 +			}
 +		},
-+		AnimationLength: windup + slitherDuration + chargeFrames[action.InvalidAction],
-+		CanQueueAfter:   1,
++		AnimationLength: chargeWindup - windup + slitherDuration + phantasmFrames[action.InvalidAction],
++		CanQueueAfter:   chargeWindup - windup + 1,
 +		State:           action.ChargeAttackState,
 +		OnRemoved: func(next action.AnimationState) {
 +			if next != action.ChargeAttackState {
@@ -568,6 +679,8 @@ index 00000000..0531a469
 +
 +	c.clearSlither()
 +	c.startPhantasmPhase(src)
++	phaseStartOffset := c.chargeRoute.phantasmStartFrame - src
++	c.Core.Player.SetActionLength(c.chargeRoute.phantasmEndFrame-src, phantasmChargeCanQueueAfter(phaseStartOffset))
 +}
 +
 +func (c *char) startPhantasmPhase(src int) {
@@ -593,6 +706,8 @@ index 00000000..0531a469
 +	}
 +	c.chargeRoute.releaseStartFrame = c.Core.F
 +	c.queueBasicChargeRelease()
++	offset := c.chargeRoute.releaseStartFrame - src
++	c.Core.Player.SetActionLength(offset+chargeFrames[action.InvalidAction], offset+basicChargeCanQueueAfter())
 +}
 +
 +func (c *char) basicChargeAttack() (action.Info, error) {
@@ -609,70 +724,60 @@ index 00000000..0531a469
 +
 +func (c *char) queueBasicChargeRelease() {
 +	ai := info.AttackInfo{
-+		ActorIndex: c.Index(),
-+		Abil:       "Charge Attack",
-+		AttackTag:  attacks.AttackTagExtra,
-+		ICDTag:     attacks.ICDTagNone,
-+		ICDGroup:   attacks.ICDGroupDefault,
-+		StrikeType: attacks.StrikeTypeDefault,
-+		Element:    attributes.Dendro,
-+		Durability: 25,
-+		Mult:       charge[c.TalentLvlAttack()],
++		ActorIndex:       c.Index(),
++		Abil:             "Charge Attack",
++		AttackTag:        attacks.AttackTagExtra,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeDefault,
++		Element:          attributes.Dendro,
++		Durability:       25,
++		HitlagFactor:     0.01,
++		HitlagHaltFrames: 0.07 * 60,
++		Mult:             charge[c.TalentLvlAttack()],
 +	}
 +
 +	c.Core.QueueAttack(
 +		ai,
-+		combat.NewBoxHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), info.Point{Y: -2}, 3, 9),
-+		basicChargeHitmark,
-+		basicChargeHitmark,
++		combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 1}, 3),
++		chargeHitmark,
++		chargeHitmark,
 +	)
-+	c.QueueCharTask(c.absorbSeedsOfDeceit, basicChargeHitmark)
++	c.QueueCharTask(c.absorbSeedsOfDeceit, chargeHitmark)
 +}
 +
 +func (c *char) queuePhantasmPerformance(src int) {
-+	consumeFrame := phantasmConsumeDewFrame
 +	c.QueueCharTask(func() {
 +		if c.chargeRoute.src != src {
 +			return
 +		}
 +		c.Core.Player.ConsumeDew(1)
 +		c.absorbSeedsOfDeceit()
-+	}, consumeFrame)
-+
-+	shadeScaleBonus := c.c1ShadeScaleBonus()
++	}, phantasmConsumeDewFrame)
 +
 +	neferHit1 := info.AttackInfo{
-+		ActorIndex: c.Index(),
-+		Abil:       "Phantasm Performance (Nefer 1)",
-+		AttackTag:  attacks.AttackTagExtra,
-+		ICDTag:     attacks.ICDTagNone,
-+		ICDGroup:   attacks.ICDGroupDefault,
-+		StrikeType: attacks.StrikeTypeDefault,
-+		Element:    attributes.Dendro,
-+		Durability: 25,
-+		Mult:       phantasm[0][c.TalentLvlSkill()],
-+		FlatDmg:    c.Stat(attributes.EM) * phantasm[1][c.TalentLvlSkill()],
++		ActorIndex:       c.Index(),
++		Abil:             "Phantasm Performance (Nefer 1)",
++		AttackTag:        attacks.AttackTagExtra,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeDefault,
++		Element:          attributes.Dendro,
++		Durability:       25,
++		HitlagFactor:     0.01,
++		HitlagHaltFrames: chargeHitlagFrames[0] * 60,
++		Mult:             phantasm_nefer_1_att[c.TalentLvlSkill()],
++		FlatDmg:          c.Stat(attributes.EM) * phantasm_nefer_1_em[c.TalentLvlSkill()],
 +	}
-+	neferHit2 := info.AttackInfo{
-+		ActorIndex: c.Index(),
-+		Abil:       "Phantasm Performance (Nefer 2)",
-+		AttackTag:  attacks.AttackTagExtra,
-+		ICDTag:     attacks.ICDTagNone,
-+		ICDGroup:   attacks.ICDGroupDefault,
-+		StrikeType: attacks.StrikeTypeDefault,
-+		Element:    attributes.Dendro,
-+		Durability: 25,
-+		Mult:       phantasm[2][c.TalentLvlSkill()],
-+		FlatDmg:    c.Stat(attributes.EM) * phantasm[3][c.TalentLvlSkill()],
-+	}
-+	if c.Base.Cons >= 6 {
-+		neferHit2.AttackTag = attacks.AttackTagDirectLunarBloom
-+		neferHit2.Durability = 0
-+		neferHit2.UseEM = true
-+		neferHit2.IgnoreDefPercent = 1
-+		neferHit2.Mult = c6PhantasmHit2EM
-+		neferHit2.FlatDmg = 0
-+	}
++
++	neferHit2 := neferHit1
++	neferHit2.Abil = "Phantasm Performance (Nefer 2)"
++	neferHit2.HitlagHaltFrames = chargeHitlagFrames[1] * 60
++	neferHit2.Mult = phantasm_nefer_2_att[c.TalentLvlSkill()]
++	neferHit2.FlatDmg = c.Stat(attributes.EM) * phantasm_nefer_2_em[c.TalentLvlSkill()]
++
++	c.c6Charge(&neferHit2)
++
 +	shadeHit1 := info.AttackInfo{
 +		ActorIndex:       c.Index(),
 +		Abil:             "Phantasm Performance (Shade 1)",
@@ -682,82 +787,48 @@ index 00000000..0531a469
 +		StrikeType:       attacks.StrikeTypeDefault,
 +		Element:          attributes.Dendro,
 +		UseEM:            true,
++		HitlagFactor:     0.01,
 +		IgnoreDefPercent: 1,
-+		Mult:             phantasm[4][c.TalentLvlSkill()] + shadeScaleBonus,
++		Mult:             phantasm_shade_1_em[c.TalentLvlSkill()],
++		FlatDmg:          c.Stat(attributes.EM) * c.c1ShadeScaleBonus(),
 +	}
++
 +	shadeHit2 := shadeHit1
 +	shadeHit2.Abil = "Phantasm Performance (Shade 2)"
-+	shadeHit2.Mult = phantasm[5][c.TalentLvlSkill()] + shadeScaleBonus
++	shadeHit2.Mult = phantasm_shade_2_em[c.TalentLvlSkill()]
++
 +	shadeHit3 := shadeHit1
 +	shadeHit3.Abil = "Phantasm Performance (Shade 3)"
-+	shadeHit3.Mult = phantasm[6][c.TalentLvlSkill()] + shadeScaleBonus
++	shadeHit3.HitlagHaltFrames = 0.08 * 60
++	shadeHit3.Mult = phantasm_shade_3_em[c.TalentLvlSkill()]
 +
-+	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 5)
-+	c.queuePhantasmHit(src, neferHit1, ap, phantasmHit1, true)
-+	c.queuePhantasmHit(src, shadeHit1, ap, phantasmHit2, false)
-+	c.queuePhantasmHit(src, shadeHit2, ap, phantasmHit3, false)
-+	c.queuePhantasmHit(src, neferHit2, ap, phantasmHit4, false)
-+	c.queuePhantasmHit(src, shadeHit3, ap, phantasmHit5, false)
-+	if c.Base.Cons >= 6 {
-+		c6EndHit := info.AttackInfo{
-+			ActorIndex:       c.Index(),
-+			Abil:             "Phantasm Performance (C6 End Hit)",
-+			AttackTag:        attacks.AttackTagDirectLunarBloom,
-+			ICDTag:           attacks.ICDTagNone,
-+			ICDGroup:         attacks.ICDGroupDefault,
-+			StrikeType:       attacks.StrikeTypeDefault,
-+			Element:          attributes.Dendro,
-+			UseEM:            true,
-+			IgnoreDefPercent: 1,
-+			Mult:             c6PhantasmEndEM,
-+		}
-+		c.queuePhantasmHit(src, c6EndHit, ap, phantasmAnimationLength, false)
++	phantasmHits := []*info.AttackInfo{&neferHit1, &shadeHit1, &shadeHit2, &neferHit2, &shadeHit3}
++
++	for i, ai := range phantasmHits {
++		c.Core.Tasks.Add(func() {
++			ai.Mult *= c.phantasmVeilBonus()
++			ai.FlatDmg *= c.phantasmVeilBonus()
++			offset := info.Point{X: phantasmOffsets[i][0], Y: phantasmOffsets[i][1]}
++			c.Core.QueueAttack(*ai,
++				combat.NewCircleHitOnTarget(c.Core.Combat.Player(), offset, phantasmHitboxes[i]),
++				0,
++				0)
++		}, phantasmHitmarks[i])
 +	}
-+}
-+
-+func (c *char) queuePhantasmHit(
-+	src int,
-+	ai info.AttackInfo,
-+	ap info.AttackPattern,
-+	delay int,
-+	first bool,
-+) {
-+	c.QueueCharTask(func() {
-+		if first {
-+			if !c.chargeRouteActive(src) {
-+				return
-+			}
-+			c.phantasmCommitSrc = src
-+			c.phantasmVeilMultiplier = 1 + c.phantasmVeilBonus()
-+			if c.Core.Flags.LogDebug {
-+				c.Core.Log.NewEvent("nefer phantasm veil snapshot", glog.LogCharacterEvent, c.Index()).
-+					Write("ability", ai.Abil).
-+					Write("stacks", c.currentVeilStacks()).
-+					Write("bonus", c.phantasmVeilMultiplier-1).
-+					Write("multiplier", c.phantasmVeilMultiplier)
-+			}
-+		} else if c.phantasmCommitSrc != src {
-+			return
-+		}
-+		ai.Mult *= c.phantasmVeilMultiplier
-+		ai.FlatDmg *= c.phantasmVeilMultiplier
-+		c.Core.QueueAttackEvent(&info.AttackEvent{
-+			Info:        ai,
-+			Pattern:     ap,
-+			Snapshot:    c.Snapshot(&ai),
-+			SourceFrame: src,
-+		}, 0)
-+	}, delay)
 +}
 diff --git a/internal/characters/nefer/config.yml b/internal/characters/nefer/config.yml
 new file mode 100644
-index 00000000..9622e698
+index 00000000..0f0ed363
 --- /dev/null
 +++ b/internal/characters/nefer/config.yml
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,150 @@
 +use: pipeline
 +kind: character
 +name: nefer
++
++combat:
++  icd_tags:
++    - Nefer_ElementalBurst
 +
 +talents:
 +  - attack:
@@ -766,154 +837,197 @@ index 00000000..9622e698
 +      - attack(3-Hit DMG)
 +      - attack(4-Hit DMG)
 +  - charge: attack(Charged Attack DMG)
-+  - collision: attack(Plunge DMG)
-+  - low: attack(Low/High Plunge DMG)
-+  - high: attack(Low/High Plunge DMG|1)
++  - collision_plunge: attack(Plunge DMG)
++  - low_plunge: attack(Low/High Plunge DMG) # {}/{}
++  - high_plunge: attack(Low/High Plunge DMG|1) # {}/{}
 +
-+  - skill:
-+      - skill(Skill DMG)
-+      - skill(Skill DMG|1)
-+  - phantasm:
-+      - skill(Phantasm Performance 1-Hit DMG (Nefer))
-+      - skill(Phantasm Performance 1-Hit DMG (Nefer)|1)
-+      - skill(Phantasm Performance 2-Hit DMG (Nefer))
-+      - skill(Phantasm Performance 2-Hit DMG (Nefer)|1)
-+      - skill(Phantasm Performance 1-Hit DMG (Shades))
-+      - skill(Phantasm Performance 2-Hit DMG (Shades))
-+      - skill(Phantasm Performance 3-Hit DMG (Shades))
-+  - burst:
-+      - burst(1-Hit DMG)
-+      - burst(1-Hit DMG|1)
-+      - burst(2-Hit DMG)
-+      - burst(2-Hit DMG|1)
-+      - burst(DMG Bonus)
++  - skill_att: skill(Skill DMG)
++  - skill_em: skill(Skill DMG|1)
++  - phantasm_nefer_1_att: skill(Phantasm Performance 1-Hit DMG (Nefer)) # {} ATK+{} Elemental Mastery
++  - phantasm_nefer_1_em: skill(Phantasm Performance 1-Hit DMG (Nefer)|1) # {} ATK+{} Elemental Mastery
++  - phantasm_nefer_2_att: skill(Phantasm Performance 2-Hit DMG (Nefer)) # {} ATK+{} Elemental Mastery
++  - phantasm_nefer_2_em: skill(Phantasm Performance 2-Hit DMG (Nefer)|1) # {} ATK+{} Elemental Mastery
++  - phantasm_shade_1_em: skill(Phantasm Performance 1-Hit DMG (Shades))
++  - phantasm_shade_2_em: skill(Phantasm Performance 2-Hit DMG (Shades))
++  - phantasm_shade_3_em: skill(Phantasm Performance 3-Hit DMG (Shades))
++
++  - vow_1_att: burst(1-Hit DMG) # {} ATK+{} Elemental Mastery
++  - vow_1_em: burst(1-Hit DMG|1) # {} ATK+{} Elemental Mastery
++  - vow_2_att: burst(2-Hit DMG) # {} ATK+{} Elemental Mastery
++  - vow_2_em: burst(2-Hit DMG|1) # {} ATK+{} Elemental Mastery
++  - veil_bonus: burst(DMG Bonus)
 +
 +docs:
-+  fields:
-+    .nefer.veilStacks: Current number of Veil of Falsehood stacks.
-+    .nefer.phantasmCharges: Current number of Phantasm charges.
 +  frames:
-+    - count: https://docs.google.com/spreadsheets/d/1VpqRMv7FHPayKm9PBbazJs6gL2pr4Ka2F-EI0VgkpDQ/edit?gid=0#gid=0
-+      count_credit: caramielle
++    - count: https://docs.google.com/spreadsheets/d/1JMqNGKIXK8KM_rpP3eu8lYFnjYbIuX45f_QqxSBsTYY/edit#gid=0
++      count_credit: caramielle.
 +      video: https://youtu.be/QeYtpxgiZeo
-+      video_credit: caramielle
-+
++      video_credit: caramielle.
 +abilities:
 +  - name: attack
 +    hitbox:
 +      - name: N1
 +        shape: Circle
 +        center: Player
-+        radius: 2
++        offset: [0, 0.5]
++        radius: 1.5
++        hitlag: { time: 0.035, scale: 0.01, defense_halt: false }
++
 +      - name: N2
-+        shape: Circle
++        shape: Box
 +        center: Player
-+        radius: 2
++        offset: [0, 0]
++        box: [2, 3.5]
++        hitlag: { time: 0.035, scale: 0.01, defense_halt: false }
++
 +      - name: N3-1
 +        shape: Circle
 +        center: Player
-+        radius: 2
++        offset: [0, 1.2]
++        radius: 2.1
++        hitlag: { time: 0.03, scale: 0.01, defense_halt: false }
++
 +      - name: N3-2
-+        shape: Circle
++        shape: Box
 +        center: Player
-+        radius: 2
++        offset: [0, -0.3]
++        box: [2.5, 3]
++        hitlag: { time: 0.03, scale: 0.01, defense_halt: false }
++
 +      - name: N4
 +        shape: Circle
 +        center: Player
-+        radius: 2
++        offset: [0, 2.5]
++        radius: 1
++        hitlag: { time: 0.05, scale: 0.01, defense_halt: false }
 +
 +  - name: charge
++    params:
++      hold: 0 for Tap (default), value between 1 and 150 for Hold. Used for duration of slither state.
 +    hitbox:
 +      - name: CA
 +        shape: Circle
-+        center: PrimaryTarget
-+        radius: 2
++        center: Player
++        offset: [0, 1]
++        radius: 3
++        hitlag: { time: 0.07, scale: 0.01, defense_halt: false }
 +
 +  - name: skill
 +    hitbox:
-+      - name: E-Skill
++      - name: E
 +        shape: Circle
 +        center: Player
++        offset: [0, 1]
++        radius: 3
++
++      - name: Phantasm-CA1
++        shape: Circle
++        center: Player
++        offset: [0, 1]
++        radius: 1
++        hitlag: { time: 0.06, scale: 0.01, defense_halt: false }
++
++      - name: Phantasm-CA2
++        shape: Circle
++        center: Player
++        offset: [0, 2.75]
++        radius: 2.75
++        hitlag: { time: 0.08, scale: 0.01, defense_halt: false }
++
++      - name: Phantasm-CA-Shadow1
++        shape: Circle
++        center: Player
++        offset: [0.3, 1]
++        radius: 3.3
++
++      - name: Phantasm-CA-Shadow2
++        shape: Circle
++        center: Player
++        offset: [-0.3, 1]
++        radius: 3.3
++
++      - name: Phantasm-CA-Shadow3
++        shape: Circle
++        center: Player
++        offset: [0, 2.75]
 +        radius: 4
-+      - name: E-Phantasm-Nefer
-+        shape: Circle
-+        center: PrimaryTarget
-+        radius: 3
-+      - name: E-Phantasm-Shade
-+        shape: Circle
-+        center: PrimaryTarget
-+        radius: 3
 +
 +  - name: burst
 +    hitbox:
-+      - name: Q-Hit1
++      - name: Q-1
 +        shape: Circle
 +        center: Player
-+        radius: 5
-+      - name: Q-Hit2
-+        shape: Circle
-+        center: Player
-+        radius: 5
++        offset: [0, 0]
++        radius: 6.5
 +
++      - name: Q-2
++        shape: Circle
++        center: Player
++        offset: [0, 0]
++        radius: 6.5
 +  - name: cons
 +    hitbox:
-+      - name: C2
++      - name: Phantasm-CA-ShadowC6
 +        shape: Circle
-+        center: PrimaryTarget
-+        radius: 3
++        center: Player
++        offset: [0, 3.15]
++        radius: 4.5
 diff --git a/internal/characters/nefer/cons.go b/internal/characters/nefer/cons.go
 new file mode 100644
-index 00000000..0bd0f26f
+index 00000000..0acccd40
 --- /dev/null
 +++ b/internal/characters/nefer/cons.go
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,147 @@
 +package nefer
 +
 +import (
 +	"github.com/genshinsim/gcsim/pkg/core/attacks"
 +	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
 +	"github.com/genshinsim/gcsim/pkg/core/event"
 +	"github.com/genshinsim/gcsim/pkg/core/info"
 +	"github.com/genshinsim/gcsim/pkg/modifier"
 +)
 +
 +const (
-+	c1BaseShadeScaleBonus = 0.6
-+	c4VerdantDewRateKey   = "nefer-c4-verdant-dew-rate"
-+	c4ResShredKey         = "nefer-c4-res-shred"
-+	c4NearbyRadius        = 10
-+	c4ResShredLinger      = 270
++	c4VerdantDewRateKey = "nefer-c4-verdant-dew-rate"
++	c4ResShredKey       = "nefer-c4-res-shred"
++	c4NearbyRadius      = 10
++	c4ResShredLinger    = 270
 +)
 +
-+func c1ShadeScaleBonus(cons int) float64 {
-+	if cons < 1 {
++func (c *char) c1ShadeScaleBonus() float64 {
++	if c.Base.Cons < 1 {
 +		return 0
 +	}
-+	return c1BaseShadeScaleBonus
++	return 0.6
 +}
 +
-+func (c *char) c1ShadeScaleBonus() float64 {
-+	return c1ShadeScaleBonus(c.Base.Cons)
++func (c *char) c2VeilStackInit() {
++	c.maxVeilStacks = 3
++	if c.Base.Cons < 2 {
++		return
++	}
++	c.maxVeilStacks = 5
 +}
 +
-+func (c *char) c6Init() {
-+	if c.Base.Cons < 6 {
-+		return
++func (c *char) c2VeilDurationBonus() int {
++	if c.Base.Cons < 2 {
++		return 0
 +	}
-+	if !c.ascendantGleam {
-+		return
++	return 5 * 60
++}
++
++func (c *char) c2VeilStackFull(count int) bool {
++	if c.Base.Cons < 2 {
++		return false
 +	}
 +
-+	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
-+		atk := args[1].(*info.AttackEvent)
-+		if atk.Info.ActorIndex != c.Index() {
-+			return
-+		}
-+		if atk.Info.AttackTag != attacks.AttackTagDirectLunarBloom {
-+			return
-+		}
-+		atk.Info.Elevation += 0.15
-+	}, "nefer-c6-elevation")
++	if count >= c.maxVeilStacks {
++		return true
++	}
++
++	return false
 +}
 +
 +func (c *char) c4Init() {
@@ -954,12 +1068,227 @@ index 00000000..0bd0f26f
 +		}
 +	}, c4ResShredKey)
 +}
++
++func (c *char) c6Init() {
++	if c.Base.Cons < 6 {
++		return
++	}
++	if c.Core.Player.GetMoonsignLevel() < 2 {
++		return
++	}
++
++	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
++		atk := args[1].(*info.AttackEvent)
++		if atk.Info.ActorIndex != c.Index() {
++			return
++		}
++		if atk.Info.AttackTag != attacks.AttackTagDirectLunarBloom {
++			return
++		}
++		atk.Info.Elevation += 0.15
++	}, "nefer-c6-elevation")
++}
++
++func (c *char) c6Charge(ai *info.AttackInfo) {
++	if c.Base.Cons < 6 {
++		return
++	}
++
++	c6EndHit := info.AttackInfo{
++		ActorIndex:       c.Index(),
++		Abil:             "Phantasm Performance (Shade C6)",
++		AttackTag:        attacks.AttackTagDirectLunarBloom,
++		ICDTag:           attacks.ICDTagNone,
++		ICDGroup:         attacks.ICDGroupDefault,
++		StrikeType:       attacks.StrikeTypeDefault,
++		Element:          attributes.Dendro,
++		UseEM:            true,
++		IgnoreDefPercent: 1,
++		HitlagFactor:     0.01,
++		Mult:             c6PhantasmEndEM,
++		FlatDmg:          c.Stat(attributes.EM) * c.c1ShadeScaleBonus(),
++	}
++
++	hook := func() {
++		c6EndHit.Mult *= c.phantasmVeilBonus()
++		ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), info.Point{Y: 3.15}, 4.5)
++		c.Core.QueueAttack(c6EndHit, ap, 1, 1)
++	}
++
++	c.Core.Tasks.Add(hook, phantasmAnimationLength)
++
++	// change 2nd nefer hit to lunarbloom
++	ai.AttackTag = attacks.AttackTagDirectLunarBloom
++	ai.Durability = 0
++	ai.UseEM = true
++	ai.IgnoreDefPercent = 1
++	ai.Mult = c6PhantasmHit2EM
++	ai.FlatDmg = c.Stat(attributes.EM) * c.c1ShadeScaleBonus()
++}
+diff --git a/internal/characters/nefer/data_gen.textproto b/internal/characters/nefer/data_gen.textproto
+new file mode 100644
+index 00000000..e1ac63b9
+--- /dev/null
++++ b/internal/characters/nefer/data_gen.textproto
+@@ -0,0 +1,152 @@
++id: 10000122
++key: "nefer"
++rarity: QUALITY_ORANGE
++body: BODY_LADY
++region: ASSOC_TYPE_NODKRAI
++element: Grass
++weapon_class: WEAPON_CATALYST
++icon_name: "UI_AvatarIcon_Nefer"
++stats: {
++   base_hp: 988.9742
++   base_atk: 26.8128
++   base_def: 62.2232
++   hp_curve: GROW_CURVE_HP_S5
++   atk_curve: GROW_CURVE_ATTACK_S5
++   def_cruve: GROW_CURVE_HP_S5
++   promo_data: {
++      max_level: 20
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++      }
++   }
++   promo_data: {
++      max_level: 40
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++         value: 847.95593
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++         value: 53.352
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++         value: 22.987871
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++      }
++   }
++   promo_data: {
++      max_level: 50
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++         value: 1450.4509
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++         value: 91.26
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++         value: 39.32136
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++         value: 0.096
++      }
++   }
++   promo_data: {
++      max_level: 60
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++         value: 2253.7776
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++         value: 141.804
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++         value: 61.099342
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++         value: 0.192
++      }
++   }
++   promo_data: {
++      max_level: 70
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++         value: 2856.2727
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++         value: 179.712
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++         value: 77.43283
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++         value: 0.192
++      }
++   }
++   promo_data: {
++      max_level: 80
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++         value: 3458.7676
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++         value: 217.62
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++         value: 93.76632
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++         value: 0.288
++      }
++   }
++   promo_data: {
++      max_level: 90
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_HP
++         value: 4061.2627
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_DEFENSE
++         value: 255.528
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_BASE_ATTACK
++         value: 110.09981
++      }
++      add_props: {
++         prop_type: FIGHT_PROP_CRITICAL_HURT
++         value: 0.384
++      }
++   }
++   element_mastery: 100
++}
++skill_details: {
++   skill: 11222
++   burst: 11225
++   attack: 11221
++   burst_energy_cost: 60
++}
++name_text_hash_map: 2745786202
 diff --git a/internal/characters/nefer/nefer.go b/internal/characters/nefer/nefer.go
 new file mode 100644
-index 00000000..2fb8c958
+index 00000000..aa5dae4a
 --- /dev/null
 +++ b/internal/characters/nefer/nefer.go
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,194 @@
 +package nefer
 +
 +import (
@@ -968,7 +1297,6 @@ index 00000000..2fb8c958
 +	"github.com/genshinsim/gcsim/pkg/core/action"
 +	"github.com/genshinsim/gcsim/pkg/core/attributes"
 +	"github.com/genshinsim/gcsim/pkg/core/event"
-+	"github.com/genshinsim/gcsim/pkg/core/glog"
 +	"github.com/genshinsim/gcsim/pkg/core/info"
 +	"github.com/genshinsim/gcsim/pkg/core/player/character"
 +	"github.com/genshinsim/gcsim/pkg/core/stacks"
@@ -976,26 +1304,21 @@ index 00000000..2fb8c958
 +)
 +
 +const (
-+	shadowDanceKey          = "nefer-shadow-dance"
-+	slitherKey              = "nefer-slither"
-+	seedWindowKey           = "nefer-seed-window"
-+	veilEMBuffKey           = "nefer-veil-em-buff"
-+	seedAbsorbRadius        = 6
-+	veilBaseDuration        = 9 * 60
-+	c2VeilDurationBonus     = 5 * 60
-+	phantasmChargesPerSkill = 3
++	shadowDanceKey   = "nefer-shadow-dance"
++	slitherKey       = "nefer-slither"
++	seedWindowKey    = "nefer-seed-window"
++	veilEMBuffKey    = "nefer-veil-em-buff"
++	seedAbsorbRadius = 6
 +)
 +
 +type char struct {
 +	*tmpl.Character
-+	ascendantGleam         bool
-+	veilstacks             int
-+	veilTracker            *stacks.MultipleRefreshNoRemove
-+	maxVeilStacks          int
-+	phantasmCharges        int
-+	phantasmCommitSrc      int
-+	phantasmVeilMultiplier float64
-+	chargeRoute            chargeRouteState
++	veilTracker     *stacks.MultipleRefreshNoRemove
++	maxVeilStacks   int
++	phantasmCharges int
++	a4BuffSrc       int
++	a4BuffAmt       float64
++	chargeRoute     chargeRouteState
 +}
 +
 +type chargeRouteState struct {
@@ -1016,24 +1339,20 @@ index 00000000..2fb8c958
 +	c.BurstCon = 5
 +	c.Moonsign = 1
 +	c.SetNumCharges(action.ActionSkill, 2)
-+	c.maxVeilStacks = 3
 +
 +	w.Character = &c
 +	return nil
 +}
 +
 +func (c *char) Init() error {
-+	c.ascendantGleam = c.Core.Player.GetMoonsignLevel() >= 2
-+	if c.Base.Cons >= 2 {
-+		c.maxVeilStacks = 5
-+	}
-+	c.initVeilTracker()
 +	c.swapResetInit()
 +	c.lunarbloomInit()
-+	c.p1Init()
-+	c.p2Init()
++	c.a1Init()
++	c.a4Init()
++	c.c2VeilStackInit()
 +	c.c4Init()
 +	c.c6Init()
++	c.initVeilTracker()
 +	return nil
 +}
 +
@@ -1046,7 +1365,7 @@ index 00000000..2fb8c958
 +}
 +
 +func (c *char) canTriggerPhantasm() bool {
-+	return c.StatusIsActive(shadowDanceKey) && c.hasPhantasmCharge() && c.Core.Player.Dew() > 0
++	return c.StatusIsActive(shadowDanceKey) && c.hasPhantasmCharge() && c.Core.Player.VerdantDew() > 0
 +}
 +
 +func (c *char) phantasmActive() bool {
@@ -1107,21 +1426,9 @@ index 00000000..2fb8c958
 +	if count <= 0 {
 +		return
 +	}
-+	prev := c.currentVeilStacks()
 +	for range count {
-+		duration := c.veilStackDuration()
-+		c.veilTracker.Add(duration)
-+		next := c.currentVeilStacks()
-+		c.applyVeilThresholdBuff(prev, next, 1)
-+		if c.Core.Flags.LogDebug {
-+			c.Core.Log.NewEvent("nefer veil gained", glog.LogCharacterEvent, c.Index()).
-+				Write("stacks_added", 1).
-+				Write("stacks", next).
-+				Write("bonus", float64(next)*0.08).
-+				Write("duration_frames", duration).
-+				Write("expires_frame", c.Core.F+duration)
-+		}
-+		prev = next
++		c.veilTracker.Add(9*60 + c.c2VeilDurationBonus())
++		c.applyVeilThresholdBuff(c.currentVeilStacks())
 +	}
 +}
 +
@@ -1134,71 +1441,61 @@ index 00000000..2fb8c958
 +func (c *char) phantasmVeilBonus() float64 {
 +	stacks := c.currentVeilStacks()
 +	if stacks <= 0 {
-+		return 0
++		return 1
 +	}
-+	return float64(stacks) * 0.08
++	return 1 + float64(stacks)*0.08
 +}
 +
 +func (c *char) initVeilTracker() {
 +	c.veilTracker = stacks.NewMultipleRefreshNoRemove(c.maxVeilStacks, c.QueueCharTask, &c.Core.F)
-+	c.veilstacks = 0
 +}
 +
 +func (c *char) currentVeilStacks() int {
 +	if c.veilTracker == nil {
-+		return c.veilstacks
++		return 0
 +	}
-+	c.veilstacks = c.veilTracker.Count()
-+	return c.veilstacks
++
++	return c.veilTracker.Count()
 +}
 +
-+func (c *char) veilStackDuration() int {
-+	dur := veilBaseDuration
-+	if c.Base.Cons >= 2 {
-+		dur += c2VeilDurationBonus
-+	}
-+	return dur
++func (c *char) veilStackFull(count int) bool {
++	return count >= c.maxVeilStacks
 +}
 +
-+func (c *char) applyVeilThresholdBuff(prev, next, count int) {
-+	if count <= 0 {
-+		return
-+	}
-+
-+	triggerFive := c.Base.Cons >= 2 && next >= 5 && (prev < 5 || prev == 5)
-+	triggerThree := next >= 3 && (prev < 3 || prev == 3)
-+
-+	amount := 0.0
-+	if triggerFive {
-+		amount = 200
-+	} else if triggerThree {
-+		amount = 100
-+	}
-+	if amount <= 0 {
-+		return
-+	}
-+
++func (c *char) applyVeilThresholdBuff(count int) {
 +	buff := make([]float64, attributes.EndStatType)
-+	buff[attributes.EM] = amount
++	key := veilEMBuffKey
++	switch {
++	case c.c2VeilStackFull(count):
++		buff[attributes.EM] = 200
++		key = veilEMBuffKey + "-c2"
++	case c.veilStackFull(count):
++		buff[attributes.EM] = 100
++	default:
++		return
++	}
++
 +	c.AddStatMod(character.StatMod{
-+		Base:         modifier.NewBaseWithHitlag(veilEMBuffKey, 8*60),
++		Base:         modifier.NewBaseWithHitlag(key, 8*60),
 +		AffectedStat: attributes.EM,
 +		Amount: func() []float64 {
 +			return buff
 +		},
 +	})
 +}
-diff --git a/internal/characters/nefer/seed_gadget.go b/internal/characters/nefer/seed_gadget.go
+diff --git a/internal/characters/nefer/seed.go b/internal/characters/nefer/seed.go
 new file mode 100644
-index 00000000..f12c28f6
+index 00000000..f3c3370e
 --- /dev/null
-+++ b/internal/characters/nefer/seed_gadget.go
-@@ -0,0 +1,26 @@
++++ b/internal/characters/nefer/seed.go
+@@ -0,0 +1,94 @@
 +package nefer
 +
 +import (
 +	"github.com/genshinsim/gcsim/pkg/core"
++	"github.com/genshinsim/gcsim/pkg/core/combat"
 +	"github.com/genshinsim/gcsim/pkg/core/event"
++	"github.com/genshinsim/gcsim/pkg/core/glog"
 +	"github.com/genshinsim/gcsim/pkg/core/info"
 +	"github.com/genshinsim/gcsim/pkg/gadget"
 +)
@@ -1211,7 +1508,7 @@ index 00000000..f12c28f6
 +
 +func newSeedGadget(c *core.Core, pos info.Point) *seedGadget {
 +	g := &seedGadget{}
-+	g.Gadget = gadget.New(c, pos, 2, info.GadgetTypDendroCore)
++	g.Gadget = gadget.New(c, pos, 2, info.GadgetTypDendroCore) // ~~~
 +	g.Duration = seedDuration
 +	return g
 +}
@@ -1220,49 +1517,9 @@ index 00000000..f12c28f6
 +	g.Core.Events.Emit(event.OnGadgetHit, g, atk)
 +	return 0
 +}
-diff --git a/internal/characters/nefer/seeds.go b/internal/characters/nefer/seeds.go
-new file mode 100644
-index 00000000..b5c26efa
---- /dev/null
-+++ b/internal/characters/nefer/seeds.go
-@@ -0,0 +1,90 @@
-+package nefer
-+
-+import (
-+	"github.com/genshinsim/gcsim/pkg/core/combat"
-+	"github.com/genshinsim/gcsim/pkg/core/event"
-+	"github.com/genshinsim/gcsim/pkg/core/glog"
-+	"github.com/genshinsim/gcsim/pkg/core/info"
-+)
-+
-+func (c *char) p1Active() bool {
-+	return c.Base.Ascension >= 1 && c.ascendantGleam
-+}
-+
-+func (c *char) p1Init() {
-+	if !c.p1Active() {
-+		return
-+	}
-+
-+	c.Core.Events.Subscribe(event.OnDendroCore, func(args ...any) {
-+		if !c.StatusIsActive(seedWindowKey) {
-+			return
-+		}
-+
-+		core, ok := args[0].(info.Gadget)
-+		if !ok || core.GadgetTyp() != info.GadgetTypDendroCore {
-+			return
-+		}
-+		if c.isSeedOfDeceit(core) {
-+			return
-+		}
-+
-+		c.replaceDendroCoreWithSeed(core)
-+	}, "nefer-p1-seed-conversion")
-+}
 +
 +func (c *char) startSeedWindow() {
-+	if !c.p1Active() {
++	if c.Core.Player.GetMoonsignLevel() < 2 {
 +		return
 +	}
 +
@@ -1271,8 +1528,11 @@ index 00000000..b5c26efa
 +}
 +
 +func (c *char) convertExistingDendroCores() {
-+	for _, gadget := range c.Core.Combat.Gadgets() {
-+		if gadget == nil || gadget.GadgetTyp() != info.GadgetTypDendroCore {
++	for _, gadget := range c.Core.Combat.GadgetsWithinArea(combat.NewCircleHit(c.Core.Combat.Player(), c.Core.Combat.Player(), nil, 20), nil) {
++		if gadget == nil {
++			continue
++		}
++		if gadget.GadgetTyp() != info.GadgetTypDendroCore {
 +			continue
 +		}
 +		if c.isSeedOfDeceit(gadget) {
@@ -1301,9 +1561,16 @@ index 00000000..b5c26efa
 +}
 +
 +func (c *char) absorbSeedsOfDeceit() {
-+	seeds := c.Core.Combat.GadgetsWithinArea(combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, seedAbsorbRadius), func(g info.Gadget) bool {
-+		return c.isSeedOfDeceit(g)
-+	})
++	seeds := c.Core.Combat.GadgetsWithinArea(
++		combat.NewCircleHitOnTarget(
++			c.Core.Combat.Player(),
++			nil,
++			seedAbsorbRadius,
++		),
++		func(g info.Gadget) bool {
++			return c.isSeedOfDeceit(g)
++		},
++	)
 +	if len(seeds) == 0 {
 +		return
 +	}
@@ -1318,10 +1585,10 @@ index 00000000..b5c26efa
 +}
 diff --git a/internal/characters/nefer/skill.go b/internal/characters/nefer/skill.go
 new file mode 100644
-index 00000000..edbdb3a6
+index 00000000..7f582583
 --- /dev/null
 +++ b/internal/characters/nefer/skill.go
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,77 @@
 +package nefer
 +
 +import (
@@ -1352,25 +1619,26 @@ index 00000000..edbdb3a6
 +
 +func (c *char) Skill(p map[string]int) (action.Info, error) {
 +	ai := info.AttackInfo{
-+		ActorIndex: c.Index(),
-+		Abil:       "Senet Strategy: Dance of a Thousand Nights",
-+		AttackTag:  attacks.AttackTagElementalArt,
-+		ICDTag:     attacks.ICDTagElementalArt,
-+		ICDGroup:   attacks.ICDGroupDefault,
-+		StrikeType: attacks.StrikeTypeBlunt,
-+		Element:    attributes.Dendro,
-+		Durability: 25,
-+		Mult:       skill[0][c.TalentLvlSkill()],
-+		FlatDmg:    c.Stat(attributes.EM) * skill[1][c.TalentLvlSkill()],
++		ActorIndex:   c.Index(),
++		Abil:         "Senet Strategy: Dance of a Thousand Nights",
++		AttackTag:    attacks.AttackTagElementalArt,
++		ICDTag:       attacks.ICDTagElementalArt,
++		ICDGroup:     attacks.ICDGroupDefault,
++		StrikeType:   attacks.StrikeTypeDefault,
++		Element:      attributes.Dendro,
++		HitlagFactor: 0.01,
++		Durability:   25,
++		Mult:         skill_att[c.TalentLvlSkill()],
++		FlatDmg:      c.Stat(attributes.EM) * skill_em[c.TalentLvlSkill()],
 +	}
 +
 +	c.Core.QueueAttack(ai, combat.NewCircleHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), info.Point{Y: 1}, 3), skillHitmark, skillHitmark, c.skillParticleCB)
 +	c.AddStatus(shadowDanceKey, 9*60, true)
-+	c.phantasmCharges = phantasmChargesPerSkill
++	c.phantasmCharges = 3
 +	c.startSeedWindow()
 +	c.SetCDWithDelay(action.ActionSkill, 9*60, 22)
 +
-+	if c.Base.Cons >= 2 && c.ascendantGleam {
++	if c.Base.Cons >= 2 && c.Core.Player.GetMoonsignLevel() >= 2 {
 +		c.addVeilStacks(2)
 +	}
 +
@@ -1400,10 +1668,10 @@ index 00000000..edbdb3a6
 +}
 diff --git a/internal/characters/nefer/zz_nefer.dm.go b/internal/characters/nefer/zz_nefer.dm.go
 new file mode 100644
-index 00000000..67fbab42
+index 00000000..24171fe1
 --- /dev/null
 +++ b/internal/characters/nefer/zz_nefer.dm.go
-@@ -0,0 +1,419 @@
+@@ -0,0 +1,429 @@
 +// Code generated by "pipeline"; DO NOT EDIT.
 +
 +package nefer
@@ -1420,7 +1688,9 @@ index 00000000..67fbab42
 +
 +func init() {
 +	core.RegisterCharFunc(keys.Nefer, NewChar)
-+	paramsFor := map[action.Action][]string{}
++	paramsFor := map[action.Action][]string{
++		action.ActionCharge: {"hold"},
++	}
 +	validation.RegisterCharParamValidationFunc(keys.Nefer, func(a action.Action, keys []string) error {
 +		valid, ok := paramsFor[a]
 +		if !ok {
@@ -1525,7 +1795,7 @@ index 00000000..67fbab42
 +		3.1084,
 +	}
 +	// attack: StrikingSerpent - Plunge DMG: {7}
-+	collision = []float64{
++	collision_plunge = []float64{
 +		0.568288,
 +		0.614544,
 +		0.6608,
@@ -1543,7 +1813,7 @@ index 00000000..67fbab42
 +		1.51984,
 +	}
 +	// attack: StrikingSerpent - Low/High Plunge DMG: {8}/{9}
-+	low = []float64{
++	low_plunge = []float64{
 +		1.136335,
 +		1.228828,
 +		1.32132,
@@ -1561,7 +1831,7 @@ index 00000000..67fbab42
 +		3.039036,
 +	}
 +	// attack: StrikingSerpent - Low/High Plunge DMG: {8}/{9}
-+	high = []float64{
++	high_plunge = []float64{
 +		1.419344,
 +		1.534872,
 +		1.6504,
@@ -1578,249 +1848,257 @@ index 00000000..67fbab42
 +		3.597872,
 +		3.79592,
 +	}
-+	skill = [][]float64{
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Skill DMG: {0} ATK+{1} Elemental Mastery
-+			0.76384,
-+			0.821128,
-+			0.878416,
-+			0.9548,
-+			1.012088,
-+			1.069376,
-+			1.14576,
-+			1.222144,
-+			1.298528,
-+			1.374912,
-+			1.451296,
-+			1.52768,
-+			1.62316,
-+			1.71864,
-+			1.81412,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Skill DMG: {0} ATK+{1} Elemental Mastery
-+			1.52768,
-+			1.642256,
-+			1.756832,
-+			1.9096,
-+			2.024176,
-+			2.138752,
-+			2.29152,
-+			2.444288,
-+			2.597056,
-+			2.749824,
-+			2.902592,
-+			3.05536,
-+			3.24632,
-+			3.43728,
-+			3.62824,
-+		},
++	// skill: SenetStrategyDanceOfAThousandNights - Skill DMG: {0} ATK+{1} Elemental Mastery
++	skill_att = []float64{
++		0.76384,
++		0.821128,
++		0.878416,
++		0.9548,
++		1.012088,
++		1.069376,
++		1.14576,
++		1.222144,
++		1.298528,
++		1.374912,
++		1.451296,
++		1.52768,
++		1.62316,
++		1.71864,
++		1.81412,
 +	}
-+	phantasm = [][]float64{
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 1-Hit DMG (Nefer): {4} ATK+{5} Elemental Mastery
-+			0.2464,
-+			0.26488,
-+			0.28336,
-+			0.308,
-+			0.32648,
-+			0.34496,
-+			0.3696,
-+			0.39424,
-+			0.41888,
-+			0.44352,
-+			0.46816,
-+			0.4928,
-+			0.5236,
-+			0.5544,
-+			0.5852,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 1-Hit DMG (Nefer): {4} ATK+{5} Elemental Mastery
-+			0.4928,
-+			0.52976,
-+			0.56672,
-+			0.616,
-+			0.65296,
-+			0.68992,
-+			0.7392,
-+			0.78848,
-+			0.83776,
-+			0.88704,
-+			0.93632,
-+			0.9856,
-+			1.0472,
-+			1.1088,
-+			1.1704,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 2-Hit DMG (Nefer): {6} ATK+{7} Elemental Mastery
-+			0.32032,
-+			0.344344,
-+			0.368368,
-+			0.4004,
-+			0.424424,
-+			0.448448,
-+			0.48048,
-+			0.512512,
-+			0.544544,
-+			0.576576,
-+			0.608608,
-+			0.64064,
-+			0.68068,
-+			0.72072,
-+			0.76076,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 2-Hit DMG (Nefer): {6} ATK+{7} Elemental Mastery
-+			0.64064,
-+			0.688688,
-+			0.736736,
-+			0.8008,
-+			0.848848,
-+			0.896896,
-+			0.96096,
-+			1.025024,
-+			1.089088,
-+			1.153152,
-+			1.217216,
-+			1.28128,
-+			1.36136,
-+			1.44144,
-+			1.52152,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 1-Hit DMG (Shades): {8} Elemental Mastery
-+			0.96,
-+			1.032,
-+			1.104,
-+			1.2,
-+			1.272,
-+			1.344,
-+			1.44,
-+			1.536,
-+			1.632,
-+			1.728,
-+			1.824,
-+			1.92,
-+			2.04,
-+			2.16,
-+			2.28,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 2-Hit DMG (Shades): {9} Elemental Mastery
-+			0.96,
-+			1.032,
-+			1.104,
-+			1.2,
-+			1.272,
-+			1.344,
-+			1.44,
-+			1.536,
-+			1.632,
-+			1.728,
-+			1.824,
-+			1.92,
-+			2.04,
-+			2.16,
-+			2.28,
-+		},
-+		{ // skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 3-Hit DMG (Shades): {10} Elemental Mastery
-+			1.28,
-+			1.376,
-+			1.472,
-+			1.6,
-+			1.696,
-+			1.792,
-+			1.92,
-+			2.048,
-+			2.176,
-+			2.304,
-+			2.432,
-+			2.56,
-+			2.72,
-+			2.88,
-+			3.04,
-+		},
++	// skill: SenetStrategyDanceOfAThousandNights - Skill DMG: {0} ATK+{1} Elemental Mastery
++	skill_em = []float64{
++		1.52768,
++		1.642256,
++		1.756832,
++		1.9096,
++		2.024176,
++		2.138752,
++		2.29152,
++		2.444288,
++		2.597056,
++		2.749824,
++		2.902592,
++		3.05536,
++		3.24632,
++		3.43728,
++		3.62824,
 +	}
-+	burst = [][]float64{
-+		{ // burst: SacredVowTrueEyesPhantasm - 1-Hit DMG: {0} ATK+{1} Elemental Mastery
-+			2.2464,
-+			2.41488,
-+			2.58336,
-+			2.808,
-+			2.97648,
-+			3.14496,
-+			3.3696,
-+			3.59424,
-+			3.81888,
-+			4.04352,
-+			4.26816,
-+			4.4928,
-+			4.7736,
-+			5.0544,
-+			5.3352,
-+		},
-+		{ // burst: SacredVowTrueEyesPhantasm - 1-Hit DMG: {0} ATK+{1} Elemental Mastery
-+			4.4928,
-+			4.82976,
-+			5.16672,
-+			5.616,
-+			5.95296,
-+			6.28992,
-+			6.7392,
-+			7.18848,
-+			7.63776,
-+			8.08704,
-+			8.53632,
-+			8.9856,
-+			9.5472,
-+			10.1088,
-+			10.6704,
-+		},
-+		{ // burst: SacredVowTrueEyesPhantasm - 2-Hit DMG: {2} ATK+{3} Elemental Mastery
-+			3.3696,
-+			3.62232,
-+			3.87504,
-+			4.212,
-+			4.46472,
-+			4.71744,
-+			5.0544,
-+			5.39136,
-+			5.72832,
-+			6.06528,
-+			6.40224,
-+			6.7392,
-+			7.1604,
-+			7.5816,
-+			8.0028,
-+		},
-+		{ // burst: SacredVowTrueEyesPhantasm - 2-Hit DMG: {2} ATK+{3} Elemental Mastery
-+			6.7392,
-+			7.24464,
-+			7.75008,
-+			8.424,
-+			8.92944,
-+			9.43488,
-+			10.1088,
-+			10.78272,
-+			11.45664,
-+			12.13056,
-+			12.80448,
-+			13.4784,
-+			14.3208,
-+			15.1632,
-+			16.0056,
-+		},
-+		{ // burst: SacredVowTrueEyesPhantasm - DMG Bonus: {4} Per Veil of Falsehood Stack
-+			0.13,
-+			0.16,
-+			0.19,
-+			0.22,
-+			0.25,
-+			0.28,
-+			0.31,
-+			0.34,
-+			0.37,
-+			0.4,
-+			0.43,
-+			0.46,
-+			0.49,
-+			0.52,
-+			0.55,
-+		},
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 1-Hit DMG (Nefer): {4} ATK+{5} Elemental Mastery
++	phantasm_nefer_1_att = []float64{
++		0.2464,
++		0.26488,
++		0.28336,
++		0.308,
++		0.32648,
++		0.34496,
++		0.3696,
++		0.39424,
++		0.41888,
++		0.44352,
++		0.46816,
++		0.4928,
++		0.5236,
++		0.5544,
++		0.5852,
++	}
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 1-Hit DMG (Nefer): {4} ATK+{5} Elemental Mastery
++	phantasm_nefer_1_em = []float64{
++		0.4928,
++		0.52976,
++		0.56672,
++		0.616,
++		0.65296,
++		0.68992,
++		0.7392,
++		0.78848,
++		0.83776,
++		0.88704,
++		0.93632,
++		0.9856,
++		1.0472,
++		1.1088,
++		1.1704,
++	}
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 2-Hit DMG (Nefer): {6} ATK+{7} Elemental Mastery
++	phantasm_nefer_2_att = []float64{
++		0.32032,
++		0.344344,
++		0.368368,
++		0.4004,
++		0.424424,
++		0.448448,
++		0.48048,
++		0.512512,
++		0.544544,
++		0.576576,
++		0.608608,
++		0.64064,
++		0.68068,
++		0.72072,
++		0.76076,
++	}
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 2-Hit DMG (Nefer): {6} ATK+{7} Elemental Mastery
++	phantasm_nefer_2_em = []float64{
++		0.64064,
++		0.688688,
++		0.736736,
++		0.8008,
++		0.848848,
++		0.896896,
++		0.96096,
++		1.025024,
++		1.089088,
++		1.153152,
++		1.217216,
++		1.28128,
++		1.36136,
++		1.44144,
++		1.52152,
++	}
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 1-Hit DMG (Shades): {8} Elemental Mastery
++	phantasm_shade_1_em = []float64{
++		0.96,
++		1.032,
++		1.104,
++		1.2,
++		1.272,
++		1.344,
++		1.44,
++		1.536,
++		1.632,
++		1.728,
++		1.824,
++		1.92,
++		2.04,
++		2.16,
++		2.28,
++	}
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 2-Hit DMG (Shades): {9} Elemental Mastery
++	phantasm_shade_2_em = []float64{
++		0.96,
++		1.032,
++		1.104,
++		1.2,
++		1.272,
++		1.344,
++		1.44,
++		1.536,
++		1.632,
++		1.728,
++		1.824,
++		1.92,
++		2.04,
++		2.16,
++		2.28,
++	}
++	// skill: SenetStrategyDanceOfAThousandNights - Phantasm Performance 3-Hit DMG (Shades): {10} Elemental Mastery
++	phantasm_shade_3_em = []float64{
++		1.28,
++		1.376,
++		1.472,
++		1.6,
++		1.696,
++		1.792,
++		1.92,
++		2.048,
++		2.176,
++		2.304,
++		2.432,
++		2.56,
++		2.72,
++		2.88,
++		3.04,
++	}
++	// burst: SacredVowTrueEyesPhantasm - 1-Hit DMG: {0} ATK+{1} Elemental Mastery
++	vow_1_att = []float64{
++		2.2464,
++		2.41488,
++		2.58336,
++		2.808,
++		2.97648,
++		3.14496,
++		3.3696,
++		3.59424,
++		3.81888,
++		4.04352,
++		4.26816,
++		4.4928,
++		4.7736,
++		5.0544,
++		5.3352,
++	}
++	// burst: SacredVowTrueEyesPhantasm - 1-Hit DMG: {0} ATK+{1} Elemental Mastery
++	vow_1_em = []float64{
++		4.4928,
++		4.82976,
++		5.16672,
++		5.616,
++		5.95296,
++		6.28992,
++		6.7392,
++		7.18848,
++		7.63776,
++		8.08704,
++		8.53632,
++		8.9856,
++		9.5472,
++		10.1088,
++		10.6704,
++	}
++	// burst: SacredVowTrueEyesPhantasm - 2-Hit DMG: {2} ATK+{3} Elemental Mastery
++	vow_2_att = []float64{
++		3.3696,
++		3.62232,
++		3.87504,
++		4.212,
++		4.46472,
++		4.71744,
++		5.0544,
++		5.39136,
++		5.72832,
++		6.06528,
++		6.40224,
++		6.7392,
++		7.1604,
++		7.5816,
++		8.0028,
++	}
++	// burst: SacredVowTrueEyesPhantasm - 2-Hit DMG: {2} ATK+{3} Elemental Mastery
++	vow_2_em = []float64{
++		6.7392,
++		7.24464,
++		7.75008,
++		8.424,
++		8.92944,
++		9.43488,
++		10.1088,
++		10.78272,
++		11.45664,
++		12.13056,
++		12.80448,
++		13.4784,
++		14.3208,
++		15.1632,
++		16.0056,
++	}
++	// burst: SacredVowTrueEyesPhantasm - DMG Bonus: {4} Per Veil of Falsehood Stack
++	veil_bonus = []float64{
++		0.13,
++		0.16,
++		0.19,
++		0.22,
++		0.25,
++		0.28,
++		0.31,
++		0.34,
++		0.37,
++		0.4,
++		0.43,
++		0.46,
++		0.49,
++		0.52,
++		0.55,
 +	}
 +)
 diff --git a/internal/services/assets/character.dm.go b/internal/services/assets/character.dm.go
@@ -1999,6 +2277,42 @@ index 0ff94fad..8c858db2 100644
  	keys.Neuvillette: {
  		Id:          10000087,
  		SubId:       8701,
+diff --git a/pkg/core/action/action.go b/pkg/core/action/action.go
+index 5811b87f..e7d160ed 100644
+--- a/pkg/core/action/action.go
++++ b/pkg/core/action/action.go
+@@ -26,6 +26,19 @@ type Info struct {
+ 	queued []queuedAction
+ }
+ 
++type StaminaConsumeTiming int
++
++const (
++	StaminaConsumeOnExec StaminaConsumeTiming = iota
++	StaminaConsumeByAbility
++)
++
++type StaminaSpec struct {
++	Requirement float64
++	Consume     float64
++	Timing      StaminaConsumeTiming
++}
++
+ // Eval represents a sim action
+ type Eval struct {
+ 	Char   keys.Char
+diff --git a/pkg/core/attacks/icd_tags.dm.go b/pkg/core/attacks/icd_tags.dm.go
+index 3af15a2c..959fa15c 100644
+--- a/pkg/core/attacks/icd_tags.dm.go
++++ b/pkg/core/attacks/icd_tags.dm.go
+@@ -62,6 +62,7 @@ const (
+ 	ICDTagMonaWaterDamage
+ 	ICDTagNahidaC6
+ 	ICDTagNahidaSkill
++	ICDTagNeferElementalBurst
+ 	ICDTagNeuvilletteC6
+ 	ICDTagNilouTranquilityAura
+ 	ICDTagNormalAttack
 diff --git a/pkg/core/keys/character.dm.go b/pkg/core/keys/character.dm.go
 index 45c5a9ed..1135f0fb 100644
 --- a/pkg/core/keys/character.dm.go
@@ -2027,17 +2341,118 @@ index 45c5a9ed..1135f0fb 100644
  	Neuvillette,
  	Nicole,
  	Nilou,
+diff --git a/pkg/core/player/animation/animation.go b/pkg/core/player/animation/animation.go
+index bbaa1597..3e0e00cd 100644
+--- a/pkg/core/player/animation/animation.go
++++ b/pkg/core/player/animation/animation.go
+@@ -95,6 +95,25 @@ func (h *AnimationHandler) SetActionUsed(char int, act action.Action, evt *actio
+ 	}
+ }
+ 
++func (h *AnimationHandler) SetActionLength(animationLength, canQueueAfter int) {
++	if h.aniEvt == nil {
++		return
++	}
++	if canQueueAfter > animationLength {
++		canQueueAfter = animationLength
++	}
++	minLength := int(h.aniEvt.TimePassed)
++	if animationLength < minLength {
++		animationLength = minLength
++	}
++	if canQueueAfter < minLength {
++		canQueueAfter = minLength
++	}
++	h.aniEvt.AnimationLength = animationLength
++	h.aniEvt.CanQueueAfter = canQueueAfter
++	h.stateExpiry = h.started + animationLength
++}
++
+ func (h *AnimationHandler) CurrentState() action.AnimationState {
+ 	if h.aniEvt == nil {
+ 		return action.Idle
+diff --git a/pkg/core/player/character/character.go b/pkg/core/player/character/character.go
+index 0fb2d472..72ae56c0 100644
+--- a/pkg/core/player/character/character.go
++++ b/pkg/core/player/character/character.go
+@@ -10,6 +10,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ 	"github.com/genshinsim/gcsim/pkg/core/keys"
+ 	"github.com/genshinsim/gcsim/pkg/core/task"
++	"github.com/genshinsim/gcsim/pkg/model"
+ 	"github.com/genshinsim/gcsim/pkg/modifier"
+ )
+ 
+@@ -52,6 +53,15 @@ type Character interface {
+ 	NextNormalCounter() int
+ }
+ 
++type StaminaProvider interface {
++	ActionStamina(a action.Action, p map[string]int) action.StaminaSpec
++}
++
++// Base contains basic information for a character
++type Base interface {
++	Data() *model.AvatarData
++}
++
+ // HP contains info and helper for dealing with character hp
+ type HP interface {
+ 	CurrentHPRatio() float64
+diff --git a/pkg/core/player/exec.go b/pkg/core/player/exec.go
+index 4c6f739e..9c1ad1e0 100644
+--- a/pkg/core/player/exec.go
++++ b/pkg/core/player/exec.go
+@@ -46,8 +46,8 @@ func (h *Handler) ReadyCheck(t action.Action, k keys.Char, param map[string]int)
+ 	}
+ 
+ 	stamCheck := func(t action.Action, param map[string]int) (float64, bool) {
+-		req := h.AbilStamCost(char.Index(), t, param)
+-		return req, h.Stam >= req
++		spec := h.AbilStaminaSpec(char.Index(), t, param)
++		return spec.Requirement, h.Stam >= spec.Requirement
+ 	}
+ 
+ 	switch t {
+@@ -109,8 +109,12 @@ func (h *Handler) Exec(t action.Action, k keys.Char, param map[string]int) error
+ 	var err error
+ 	switch t {
+ 	case action.ActionCharge: // require special calc for stam
+-		req := h.AbilStamCost(char.Index(), t, param)
+-		h.UseStam(req, t)
++		spec := h.AbilStaminaSpec(char.Index(), t, param)
++		// kairi: the pull request skips this when the cost is 0; gcsim always called UseStam here,
++		// which restarts the stamina regen delay, so a 0 cost still calls it (other teams unchanged).
++		if spec.Timing == action.StaminaConsumeOnExec {
++			h.UseStam(spec.Consume, t)
++		}
+ 		err = h.useAbility(t, param, char.ChargeAttack) // TODO: make sure characters are consuming stam in charge attack function
+ 	case action.ActionDash:
+ 		err = h.useAbility(t, param, char.Dash) // TODO: make sure characters are consuming stam in dashes
 diff --git a/pkg/core/player/player.go b/pkg/core/player/player.go
-index b2a29466..50bdf8f3 100644
+index b2a29466..a19cc897 100644
 --- a/pkg/core/player/player.go
 +++ b/pkg/core/player/player.go
-@@ -67,7 +67,8 @@ type Handler struct {
+@@ -42,9 +42,10 @@ type Handler struct {
+ 	charPos map[keys.Char]int
+ 
+ 	// stam
+-	Stam            float64
+-	LastStamUse     int
+-	stamPercentMods []stamPercentMod
++	Stam               float64
++	LastStamUse        int
++	stamPercentMods    []stamPercentMod
++	verdantDewRateMods []verdantDewRateMod
+ 
+ 	// airborne source
+ 	airborne AirborneSource
+@@ -67,7 +68,7 @@ type Handler struct {
  
  	verdantDewExpiryFrame int
  	verdantDew            int
 -	partialDewCount       int
 +	partialDewCount       float64
-+	verdantDewRateMods    []verdantDewRateMod
  
  	moonridgeDew int
  }
@@ -2054,36 +2469,64 @@ index b2a29466..50bdf8f3 100644
 +		chars:              make([]*character.CharWrapper, 0, 4),
 +		charPos:            make(map[keys.Char]int),
 +		stamPercentMods:    make([]stamPercentMod, 0, 5),
-+		verdantDewRateMods: make([]verdantDewRateMod, 0, 2),
++		verdantDewRateMods: make([]verdantDewRateMod, 0, 4),
 +		Opt:                opt,
 +		Stam:               MaxStam,
 +		SwapICD:            SwapCDFrames,
  	}
  	h.Shields = shield.New(opt.F, opt.Log, opt.Events)
  	h.Handler = infusion.New(opt.F, opt.Log, opt.Debug)
+@@ -202,13 +204,39 @@ func (h *Handler) DistributeParticle(p character.Particle) {
+ }
+ 
+ func (h *Handler) AbilStamCost(i int, a action.Action, p map[string]int) float64 {
+-	// stam percent mods are negative
+-	// cap it to 100% stam decrease
++	return h.AbilStaminaSpec(i, a, p).Consume
++}
++
++func (h *Handler) AbilStaminaSpec(i int, a action.Action, p map[string]int) action.StaminaSpec {
++	char := h.chars[i]
++	var spec action.StaminaSpec
++	if provider, ok := char.Character.(character.StaminaProvider); ok {
++		spec = provider.ActionStamina(a, p)
++	} else {
++		cost := char.ActionStam(a, p)
++		spec = action.StaminaSpec{
++			Requirement: cost,
++			Consume:     cost,
++			Timing:      action.StaminaConsumeOnExec,
++		}
++		if a == action.ActionDash {
++			spec.Timing = action.StaminaConsumeByAbility
++		}
++	}
++
+ 	r := 1 + h.StamPercentMod(a)
+ 	if r < 0 {
+ 		r = 0
+ 	}
+-	return r * h.chars[i].ActionStam(a, p)
++	spec.Requirement *= r
++	spec.Consume *= r
++	if spec.Requirement < 0 {
++		spec.Requirement = 0
++	}
++	if spec.Consume < 0 {
++		spec.Consume = 0
++	}
++	return spec
+ }
+ 
+ func (h *Handler) UseStam(amount float64, a action.Action) {
 diff --git a/pkg/core/player/verdantdew.go b/pkg/core/player/verdantdew.go
-index 6a855af0..9f69ae51 100644
+index 6a855af0..7ab46a1c 100644
 --- a/pkg/core/player/verdantdew.go
 +++ b/pkg/core/player/verdantdew.go
-@@ -25,7 +25,7 @@ func (h *Handler) verdantDewGen() {
- 		h.Log.NewEvent("verdant dew generation stopped", glog.LogElementEvent, -1)
- 	}
+@@ -6,6 +6,15 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/glog"
+ )
  
--	h.partialDewCount++
-+	h.partialDewCount += 1 + h.VerdantDewRateMod()
- 	if h.partialDewCount >= maxPartialDew {
- 		h.AddVerdantDew()
- 		h.partialDewCount = 0
-diff --git a/pkg/core/player/verdantdew_rate.go b/pkg/core/player/verdantdew_rate.go
-new file mode 100644
-index 00000000..4f3aa1be
---- /dev/null
-+++ b/pkg/core/player/verdantdew_rate.go
-@@ -0,0 +1,82 @@
-+package player
-+
-+import "github.com/genshinsim/gcsim/pkg/core/glog"
-+
 +type VerdantDewRateModFunc func() (float64, bool)
 +
 +type verdantDewRateMod struct {
@@ -2093,13 +2536,34 @@ index 00000000..4f3aa1be
 +	Event  glog.Event
 +}
 +
+ const (
+ 	MaxVerdantDew      = 3
+ 	verdantDewEndFrame = 149
+@@ -25,10 +34,10 @@ func (h *Handler) verdantDewGen() {
+ 		h.Log.NewEvent("verdant dew generation stopped", glog.LogElementEvent, -1)
+ 	}
+ 
+-	h.partialDewCount++
++	h.partialDewCount += 1.0 + h.VerdantDewRateMod()
+ 	if h.partialDewCount >= maxPartialDew {
+ 		h.AddVerdantDew()
+-		h.partialDewCount = 0
++		h.partialDewCount -= maxPartialDew
+ 	}
+ }
+ 
+@@ -114,3 +123,63 @@ func (h *Handler) consumeMoonridgeDew(amt int) int {
+ 	h.Log.NewEvent(fmt.Sprintf("%v moonridge dew consumed: %v", consumed, h.moonridgeDew), glog.LogElementEvent, -1).Write("max", MaxVerdantDew)
+ 	return consumed
+ }
++
 +func (h *Handler) VerdantDewRateMod() float64 {
 +	n := 0
 +	amt := 0.0
 +	for _, mod := range h.verdantDewRateMods {
 +		if mod.Expiry > *h.F || mod.Expiry == -1 {
-+			value, done := mod.Amount()
-+			amt += value
++			x, done := mod.Amount()
++			amt += x
 +			if !done {
 +				h.verdantDewRateMods[n] = mod
 +				n++
@@ -2110,37 +2574,27 @@ index 00000000..4f3aa1be
 +	return amt
 +}
 +
-+func (h *Handler) VerdantDewRateModIsActive(key string) bool {
-+	for _, mod := range h.verdantDewRateMods {
-+		if mod.Key == key {
-+			return mod.Expiry == -1 || mod.Expiry >= *h.F
-+		}
-+	}
-+	return false
-+}
-+
 +func (h *Handler) AddVerdantDewRateMod(key string, dur int, f VerdantDewRateModFunc) {
 +	mod := verdantDewRateMod{
 +		Key:    key,
 +		Amount: f,
-+		Expiry: *h.F + dur,
 +	}
-+	if dur < 0 {
++	if dur == -1 {
 +		mod.Expiry = -1
++	} else {
++		mod.Expiry = *h.F + dur
 +	}
-+
 +	ind := -1
-+	for i, existing := range h.verdantDewRateMods {
-+		if existing.Key == key {
++	for i, v := range h.verdantDewRateMods {
++		if v.Key == mod.Key {
 +			ind = i
-+			break
 +		}
 +	}
 +
 +	if ind == -1 {
 +		mod.Event = h.Log.NewEvent("verdant dew rate mod added", glog.LogStatusEvent, -1).
 +			Write("overwrite", false).
-+			Write("key", key).
++			Write("key", mod.Key).
 +			Write("expiry", mod.Expiry)
 +		mod.Event.SetEnded(mod.Expiry)
 +		h.verdantDewRateMods = append(h.verdantDewRateMods, mod)
@@ -2150,13 +2604,13 @@ index 00000000..4f3aa1be
 +	if h.verdantDewRateMods[ind].Expiry > *h.F || h.verdantDewRateMods[ind].Expiry == -1 {
 +		h.Log.NewEvent("verdant dew rate mod refreshed", glog.LogStatusEvent, -1).
 +			Write("overwrite", true).
-+			Write("key", key).
++			Write("key", mod.Key).
 +			Write("expiry", mod.Expiry)
 +		mod.Event = h.verdantDewRateMods[ind].Event
 +	} else {
 +		mod.Event = h.Log.NewEvent("verdant dew rate mod added", glog.LogStatusEvent, -1).
 +			Write("overwrite", false).
-+			Write("key", key).
++			Write("key", mod.Key).
 +			Write("expiry", mod.Expiry)
 +	}
 +	mod.Event.SetEnded(mod.Expiry)
