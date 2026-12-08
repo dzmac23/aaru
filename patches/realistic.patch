@@ -1,0 +1,136 @@
+Realistic execution for the app's "Realistic" DPS: a player's delays, which gcsim doesn't add.
+
+gcsim plays every input on the first frame it can. People don't: they press swap a moment after
+they could, and when a skill or burst is waiting for its cooldown or Energy, they react a moment
+after it comes back. This patch adds those delays, as a delay before the action (gcsim's own
+"delay" mechanism, pkg/simulation/run.go preActionDelay):
+
+  - attack_delay, charge_delay, skill_delay, burst_delay, dash_delay, jump_delay, aim_delay: before
+    each input of that kind. gcsim reads these options but, in v2.50.0, never used them (only
+    swap_delay, the swap's own length, did anything);
+  - swap_input_delay (new): before pressing swap;
+  - ready_delay (new): added once when the action had to wait for its cooldown or Energy (not for
+    the previous animation, which players buffer).
+
+All are 0 unless set, so frame-perfect configs give exactly the same results as before. The app's
+Realistic profile sets swap_input_delay=6 ready_delay=40 (0.1 s and 0.67 s), fitted to two real
+in-game runs of the owner's (src/config/execution.ts).
+
+diff --git a/pkg/core/info/actionlist.go b/pkg/core/info/actionlist.go
+index 2028e5d..0c81702 100644
+--- a/pkg/core/info/actionlist.go
++++ b/pkg/core/info/actionlist.go
+@@ -63,6 +63,11 @@ type Delays struct {
+ 	Dash   int `json:"dash"`
+ 	Jump   int `json:"jump"`
+ 	Swap   int `json:"swap"`
++	// kairi: realistic execution. SwapInput is a player's delay before pressing swap (Swap is the
++	// swap's own length); Ready is their reaction time when an action had to wait for its
++	// cooldown or Energy. The per-action delays above are a player's delay before each input.
++	SwapInput int `json:"swap_input"`
++	Ready     int `json:"ready"`
+ }
+ 
+ func (a *ActionList) Copy() *ActionList {
+diff --git a/pkg/gcs/parser/parseOptions.go b/pkg/gcs/parser/parseOptions.go
+index a302049..d089c19 100644
+--- a/pkg/gcs/parser/parseOptions.go
++++ b/pkg/gcs/parser/parseOptions.go
+@@ -84,6 +84,16 @@ func parseOptions(p *Parser) (parseFn, error) {
+ 				if err == nil {
+ 					p.res.Settings.Delays.Aim, err = itemNumberToInt(n)
+ 				}
++			case "swap_input_delay": // kairi: realistic execution
++				n, err = p.acceptSeqReturnLast(ast.ItemAssign, ast.ItemNumber)
++				if err == nil {
++					p.res.Settings.Delays.SwapInput, err = itemNumberToInt(n)
++				}
++			case "ready_delay": // kairi: realistic execution
++				n, err = p.acceptSeqReturnLast(ast.ItemAssign, ast.ItemNumber)
++				if err == nil {
++					p.res.Settings.Delays.Ready, err = itemNumberToInt(n)
++				}
+ 			case "frame_defaults":
+ 				n, err = p.acceptSeqReturnLast(ast.ItemAssign, ast.ItemIdentifier)
+ 				if err == nil {
+diff --git a/pkg/simulation/run.go b/pkg/simulation/run.go
+index 7d521bb..a7bc38d 100644
+--- a/pkg/simulation/run.go
++++ b/pkg/simulation/run.go
+@@ -87,6 +87,7 @@ func (s *Simulation) gatherResult() stats.Result {
+ }
+ 
+ func (s *Simulation) popQueue() int {
++	s.humanDelayDone, s.waitedNotReady = false, false // kairi
+ 	switch len(s.queue) {
+ 	case 0:
+ 	case 1:
+@@ -283,8 +284,22 @@ func actionReadyCheckPhase(s *Simulation) (stateFn, error) {
+ 		//nolint:errorlint // see above
+ 		switch err := s.C.Player.ReadyCheck(q.Action, q.Char, q.Param); err {
+ 		case nil, player.ErrActionNoOp:
++			// kairi: realistic execution: a player presses the next input a moment after they
++			// could, and later still when it was waiting for a cooldown or Energy. All delays are
++			// 0 unless set in options, so frame-perfect runs are unchanged.
++			if err == nil && !s.humanDelayDone {
++				s.humanDelayDone = true
++				d := s.humanDelay(q.Action)
++				if s.waitedNotReady {
++					d += s.cfg.Settings.Delays.Ready
++				}
++				if d > 0 {
++					s.preActionDelay += d
++				}
++			}
+ 			return executeActionPhase, nil
+ 		case player.ErrActionNotReady:
++			s.waitedNotReady = true // kairi
+ 			if s.C.Flags.LogDebug {
+ 				s.C.Log.NewEvent(fmt.Sprintf("could not execute %v; action not ready", q.Action), glog.LogSimEvent, s.C.Player.Active())
+ 			}
+@@ -299,6 +314,30 @@ func actionReadyCheckPhase(s *Simulation) (stateFn, error) {
+ 	}
+ }
+ 
++// kairi: a player's delay before pressing this input (realistic execution; 0 when frame-perfect)
++func (s *Simulation) humanDelay(a action.Action) int {
++	d := s.cfg.Settings.Delays
++	switch a {
++	case action.ActionAttack, action.ActionLowPlunge, action.ActionHighPlunge:
++		return d.Attack
++	case action.ActionCharge:
++		return d.Charge
++	case action.ActionSkill:
++		return d.Skill
++	case action.ActionBurst:
++		return d.Burst
++	case action.ActionDash:
++		return d.Dash
++	case action.ActionJump:
++		return d.Jump
++	case action.ActionAim:
++		return d.Aim
++	case action.ActionSwap:
++		return d.SwapInput
++	}
++	return 0
++}
++
+ func (s *Simulation) handleWait(q *action.Eval) (stateFn, error) {
+ 	// to maintain existing functionality, wait (alias sleep) is always ready and should cause
+ 	// advanceFrames to be called equal to the param f
+diff --git a/pkg/simulation/simulation.go b/pkg/simulation/simulation.go
+index 5007c5f..f0ef2d9 100644
+--- a/pkg/simulation/simulation.go
++++ b/pkg/simulation/simulation.go
+@@ -13,6 +13,10 @@ import (
+ type Simulation struct {
+ 	// f    int
+ 	preActionDelay int
++	// kairi: realistic execution: whether the queued action got its player delay yet, and whether
++	// it had to wait for its cooldown or Energy (then the player reacts late)
++	humanDelayDone bool
++	waitedNotReady bool
+ 	C              *core.Core
+ 	// action list stuff
+ 	cfg           *info.ActionList

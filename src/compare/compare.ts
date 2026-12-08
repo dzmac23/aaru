@@ -142,6 +142,10 @@ function fairnessCheck(a: RunRecord, b: RunRecord, enemyName: (key: string) => s
   if (ea !== eb) out.push(`Random energy is ${ea ? 'on' : 'off'} in A but ${eb ? 'on' : 'off'} in B.`);
   else if (ea && JSON.stringify(sa.energy_settings) !== JSON.stringify(sb.energy_settings)) out.push('Random energy settings differ.');
   if ((sa.simulator_settings?.delays?.swap ?? 12) !== (sb.simulator_settings?.delays?.swap ?? 12)) out.push('Swap delay differs.');
+  // Realistic runs (config/execution.ts) vs older frame-perfect ones: the same team scores lower in Realistic.
+  const xa = a.execution === 'realistic' ? 'Realistic' : 'frame-perfect';
+  const xb = b.execution === 'realistic' ? 'Realistic' : 'frame-perfect';
+  if (xa !== xb) out.push(`A is ${xa}, B is ${xb} (from before Realistic DPS): Realistic is usually 2–7% lower for the same team. Run the older one again to compare like with like.`);
   const va = a.gcsimVersion ?? sa.sim_version?.slice(0, 7);
   const vb = b.gcsimVersion ?? sb.sim_version?.slice(0, 7);
   if (va && vb && va !== vb) out.push(`Made with different gcsim versions (A: ${va}, B: ${vb}); results can differ slightly between versions.`);

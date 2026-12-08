@@ -5,12 +5,13 @@ import type { RotationText, Turn } from './rotation/notation';
 import type { Team } from './team/model';
 import { FPS, measureTiming, type RotationTiming } from './rotation/timing';
 import { addProblem } from './problems/log';
+import { perfectSummary, withExecution, withoutExecution, type Execution, type PerfectSummary } from './config/execution';
 
 export type SimState =
   | { phase: 'idle' }
   | { phase: 'starting' }
-  | { phase: 'running'; progress: Progress; startedAt: number }
-  | { phase: 'done'; result: SimResult; seconds: number }
+  | { phase: 'running'; progress: Progress; startedAt: number; stage: Execution }
+  | { phase: 'done'; result: SimResult; seconds: number; perfect?: PerfectSummary }
   | { phase: 'cancelled'; progress?: Progress }
   | {
       phase: 'error';
@@ -45,6 +46,12 @@ export type FinishedRun = {
   config: string;
   /** Things to show with the results, e.g. a character that was skipped. */
   notes: string[];
+  /**
+   * How `result` was played (config/execution.ts): 'realistic' with `perfect` beside it. Runs from
+   * before execution profiles have neither and are frame-perfect.
+   */
+  execution?: Execution;
+  perfect?: PerfectSummary;
   /** Rotation timing, measured just after the run (only for Team + Rotation runs). */
   timing?: RotationTiming | 'measuring' | 'failed';
 };
@@ -80,25 +87,43 @@ export function useSimulation() {
     let startedAt = 0;
     // Progress that arrives after the run has ended (stopped by an error) must not show it as running.
     let settled = false;
+    // Every run is simulated twice: Realistic (the headline) then frame-perfect, as one progress bar.
+    // A config from a saved Realistic run already has the delays: the frame-perfect pass takes them off.
+    const perfectConfig = withoutExecution(config);
+    const realisticConfig = withExecution(perfectConfig, 'realistic');
     try {
-      const result = await pool.run(config, (progress) => {
+      const onProgress = (stage: Execution) => (progress: Progress) => {
         if (settled) return;
         if (!startedAt) startedAt = performance.now();
-        lastProgress.current = progress;
-        setState({ phase: 'running', progress, startedAt });
-      });
+        const shown = stage === 'realistic' ? { ...progress, total: progress.total * 2 } : { ...progress, done: progress.total + progress.done, total: progress.total * 2 };
+        lastProgress.current = shown;
+        setState({ phase: 'running', progress: shown, startedAt, stage });
+      };
+      const result = await pool.run(realisticConfig, onProgress('realistic'));
+      const perfect = await pool.run(perfectConfig, onProgress('perfect'));
       settled = true;
       const seconds = (performance.now() - startedAt) / 1000;
-      setState({ phase: 'done', result, seconds });
+      setState({ phase: 'done', result, seconds, perfect: perfectSummary(perfect) });
       const finishedAt = new Date();
-      setLastRun({ id: crypto.randomUUID(), meta, result, seconds, finishedAt, config, notes, timing: timing ? 'measuring' : undefined });
+      setLastRun({
+        id: crypto.randomUUID(),
+        meta,
+        result,
+        seconds,
+        finishedAt,
+        config: realisticConfig,
+        notes,
+        execution: 'realistic',
+        perfect: perfectSummary(perfect),
+        timing: timing ? 'measuring' : undefined,
+      });
       if (timing) {
         const seeds = Array.from({ length: TIMING_REPLAYS }, (_, i) => String(i + 1));
         const update = (value: FinishedRun['timing']) =>
           // Only the run that was measured is updated, even if another has finished since.
           setLastRun((r) => (r && r.finishedAt === finishedAt ? { ...r, timing: value } : r));
         pool
-          .markers(timing.config, seeds)
+          .markers(withExecution(withoutExecution(timing.config), 'realistic'), seeds)
           .then((replays) =>
             update(
               measureTiming(

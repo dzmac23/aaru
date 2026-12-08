@@ -213,8 +213,8 @@ export function StackUp({ view, data }: { view: ResultsView; data: GameData }) {
         <summary>How this works</summary>
         <p className="muted small">
           Needed DPS = enemy HP ÷ the time you have: 2 minutes per Stygian boss, 180 s for all three on Dire (5★ skin), 90 s per Floor 12 half
-          (3 stars). gcsim's DPS is a best case (no dodging, no phases where the boss can't be hit, no chasing it), so real clears usually need
-          about {HEADROOM * 100}% more: "with headroom" checks against {k(usable(dps, true))}. gcsim also doesn't simulate the bosses' shields or
+          (3 stars). The team's DPS here is the Realistic one (a player's reaction time included), but it still assumes no dodging, no phases where the boss
+          can't be hit and no chasing it, so real clears usually need about {HEADROOM * 100}% more: "with headroom" checks against {k(usable(dps, true))}. gcsim also doesn't simulate the bosses' shields or
           immune phases, so this is a guide; for a closer check, set the Run screen's enemy to that boss if gcsim has it.
         </p>
         <p className="muted small">

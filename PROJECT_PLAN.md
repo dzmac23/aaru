@@ -32,6 +32,9 @@ These were reached in planning or along the way and stand unless the owner says 
 - **gcsim is the single source of truth for rotation and team DPS.** The app must not grow a second
   damage or rotation engine that could disagree with it. Questions are answered by running gcsim
   (What should I improve?, Energy Recharge targets, How does this team stack up?).
+- **Realistic DPS is the headline.** Every run is simulated twice: Realistic (a player's reaction
+  time on swaps and cooldowns, fitted to the owner's real in-game runs) and gcsim's frame-perfect
+  play, shown beside it as the ceiling.
 - **Sheet mode is dropped.** The original plan's Phase 2 (a spreadsheet with formulas and templates
   from the workbook) was replaced by focused answers built on gcsim, which include every buff,
   reaction and cooldown. The workbook stays in `reference/` for history.

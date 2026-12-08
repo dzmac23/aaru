@@ -4,6 +4,7 @@
 // the History screen can be imported on another device; imported runs keep their original id, so
 // importing the same run twice is detected.
 
+import type { Execution, PerfectSummary } from '../config/execution';
 import type { SimSettings } from '../config/settings';
 import type { SimResult } from '../engine/pool';
 import { characterName } from '../results/summarize';
@@ -35,6 +36,9 @@ export type RunRecord = {
   seconds: number;
   result: SimResult;
   timing?: RotationTiming;
+  /** 'realistic': `result` is the Realistic run and `perfect` the frame-perfect one (config/execution.ts). Older runs have neither and are frame-perfect. */
+  execution?: Execution;
+  perfect?: PerfectSummary;
 };
 
 /** Display names of the characters in a run, from gcsim's result (works for pasted configs too). */
