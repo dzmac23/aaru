@@ -1,3 +1,4 @@
+import { perfectGap } from '../config/execution';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NumberField, Segmented } from '../components/Fields';
 import Picker, { type PickerOption } from '../components/Picker';
@@ -377,16 +378,21 @@ function Status({ state, now, onShowResults, diagnosis }: { state: SimState; now
         <div className="status">
           <progress value={done} max={total} />
           <p>
-            {done} / {total} iterations · {Math.max(0, seconds).toFixed(0)} s
+            {state.stage === 'realistic' ? 'Realistic' : 'Frame-perfect'}: {done - (state.stage === 'perfect' ? total / 2 : 0)} / {total / 2} fights ·{' '}
+            {Math.max(0, seconds).toFixed(0)} s
           </p>
-          {partial && <p className="muted">So far: {fmt(partial.statistics.dps.mean)} DPS mean</p>}
+          {partial && (
+            <p className="muted">
+              So far: {fmt(partial.statistics.dps.mean)} DPS mean ({state.stage === 'realistic' ? 'Realistic' : 'frame-perfect'})
+            </p>
+          )}
         </div>
       );
     }
     case 'cancelled':
       return (
         <p className="status muted">
-          Cancelled{state.progress ? ` after ${state.progress.done} of ${state.progress.total} iterations` : ''}.
+          Cancelled{state.progress ? ` after ${state.progress.done} of ${state.progress.total} fights (Realistic, then frame-perfect)` : ''}.
         </p>
       );
     case 'error':
@@ -454,6 +460,11 @@ function Status({ state, now, onShowResults, diagnosis }: { state: SimState; now
             </>
           ) : (
             <p className="big">{fmt(dps.mean)} DPS</p>
+          )}
+          {state.perfect && (
+            <p className="small">
+              Realistic. Frame-perfect: {fmt(state.perfect.dps.mean)} DPS ({perfectGap(dps.mean, state.perfect.dps.mean)})
+            </p>
           )}
           <dl className="stats">
             <dt>Standard deviation</dt>

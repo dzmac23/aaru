@@ -1,6 +1,7 @@
 // The Results screen: a summary first (team DPS, who does the damage, time lost), then detail
 // sections that can be collapsed. Each character keeps its team-slot colour on every chart.
 
+import { perfectGap } from '../config/execution';
 import { useMemo, useState, type ReactNode } from 'react';
 import { StackUp } from '../benchmarks/StackUp';
 import { ImproveSection } from '../improve/ImproveSection';
@@ -318,6 +319,43 @@ function Info({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Under the headline: the frame-perfect figure beside the Realistic one (config/execution.ts), or,
+ * for runs from before execution profiles, that the run is frame-perfect.
+ */
+function ExecutionLine({ run, realistic, kill }: { run: FinishedRun; realistic: number; kill?: number }) {
+  const perfect = run.perfect;
+  if (run.execution !== 'realistic' || !perfect) {
+    return <p className="execution-line muted small">Frame-perfect (gcsim's flawless play). This run is from before Realistic DPS: run it again to see both.</p>;
+  }
+  return (
+    <>
+      <p className="execution-line">
+        {kill !== undefined && perfect.killSeconds !== undefined ? (
+          <>
+            Frame-perfect: <strong>{secs(perfect.killSeconds)}</strong>{' '}
+            <span className="muted">({secs(kill - perfect.killSeconds)} faster)</span>
+          </>
+        ) : (
+          <>
+            Frame-perfect: <strong>{fmt(perfect.dps.mean)}</strong> <span className="muted">({perfectGap(realistic, perfect.dps.mean)})</span>
+          </>
+        )}
+      </p>
+      <details className="info">
+        <summary>ⓘ Realistic vs frame-perfect</summary>
+        <p className="small muted">
+          <strong>Realistic</strong> plays the rotation the way a good player does: about 0.1 s to press swap, and about 0.67 s
+          to react when a skill or burst you're waiting for comes off cooldown or gets its Energy. Combo inputs stay
+          frame-perfect, since players press them early and the game queues them. <strong>Frame-perfect</strong> is
+          gcsim's flawless play, every input on the first possible frame: the ceiling, and what other gcsim tools show.
+          Realistic was fitted to real in-game runs (within about 2%). Everything below uses Realistic.
+        </p>
+      </details>
+    </>
+  );
+}
+
 function Summary({ view, run }: { view: ResultsView; run: FinishedRun }) {
   const data = useGameData();
   const settings = run.meta.settings;
@@ -363,8 +401,9 @@ function Summary({ view, run }: { view: ResultsView; run: FinishedRun }) {
   if (kill) {
     return (
       <section className="card">
-        <h2>Time to kill</h2>
+        <h2>Time to kill{run.execution === 'realistic' ? ' · Realistic' : ''}</h2>
         <p className="big hero">{secs(kill.time.mean)}</p>
+        <ExecutionLine run={run} realistic={view.teamDps.mean} kill={kill.time.mean} />
         <p className="total-damage">
           {fmt(view.teamDps.mean)} DPS <span className="muted">against {fmt(kill.hp)} HP{settings && settings.enemies > 1 ? ` (${settings.enemies} enemies)` : ''}</span>
         </p>
@@ -408,8 +447,9 @@ function Summary({ view, run }: { view: ResultsView; run: FinishedRun }) {
   }
   return (
     <section className="card">
-      <h2>Team DPS</h2>
+      <h2>Team DPS{run.execution === 'realistic' ? ' · Realistic' : ''}</h2>
       <p className="big hero">{fmt(view.teamDps.mean)}</p>
+      <ExecutionLine run={run} realistic={view.teamDps.mean} />
       <p className="total-damage">
         {fmt(view.totalDamage.mean)} <span className="muted">total damage over the {secs(view.duration)} fight</span>
       </p>

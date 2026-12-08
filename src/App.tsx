@@ -49,6 +49,8 @@ function recordToRun(r: RunRecord): FinishedRun {
     config: r.config,
     notes: r.notes,
     timing: r.timing,
+    execution: r.execution,
+    perfect: r.perfect,
   };
 }
 
@@ -296,6 +298,8 @@ export default function App() {
         seconds: r.seconds,
         result: r.result,
         timing: typeof r.timing === 'object' ? r.timing : undefined,
+        execution: r.execution,
+        perfect: r.perfect,
       };
       history.save(record);
       // "Tweak and compare": the new run becomes Scenario B.

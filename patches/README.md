@@ -64,6 +64,7 @@ that includes them, the build says so: then delete the file, or the part gcsim n
 
 | Patch | What it adds | Why |
 | --- | --- | --- |
+| `realistic.patch` | Realistic execution: a player's delays before each input (gcsim's `attack_delay`, `skill_delay`… options, which it read but never applied), before pressing swap (`swap_input_delay`) and when an action waited for its cooldown or Energy (`ready_delay`). All 0 unless set, so frame-perfect runs are unchanged | The Realistic DPS on Results (`src/config/execution.ts`): the app runs every config twice, once with `swap_input_delay=6 ready_delay=40` |
 | `wasm-energy.patch` | `fightDps(config, seeds)` (each fight's team DPS for chosen seeds, for What should I improve?) and `energyNeeded(config, seed)` in the browser engine (`cmd/wasm/main.go`): one fight with gcsim's `ignore_burst_energy`, returning for every burst the particle energy before Energy Recharge, flat energy (both by source), the burst's cost and the character's ER | The Setup screen's Energy Recharge targets (`src/energy`). It measures energy the way gcsim's substat optimizer does (`pkg/optimization/optstats/energy_stats.go`), but per burst and fast enough to update live (gcsim's replay logs are about 50 times slower). It doesn't change anything else in the engine. |
 
 ## How they're used

@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildConfig } from '../config/build';
+import { withExecution } from '../config/execution';
 import { DEFAULT_SETTINGS } from '../config/settings';
 import { loadGameData, type GameData } from '../data/gameData';
 import { DEFAULT_TOKEN_TABLE, parseTokenTable } from '../rotation/tokens';
@@ -80,6 +81,24 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     for (let i = 0; i < 100; i++) aggregate(simulate() as Uint8Array);
     const dps = JSON.parse((flush() as { result: string }).result).statistics.dps.mean;
     expect(Math.abs(dps - 35126) / 35126).toBeLessThan(0.1);
+  });
+
+  it('plays Realistic slower than frame-perfect, and frame-perfect exactly as before (patches/realistic.patch)', () => {
+    const plan = { opener: '', loop: 'Neuvillette tE > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q > Neuvillette C tE Q C2' };
+    const built = buildConfig(placeholderTeam(data), data, plan, table, DEFAULT_SETTINGS, 40);
+    const meanDps = (config: string) => {
+      expect(error(initializeAggregator(config))).toBeUndefined();
+      expect(initializeWorker(config)).toBeNull();
+      for (let i = 0; i < 40; i++) aggregate(simulate() as Uint8Array);
+      return JSON.parse((flush() as { result: string }).result).statistics.dps.mean as number;
+    };
+    const perfect = meanDps(built.config!);
+    const realistic = meanDps(withExecution(built.config!, 'realistic'));
+    expect(realistic).toBeLessThan(perfect * 0.99);
+    expect(realistic).toBeGreaterThan(perfect * 0.8);
+    // Delay options set to 0 play frame-perfect (fights use random seeds, so within luck).
+    const zero = meanDps(built.config!.replace('swap_delay=12;', 'swap_delay=12 swap_input_delay=0 ready_delay=0;'));
+    expect(Math.abs(zero / perfect - 1)).toBeLessThan(0.03);
   });
 
   // Characters added by patches/ (unmerged gcsim pull requests). Only when this engine includes them.

@@ -47,6 +47,7 @@ Legend: ✔ done · ◐ in progress · ☐ planned
 - ✔ Library review, 37 characters (all level 70+): At a glance, What the game doesn't tell you, All effects in one place
 - ✔ gcsim bugs found during the review fixed (`patches/fixes.patch`, plus Linnea's and Beidou's patches)
 - ☐ Library pages for the characters below level 70
+- ✔ **Realistic DPS**: every run also simulated with a player's reaction time (fitted to the owner's in-game runs, within ~2%); Realistic is the headline on Results, frame-perfect shown beside it
 - ✔ Docs brought up to date: README, PROJECT_PLAN (rewritten for the app as it is), this roadmap, scripts and reference notes
 - ✔ Clean-up: unused data files removed (`buffs.json`, `talents.json`, `level_multipliers.json`, `reactions.json`)
 - ✖ **Buff-list audit**, dropped: `data/buffs.json` turned out not to be used by the app (the Team check reads `data/team_mechanics.json`), and the Library's effects lists replace its character rows; the file was removed (it's in the git history)
