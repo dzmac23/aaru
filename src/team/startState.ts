@@ -5,10 +5,11 @@
 //   'opener': full only if the character opens the rotation (they're lost on swapping out, so
 //             only whoever starts on the field can have them: Lost Prayer, Lyney's C2);
 //   'offfield': full unless the character opens the rotation (built up off the field, so whoever
-//             starts on the field doesn't have it: Sacrificial Jade).
+//             starts on the field doesn't have it: Sacrificial Jade);
+//   'never':  empty unless ticked. gcsim starts these full, but a real fight starts without them:
+//             Mavuika's Fighting Spirit, Skirk's Serpent's Subtlety, Yelan's Breakthrough.
 // gcsim takes the starting value as +params on the weapon, set or character line.
-// Things gcsim already starts full (Mavuika's Fighting Spirit, Skirk's Serpent's Subtlety, Yelan's
-// Breakthrough, every character's Energy) aren't listed.
+// Every character's Energy, which gcsim starts full, isn't listed.
 
 import type { GameData } from '../data/gameData';
 import type { Slot } from './model';
@@ -20,10 +21,12 @@ export type StartRule = {
   /** gcsim key of the weapon, set or character. */
   key: string;
   name: string;
-  /** gcsim's option and its "full" value. */
+  /** gcsim's option, its "full" and "empty" values, and which of the two gcsim uses when it isn't set. */
   param: string;
   full: number;
-  auto: 'always' | 'opener' | 'offfield';
+  empty?: number;
+  gcsimDefault?: 'empty' | 'full';
+  auto: 'always' | 'opener' | 'offfield' | 'never';
   minCons?: number;
   /** What the stacks are, for the note under the checkbox. */
   what: string;
@@ -35,6 +38,9 @@ export const START_RULES: StartRule[] = [
   { id: 'sacrificialjade', kind: 'weapon', key: 'sacrificialjade', name: 'Sacrificial Jade', param: 'stacks', full: 1, auto: 'offfield', what: 'its buff (gained after 5 s off the field, kept 10 s after swapping in)' },
   { id: 'lostprayer', kind: 'weapon', key: 'lostprayertothesacredwinds', name: 'Lost Prayer to the Sacred Winds', param: 'stacks', full: 4, auto: 'opener', what: '4 stacks (one every 4 s on the field, all lost on swapping out)' },
   { id: 'husk', kind: 'set', key: 'huskofopulentdreams', name: 'Husk of Opulent Dreams', param: 'stacks', full: 4, auto: 'always', what: '4 Curiosity stacks (gained off the field too, and kept)' },
+  { id: 'mavuikaspirit', kind: 'character', key: 'mavuika', name: "Mavuika's Fighting Spirit", param: 'start_energy', full: 200, empty: 0, gcsimDefault: 'full', auto: 'never', what: 'full Fighting Spirit (200), so her first Burst is ready at once' },
+  { id: 'skirksubtlety', kind: 'character', key: 'skirk', name: "Skirk's Serpent's Subtlety", param: 'start_energy', full: 100, empty: 0, gcsimDefault: 'full', auto: 'never', what: "full Serpent's Subtlety (100), so her first Burst is ready at once" },
+  { id: 'yelanbreakthrough', kind: 'character', key: 'yelan', name: "Yelan's Breakthrough", param: 'breakthrough', full: 1, empty: 0, gcsimDefault: 'full', auto: 'never', what: 'Breakthrough ready, so her first Charged Attack is a Breakthrough Barb' },
   { id: 'lyneyc2', kind: 'character', key: 'lyney', name: "Lyney's C2", param: 'c2_stacks', full: 3, auto: 'opener', minCons: 2, what: '3 stacks (one every 2 s on the field, all lost on swapping out)' },
 ];
 
@@ -50,18 +56,25 @@ export function startRulesFor(slot: Slot, data: GameData): StartRule[] {
 
 /** Whether the slot starts this rule's stacks full: the slot's choice, else the rule's default. */
 export function startsFull(slot: Pick<Slot, 'startFull'>, rule: StartRule, isOpener: boolean): boolean {
-  return slot.startFull?.[rule.id] ?? (rule.auto === 'always' || (rule.auto === 'opener' ? isOpener : !isOpener));
+  const auto = rule.auto === 'always' ? true : rule.auto === 'never' ? false : rule.auto === 'opener' ? isOpener : !isOpener;
+  return slot.startFull?.[rule.id] ?? auto;
 }
 
 /** The +params entries (by line kind) for a slot's starting stacks. */
 export function startParams(slot: Slot, data: GameData, isOpener: boolean): Record<StartRule['kind'], string[]> {
   const out: Record<StartRule['kind'], string[]> = { weapon: [], set: [], character: [] };
-  for (const r of startRulesFor(slot, data)) if (startsFull(slot, r, isOpener)) out[r.kind].push(`${r.param}=${r.full}`);
+  for (const r of startRulesFor(slot, data)) {
+    const full = startsFull(slot, r, isOpener);
+    // Only what differs from gcsim's own default is written.
+    if (full && r.gcsimDefault !== 'full') out[r.kind].push(`${r.param}=${r.full}`);
+    if (!full && r.gcsimDefault === 'full') out[r.kind].push(`${r.param}=${r.empty ?? 0}`);
+  }
   return out;
 }
 
 /** Why the checkbox is set the way it is, when the slot hasn't chosen. */
 export function startDefaultNote(rule: StartRule, isOpener: boolean, characterName: string): string {
+  if (rule.auto === 'never') return "Unticked by default: a real fight starts without it (gcsim would start it full). Tick it if you build it up before the fight.";
   if (rule.auto === 'always') return 'Ticked by default: they build up outside combat and are kept, so you usually start with them.';
   if (rule.auto === 'offfield')
     return isOpener

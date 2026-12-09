@@ -152,10 +152,10 @@ function StartStacks({ slot, data, isOpener, onChange }: { slot: Slot; data: Gam
         return (
           <div key={r.id}>
             <label className="quest-check">
-              <input type="checkbox" checked={full} onChange={(e) => setChoice(r.id, e.target.checked)} /> {r.name}: start the fight with full stacks
+              <input type="checkbox" checked={full} onChange={(e) => setChoice(r.id, e.target.checked)} /> {r.name}: start the fight {r.kind === 'character' && r.gcsimDefault === 'full' ? 'full' : 'with full stacks'}
             </label>
             <p className="muted small">
-              {full ? `Starts with ${r.what}.` : `Starts at 0 (gcsim's default) and builds up during the fight.`}{' '}
+              {full ? `Starts with ${r.what}.` : `Starts at 0${r.gcsimDefault === 'full' ? '' : " (gcsim's default)"} and builds up during the fight.`}{' '}
               {chosen === undefined ? (
                 startDefaultNote(r, isOpener, slot.character!)
               ) : (

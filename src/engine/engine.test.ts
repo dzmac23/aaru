@@ -85,7 +85,7 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
 
   it('accepts starting stacks on weapon, set and character lines (team/startState.ts)', () => {
     const lines = [
-      'mavuika char lvl=90/90 cons=0 talent=9,9,9;',
+      'mavuika char lvl=90/90 cons=0 talent=9,9,9 +params=[start_energy=0];',
       'mavuika add weapon="serpentspine" refine=1 lvl=90/90 +params=[stacks=5];',
       'mavuika add set="huskofopulentdreams" count=4 +params=[stacks=4];',
       'lyney char lvl=90/90 cons=2 talent=9,9,9 +params=[c2_stacks=3];',
@@ -93,6 +93,7 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
       'options iteration=10 duration=20 swap_delay=12;',
       'target lvl=100 resist=0.1;',
       'active mavuika;',
+      'yelan char lvl=90/90 cons=0 talent=9,9,9 +params=[breakthrough=0];',
       'while 1 { mavuika attack:3; lyney attack:3; }',
     ].join('\n');
     expect(error(validateConfig(lines))).toBeUndefined();

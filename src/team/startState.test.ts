@@ -39,6 +39,15 @@ describe('starting stacks', () => {
     expect(slotLines(lyney, data, false)[0]).not.toContain('c2_stacks');
   });
 
+  it("starts Mavuika's Fighting Spirit, Skirk's Serpent's Subtlety and Yelan's Breakthrough empty unless ticked", () => {
+    const charLine = (s: Slot) => slotLines(s, data, false, { opener: true })[0];
+    expect(charLine(slot({ character: 'Mavuika' }))).toMatch(/\+params=\[start_energy=0\];$/);
+    expect(charLine(slot({ character: 'Skirk' }))).toMatch(/\+params=\[start_energy=0\];$/);
+    expect(charLine(slot({ character: 'Yelan' }))).toMatch(/\+params=\[breakthrough=0\];$/);
+    // Ticked: gcsim's own default (full), so nothing is written.
+    expect(charLine(slot({ character: 'Skirk', startFull: { skirksubtlety: true } }))).not.toContain('+params');
+  });
+
   it('finds the opener for the whole team', () => {
     const team = [
       slot({ character: 'Mona', weapon: 'Lost Prayer to the Sacred Winds', weaponLevel: '90' }),
