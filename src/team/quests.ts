@@ -49,11 +49,12 @@ export const questDone = (slot: Pick<Slot, 'questDone'>) => slot.questDone !== f
 export const SKIRK_QUEST = { param: 'skirk_story_buff', label: "Skirk's story quest done", update: '+15 Elemental Mastery, +7 base ATK and +50 base HP (Crystallina Chapter: Act I)' };
 export const skirkQuestDone = (slot: Pick<Slot, 'skirkQuestDone'>) => slot.skirkQuestDone !== false;
 
-/** The +params=[…] gcsim gets for the slot: each update off when its quest isn't done. */
-export function questParams(slot: Pick<Slot, 'questDone' | 'skirkQuestDone'>, key: string | null | undefined): string {
+/** The +params=[…] gcsim gets for the slot: each update off when its quest isn't done (plus any `extra`). */
+export function questParams(slot: Pick<Slot, 'questDone' | 'skirkQuestDone'>, key: string | null | undefined, extra: string[] = []): string {
   const quest = questFor(key);
   const off: string[] = [];
   if (quest && !questDone(slot)) off.push(`${quest.param}=0`);
   if (quest?.kind === 'traveler' && !skirkQuestDone(slot)) off.push(`${SKIRK_QUEST.param}=0`);
+  off.push(...extra);
   return off.length ? ` +params=[${off.join(',')}]` : '';
 }

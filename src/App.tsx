@@ -423,6 +423,7 @@ export default function App() {
             <Switcher {...loadedState} savedTeams={savedTeams} onSwitch={switchTo} />
             <TeamScreen
               team={team}
+              opener={built?.translation.turns.find((t) => t.statements && !t.raw && t.member?.key)?.member?.key ?? undefined}
               onChange={setTeam}
               onOpenLibrary={(item) => {
                 setLibraryItem(item);

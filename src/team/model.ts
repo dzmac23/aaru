@@ -91,6 +91,11 @@ export type Slot = {
   skirkQuestDone?: boolean;
   /** For a Traveler: Aether or Lumine (unset means Aether). They differ in Charged Attacks and timings. */
   traveler?: 'aether' | 'lumine';
+  /**
+   * Starting stacks (team/startState.ts), by rule id: true starts them full, false empty. Unset uses
+   * the rule's default (full, or full only for the character who opens the rotation).
+   */
+  startFull?: Record<string, boolean>;
 };
 
 export type Team = Slot[];

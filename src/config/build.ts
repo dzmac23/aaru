@@ -116,7 +116,7 @@ export function buildConfig(
         ])
         .map((l) => indent + l);
     return [
-      teamToGcsim(team, data),
+      teamToGcsim(team, data, first),
       '',
       `options iteration=${iterations} duration=${num(settings.duration)} swap_delay=12;`,
       ...enemyPositions(settings.enemies).map(
