@@ -1,4 +1,4 @@
-# Genshin Theorycraft App: Project Plan
+# Aaru: Project Plan
 
 How the project works and the decisions behind it. **What's done and what's next is in
 `ROADMAP.md`**; what the app does and how to use it is in `README.md`. This file started as the
@@ -18,8 +18,9 @@ roadmap current so someone non-technical can follow what exists and how to use i
 
 An installable web app (a Progressive Web App) that runs on phone and PC, works offline after the
 first load, and runs real gcsim simulations inside the browser using gcsim's WebAssembly build.
-Nothing has to be installed on any device. The repository is called Kairi Genshin Calculator;
-the working name for the app is **Aaru** (after the system that replaced Irminsul), not final yet.
+Nothing has to be installed on any device. The app is called **Aaru** (after the system that
+replaced Irminsul in Sumeru), with the full title "Aaru: All-Purpose Genshin Calculator"; it was
+called Kairi Genshin Calculator until December 2026.
 
 The long-term aim is an all-purpose Genshin companion built around the simulator: team DPS and
 Energy today; a planner (wishes, materials, resin) and farming priorities measured in DPS per resin

@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const API = 'https://api.lunaris.moe/data';
 const SITE = 'https://lunaris.moe/data';
-const HEADERS = { 'User-Agent': 'kairi-genshin-calculator benchmarks (GitHub Actions)' };
+const HEADERS = { 'User-Agent': 'aaru benchmarks (GitHub Actions)' };
 const OUT = 'public/benchmarks.json';
 const FIRST_MAJOR = 6; // averages compare whole major versions from Version 6 on
 

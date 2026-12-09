@@ -35,9 +35,10 @@ export default function HomeScreen({ onGo, onBackup, onImportFile, backupMessage
   return (
     <>
       <section className="card">
-        <h2>Welcome</h2>
+        <h2>Aaru</h2>
+        <p className="app-subtitle">All-Purpose Genshin Calculator</p>
         <p>
-          Kairi Calc runs real gcsim simulations of your Genshin Impact teams on this device, even offline. Nothing is
+          Aaru runs real gcsim simulations of your Genshin Impact teams on this device, even offline. Nothing is
           uploaded: your teams and results stay here.
         </p>
         <ol className="steps">

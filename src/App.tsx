@@ -373,7 +373,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1>Kairi Calc</h1>
+        <h1>Aaru</h1>
         <nav className="tabs" aria-label="Screens">
           {screens.map((s) => (
             <button key={s} className={s === screen ? 'active' : ''} onClick={() => setScreen(s)}>

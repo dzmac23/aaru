@@ -1,6 +1,6 @@
-# Kairi Genshin Calculator
+# Aaru: All-Purpose Genshin Calculator
 
-A Genshin Impact theorycrafting app that runs real [gcsim](https://github.com/genshinsim/gcsim) simulations on your phone or PC, in the browser, with nothing to install. It can be added to your home screen and works offline. What's done and what's next: `ROADMAP.md`. How the project works and the decisions behind it: `PROJECT_PLAN.md`.
+**Aaru** (named after the system that replaced Irminsul in Sumeru) is a Genshin Impact theorycrafting app that runs real [gcsim](https://github.com/genshinsim/gcsim) simulations on your phone or PC, in the browser, with nothing to install. It can be added to your home screen and works offline. What's done and what's next: `ROADMAP.md`. How the project works and the decisions behind it: `PROJECT_PLAN.md`.
 
 ## Status
 
@@ -78,7 +78,7 @@ See `ROADMAP.md`: finishing the Library, then a planner from your account (wish 
 
 ## Using the app
 
-Once published, the app lives at `https://<your GitHub username>.github.io/kairi-genshin-calculator/`.
+Once published, the app lives at `https://<your GitHub username>.github.io/<repository name>/` (the build takes the folder from the repository's name, so renaming the repository moves the app; this one is meant to be called `aaru`). It was called Kairi Genshin Calculator before; files exported then (`kairi-…json`) still import, and saved data on each device carries over.
 
 - **Phone (Android, Chrome):** open the link, wait for "Saved for offline use", then menu ⋮ → *Add to Home screen* / *Install app*.
 - **iPhone (Safari):** open the link, then Share → *Add to Home Screen*.

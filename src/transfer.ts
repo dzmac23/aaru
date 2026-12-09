@@ -23,7 +23,8 @@ export type CurrentSetup = {
 };
 
 export type TransferFile = {
-  app: 'kairi-genshin-calculator';
+  /** 'aaru'; files from before the rename say 'kairi-genshin-calculator' and still import. */
+  app: 'aaru' | 'kairi-genshin-calculator';
   kind: TransferKind;
   version: 1;
   exportedAt: string;
@@ -33,7 +34,7 @@ export type TransferFile = {
 };
 
 export function makeFile(kind: TransferKind, parts: Pick<TransferFile, 'runs' | 'teams' | 'current'>, now = new Date()): TransferFile {
-  return { app: 'kairi-genshin-calculator', kind, version: 1, exportedAt: now.toISOString(), ...parts };
+  return { app: 'aaru', kind, version: 1, exportedAt: now.toISOString(), ...parts };
 }
 
 const slug = (s: string) =>
@@ -43,20 +44,20 @@ const slug = (s: string) =>
     .slice(0, 60)
     .replace(/^-+|-+$/g, '');
 
-/** "kairi-run-skirk-freeze-2026-11-13.json", "kairi-teams-3-…", "kairi-backup-…". */
+/** "aaru-run-skirk-freeze-2026-11-13.json", "aaru-teams-3-…", "aaru-backup-…". */
 export function fileName(file: TransferFile, now = new Date()): string {
   const date = now.toISOString().slice(0, 10);
-  if (file.kind === 'backup') return `kairi-backup-${date}.json`;
+  if (file.kind === 'backup') return `aaru-backup-${date}.json`;
   if (file.kind === 'teams') {
     const teams = file.teams ?? [];
-    return teams.length === 1 ? `kairi-team-${slug(teams[0].name) || 'team'}-${date}.json` : `kairi-teams-${teams.length}-${date}.json`;
+    return teams.length === 1 ? `aaru-team-${slug(teams[0].name) || 'team'}-${date}.json` : `aaru-teams-${teams.length}-${date}.json`;
   }
   const runs = file.runs ?? [];
   if (runs.length === 1) {
     const r = runs[0];
-    return `kairi-run-${slug(r.label?.trim() || r.teamName || runCharacters(r).join(' ')) || 'run'}-${date}.json`;
+    return `aaru-run-${slug(r.label?.trim() || r.teamName || runCharacters(r).join(' ')) || 'run'}-${date}.json`;
   }
-  return `kairi-runs-${runs.length}-${date}.json`;
+  return `aaru-runs-${runs.length}-${date}.json`;
 }
 
 export type TransferPreview = {
@@ -105,7 +106,7 @@ export function readTransferFile(
     return empty("This file isn't a Kairi Calc export (it isn't valid JSON).");
   }
   const file = data as Partial<TransferFile>;
-  if (file?.app !== 'kairi-genshin-calculator' || (!Array.isArray(file.runs) && !Array.isArray(file.teams) && !file.current)) {
+  if ((file?.app !== 'aaru' && file?.app !== 'kairi-genshin-calculator') || (!Array.isArray(file.runs) && !Array.isArray(file.teams) && !file.current)) {
     return empty("This file isn't a Kairi Calc export.");
   }
   const rawRuns = Array.isArray(file.runs) ? file.runs : [];

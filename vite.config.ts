@@ -3,9 +3,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages serves this repository at https://<user>.github.io/kairi-genshin-calculator/,
-// so every URL in the built app must start with that folder name.
-const base = '/kairi-genshin-calculator/';
+// GitHub Pages serves this repository at https://<user>.github.io/<repository name>/, so every URL
+// in the built app must start with that folder name. On GitHub Actions it comes from the repository
+// itself (so renaming the repository moves the app with it); locally it's /aaru/.
+const repo = process.env.GITHUB_REPOSITORY?.split('/')[1];
+const base = `/${repo || 'aaru'}/`;
 
 // Which build of the app this is, for problem reports: the build date and the code version.
 function appBuild(): string {
@@ -28,9 +30,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Kairi Genshin Calculator',
-        short_name: 'Kairi Calc',
-        description: 'Genshin Impact theorycrafting with gcsim simulations that run on your device.',
+        name: 'Aaru: All-Purpose Genshin Calculator',
+        short_name: 'Aaru',
+        description: 'All-purpose Genshin Impact calculator: gcsim simulations of your teams, run on your device.',
         theme_color: '#1b1f2a',
         background_color: '#1b1f2a',
         display: 'standalone',
