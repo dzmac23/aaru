@@ -11,6 +11,8 @@ import { summarize, type GcsimResult, type ResultsView } from '../results/summar
 import { levelToGcsim as formatLevel } from '../team/level';
 import { ARTIFACT_STATS, TOTAL_STATS, type Slot } from '../team/model';
 import { rotationBoxes, rotationName } from '../rotation/notation';
+import { SKIRK_QUEST } from '../team/quests';
+import { START_RULES, startText } from '../team/startState';
 
 /** Scenario A compared with Scenario B. */
 type Verdict = 'a-better' | 'a-worse' | 'too-close';
@@ -164,6 +166,14 @@ function slotChanges(n: string, a: Slot, b: Slot): string[] {
   const sets = (s: Slot) =>
     s.sets.mode === '4pc' ? `4pc ${s.sets.set ?? '?'}` : s.sets.mode === '2+2' ? `2pc ${s.sets.first ?? '?'} + 2pc ${s.sets.second ?? '?'}` : 'no set';
   if (sets(a) !== sets(b)) out.push(`${n}: ${sets(a)} → ${sets(b)}`);
+  // "Quest done" switches (team/quests.ts): the character's Hexerei, Stellar or Act VIII update.
+  if ((a.questDone !== false) !== (b.questDone !== false)) {
+    out.push(`${n}: quest update (Hexerei, Stellar or Act VIII) ${a.questDone !== false ? 'on' : 'off'} → ${b.questDone !== false ? 'on' : 'off'}`);
+  }
+  if ((a.skirkQuestDone !== false) !== (b.skirkQuestDone !== false)) {
+    out.push(`${n}: ${SKIRK_QUEST.label.replace(' done', '')} ${a.skirkQuestDone !== false ? 'done' : 'not done'} → ${b.skirkQuestDone !== false ? 'done' : 'not done'}`);
+  }
+  if ((a.traveler ?? 'aether') !== (b.traveler ?? 'aether')) out.push(`${n}: ${a.traveler === 'lumine' ? 'Lumine' : 'Aether'} → ${b.traveler === 'lumine' ? 'Lumine' : 'Aether'}`);
   const modeA = a.statMode ?? 'artifacts';
   const modeB = b.statMode ?? 'artifacts';
   if (modeA !== modeB) {
@@ -181,6 +191,39 @@ function slotChanges(n: string, a: Slot, b: Slot): string[] {
       const vb = b.artifacts[stat.key] ?? 0;
       if (Math.abs(va - vb) > 1e-9) out.push(`${n}: ${stat.label} ${r1(va)}${stat.percent ? '%' : ''} → ${r1(vb)}${stat.percent ? '%' : ''}`);
     }
+  }
+  return out;
+}
+
+/**
+ * Starting stacks (team/startState.ts) as each run's gcsim config actually had them, so a change of
+ * the app's defaults between two runs shows too, not only a ticked or unticked box.
+ */
+function startChanges(a: string, b: string): string[] {
+  const read = (config: string) => {
+    const out = new Map<string, number>();
+    for (const line of config.split('\n')) {
+      const m = line.trim().match(/^(\w+) (char|add weapon="(\w+)"|add set="(\w+)")[^+;]*(?:\+params=\[([^\]]*)\])?/);
+      if (!m) continue;
+      const [, charKey, kind, weaponKey, setKey, params] = m;
+      const item = kind === 'char' ? { kind: 'character', key: charKey } : weaponKey ? { kind: 'weapon', key: weaponKey } : { kind: 'set', key: setKey };
+      const given = new Map((params ?? '').split(',').filter(Boolean).map((p) => p.split('=') as [string, string]));
+      for (const r of START_RULES) {
+        if (r.kind !== item.kind || r.key !== item.key) continue;
+        const v = given.has(r.param) ? Number(given.get(r.param)) : r.gcsimDefault === 'full' ? r.full : (r.empty ?? 0);
+        out.set(`${charKey}|${r.id}`, v);
+      }
+    }
+    return out;
+  };
+  const [ra, rb] = [read(a), read(b)];
+  const out: string[] = [];
+  for (const id of new Set([...ra.keys(), ...rb.keys()])) {
+    if (!ra.has(id) || !rb.has(id)) continue; // the weapon, set or character itself changed: listed above
+    const [va, vb] = [ra.get(id)!, rb.get(id)!];
+    if (va === vb) continue;
+    const rule = START_RULES.find((r) => r.id === id.split('|')[1])!;
+    out.push(`${rule.name}: ${startText(rule, va)} → ${startText(rule, vb)}`);
   }
   return out;
 }
@@ -215,6 +258,7 @@ function inputChanges(a: RunRecord, b: RunRecord): string[] {
       if (x !== y) out.push(`${several ? rotationName(i) : 'Rotation'}: "${x || '(none)'}" → "${y || '(none)'}"`);
     }
   }
+  if (a.team && b.team) out.push(...startChanges(a.config, b.config));
   if (!(a.team && b.team && a.rotation && b.rotation) && a.config !== b.config) out.push(...configChanges(a.config, b.config));
   const ia = (a.result as Settings).simulator_settings?.iterations;
   const ib = (b.result as Settings).simulator_settings?.iterations;

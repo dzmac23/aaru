@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadGameData, type GameData } from '../data/gameData';
 import { slotLines, teamToGcsim } from './gcsim';
 import { emptySlot, type Slot } from './model';
-import { startRulesFor, startsFull } from './startState';
+import { START_RULES, startLabel, startNote, startRulesFor, startsFull, startText } from './startState';
 
 let data: GameData;
 beforeAll(async () => {
@@ -46,6 +46,21 @@ describe('starting stacks', () => {
     expect(charLine(slot({ character: 'Yelan' }))).toMatch(/\+params=\[breakthrough=0\];$/);
     // Ticked: gcsim's own default (full), so nothing is written.
     expect(charLine(slot({ character: 'Skirk', startFull: { skirksubtlety: true } }))).not.toContain('+params');
+  });
+
+  it('words stacks, resources and on/off states differently', () => {
+    const rule = (id: string) => START_RULES.find((r) => r.id === id)!;
+    expect([startText(rule('serpentspine'), 0), startText(rule('serpentspine'), 5), startText(rule('serpentspine'), 2)]).toEqual(['starts at no stacks', 'starts at max stacks', 'starts at 2 stacks']);
+    expect([startText(rule('mavuikaspirit'), 0), startText(rule('mavuikaspirit'), 200)]).toEqual(['starts empty', 'starts full']);
+    expect([startText(rule('yelanbreakthrough'), 0), startText(rule('yelanbreakthrough'), 1)]).toEqual(['starts without Breakthrough', 'starts with Breakthrough ready']);
+    expect([startText(rule('sacrificialjade'), 0), startText(rule('sacrificialjade'), 1)]).toEqual(['starts without its buff', 'starts with its buff']);
+    expect([startLabel(rule('husk')), startLabel(rule('skirksubtlety')), startLabel(rule('yelanbreakthrough'))]).toEqual([
+      'start the fight at max stacks',
+      'start the fight full',
+      'start the fight with Breakthrough ready',
+    ]);
+    expect(startNote(rule('serpentspine'), true)).toBe('Starts at max stacks (5): one every 4 s on the field, one lost when hit; kept when swapping out.');
+    expect(startNote(rule('mavuikaspirit'), false)).toBe('Starts empty and builds up during the fight.');
   });
 
   it('finds the opener for the whole team', () => {

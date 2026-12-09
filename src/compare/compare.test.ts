@@ -98,6 +98,23 @@ describe('same team, tweaked', () => {
     expect(c.changes).toEqual(['Furina: W R1 lv 90/90 → R5 lv 90/90', 'Furina: CRIT Rate 0% → 70%', 'Rotation: "Furina E Q" → "Furina E Q?"']);
   });
 
+  it("lists starting stacks as each run's config had them, and quest and Traveler switches", () => {
+    const team = emptyTeam().map((s, i) => ({ ...s, character: ['Mavuika', 'Xilonen', 'Bennett', 'Traveler (Cryo)'][i], weapon: 'W' }));
+    const teamB = team.map((s, i) => (i === 3 ? { ...s, questDone: false, traveler: 'lumine' as const } : s));
+    const before = 'mavuika char lvl=90/90 cons=1 talent=1,9,9;\nmavuika add weapon="serpentspine" refine=4 lvl=90/90;';
+    const after = 'mavuika char lvl=90/90 cons=1 talent=1,9,9 +params=[start_energy=0];\nmavuika add weapon="serpentspine" refine=4 lvl=90/90 +params=[stacks=5];';
+    const c = compareRuns(
+      run(base, { source: 'team', team, rotation: { opener: '', loop: 'Mavuika E' }, config: before }),
+      run(base, { source: 'team', team: teamB, rotation: { opener: '', loop: 'Mavuika E' }, config: after }),
+    );
+    expect(c.changes).toEqual([
+      'Traveler (Cryo): quest update (Hexerei, Stellar or Act VIII) on → off',
+      'Traveler (Cryo): Aether → Lumine',
+      "Mavuika's Fighting Spirit: starts full → starts empty",
+      'Serpent Spine: starts at no stacks → starts at max stacks',
+    ]);
+  });
+
   it('compares pasted configs line by line, ignoring the iteration count', () => {
     const c = compareRuns(
       run(base, { config: 'a;\noptions iteration=500;\nfurina skill;' }),
