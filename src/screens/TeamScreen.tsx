@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { isTravelerKey, travelerOf } from '../team/traveler';
 import { questDone, questFor, SKIRK_QUEST, skirkQuestDone } from '../team/quests';
+import { startDefaultNote, startRulesFor, startsFull } from '../team/startState';
 import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 import { NumberField, Segmented } from '../components/Fields';
 import Picker, { type PickerOption } from '../components/Picker';
@@ -42,11 +43,13 @@ type Props = {
   saveBar?: ReactNode;
   /** Opens a character, weapon or set in the Library tab (from an ⓘ panel). */
   onOpenLibrary?: (item: LibraryItem) => void;
+  /** gcsim key of the character who opens the rotation (for starting stacks, team/startState.ts). */
+  opener?: string;
 };
 
 const TALENT_NAMES = ['Normal Attack', 'Elemental Skill', 'Elemental Burst'];
 
-export default function TeamScreen({ team, onChange, onClear, clearNeedsConfirm, saveBar, onOpenLibrary, baselineErrors = {} }: Props) {
+export default function TeamScreen({ team, onChange, onClear, clearNeedsConfirm, saveBar, onOpenLibrary, baselineErrors = {}, opener }: Props) {
   const data = useGameData();
   const [active, setActive] = useState(0);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -121,10 +124,53 @@ export default function TeamScreen({ team, onChange, onClear, clearNeedsConfirm,
         baselineError={baselineErrors[baselineKey(team[active])]}
         onOpenLibrary={onOpenLibrary}
         account={account}
+        opener={opener}
       />
 
       <TeamSummary team={team} data={data} problems={problems} />
     </>
+  );
+}
+
+/**
+ * Starting stacks for the weapon, set or passive that gcsim starts empty (team/startState.ts): a
+ * checkbox each, defaulting to what usually happens in-game, with why.
+ */
+function StartStacks({ slot, data, isOpener, onChange }: { slot: Slot; data: GameData; isOpener: boolean; onChange: (patch: Partial<Slot>) => void }) {
+  const rules = startRulesFor(slot, data);
+  if (!rules.length || !slot.character) return null;
+  const setChoice = (id: string, full: boolean | undefined) => {
+    const next = { ...slot.startFull, [id]: full };
+    if (full === undefined) delete next[id];
+    onChange({ startFull: Object.keys(next).length ? (next as Record<string, boolean>) : undefined });
+  };
+  return (
+    <div className="field start-stacks">
+      {rules.map((r) => {
+        const chosen = slot.startFull?.[r.id];
+        const full = startsFull(slot, r, isOpener);
+        return (
+          <div key={r.id}>
+            <label className="quest-check">
+              <input type="checkbox" checked={full} onChange={(e) => setChoice(r.id, e.target.checked)} /> {r.name}: start the fight with full stacks
+            </label>
+            <p className="muted small">
+              {full ? `Starts with ${r.what}.` : `Starts at 0 (gcsim's default) and builds up during the fight.`}{' '}
+              {chosen === undefined ? (
+                startDefaultNote(r, isOpener, slot.character!)
+              ) : (
+                <>
+                  Your choice.{' '}
+                  <button className="link-button" onClick={() => setChoice(r.id, undefined)}>
+                    Back to the default
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -144,6 +190,7 @@ function SlotEditor({
   baselineError,
   onOpenLibrary,
   account,
+  opener,
 }: {
   index: number;
   slot: Slot;
@@ -153,6 +200,7 @@ function SlotEditor({
   baselineError?: string;
   onOpenLibrary?: (item: LibraryItem) => void;
   account?: Account | null;
+  opener?: string;
 }) {
   const character = slot.character ? data.character.get(slot.character) : undefined;
   const owned = slot.character ? account?.builds[slot.character] : undefined;
@@ -355,6 +403,8 @@ function SlotEditor({
                 ))}
             </>
           )}
+
+          <StartStacks slot={slot} data={data} isOpener={!!opener && character?.gcsim_key === opener} onChange={set} />
 
           <h3>Stats</h3>
           <StatModeSwitch slot={slot} data={data} onChange={onChange} onPatch={onPatch} />

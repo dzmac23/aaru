@@ -11,6 +11,7 @@ import { mechanicsProblems } from './mechanics';
 import type { GameData } from '../data/gameData';
 import { artifactsFromTotals, levelToGcsim, TOTAL_STATS, type ArtifactStatKey, type Slot, type Team } from './model';
 import { questParams } from './quests';
+import { startParams } from './startState';
 import { withTravelerGender } from './traveler';
 import { artifactValue } from './stats';
 
@@ -23,21 +24,27 @@ export function num(value: number): string {
 
 const STATS_ORDER: ArtifactStatKey[] = ['atk%', 'atk', 'hp%', 'hp', 'def%', 'def', 'em', 'cr', 'cd', 'er'];
 
-/** A slot's gcsim lines. Without `withStats`, the artifact stats line is left out. */
-export function slotLines(slot: Slot, data: GameData, withStats = true): string[] {
+/**
+ * A slot's gcsim lines. Without `withStats`, the artifact stats line is left out. With `start`, the
+ * slot's starting stacks are added (team/startState.ts; `start.opener` says whether this character
+ * opens the rotation); without it (stats without artifacts) they're left out.
+ */
+export function slotLines(slot: Slot, data: GameData, withStats = true, start?: { opener: boolean }): string[] {
   const character = data.character.get(slot.character!)!;
   const key = character.gcsim_key!;
   const talents = slot.talents.map((t) => Math.min(10, Math.max(1, Math.round(t)))).join(',');
-  const lines = [`${key} char lvl=${levelToGcsim(slot.level)} cons=${slot.constellation} talent=${talents}${questParams(slot, key)};`];
+  const st = start ? startParams(slot, data, start.opener) : { weapon: [], set: [], character: [] };
+  const extra = (p: string[]) => (p.length ? ` +params=[${p.join(',')}]` : '');
+  const lines = [`${key} char lvl=${levelToGcsim(slot.level)} cons=${slot.constellation} talent=${talents}${questParams(slot, key, st.character)};`];
 
   const weapon = slot.weapon ? data.weapon.get(slot.weapon) : undefined;
   if (weapon?.gcsim_key) {
-    lines.push(`${key} add weapon="${weapon.gcsim_key}" refine=${slot.refinement} lvl=${levelToGcsim(slot.weaponLevel)};`);
+    lines.push(`${key} add weapon="${weapon.gcsim_key}" refine=${slot.refinement} lvl=${levelToGcsim(slot.weaponLevel)}${extra(st.weapon)};`);
   }
 
   const setKey = (name: string | null) => (name ? data.set.get(name)?.gcsim_key : undefined);
   if (slot.sets.mode === '4pc' && setKey(slot.sets.set)) {
-    lines.push(`${key} add set="${setKey(slot.sets.set)}" count=4;`);
+    lines.push(`${key} add set="${setKey(slot.sets.set)}" count=4${extra(st.set)};`);
   } else if (slot.sets.mode === '2+2') {
     for (const name of [slot.sets.first, slot.sets.second]) {
       if (setKey(name)) lines.push(`${key} add set="${setKey(name)}" count=2;`);
@@ -131,11 +138,15 @@ export function checkTeam(team: Team, data: GameData): TeamProblem[] {
   return problems;
 }
 
-/** The team part of a gcsim config. Unsupported characters are skipped (see checkTeam). */
-export function teamToGcsim(team: Team, data: GameData): string {
+/**
+ * The team part of a gcsim config. Unsupported characters are skipped (see checkTeam). `opener` is
+ * the gcsim key of the character who opens the rotation, for starting stacks (team/startState.ts);
+ * without it (no rotation yet) starting stacks are left out.
+ */
+export function teamToGcsim(team: Team, data: GameData, opener?: string): string {
   const lines = team
     .filter((slot) => slot.character && data.character.get(slot.character)?.gcsim_key)
-    .flatMap((slot) => slotLines(slot, data))
+    .flatMap((slot) => slotLines(slot, data, true, opener === undefined ? undefined : { opener: data.character.get(slot.character!)!.gcsim_key === opener }))
     .join('\n');
   return withTravelerGender(lines, team, data);
 }

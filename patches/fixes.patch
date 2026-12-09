@@ -380,3 +380,27 @@ index 7c9753a..5315ea2 100644
  			Ele:   attributes.Cryo,
  			Value: -0.15,
  		})
+diff --git a/internal/characters/lyney/lyney.go b/internal/characters/lyney/lyney.go
+index 9238ea3..fc54e18 100644
+--- a/internal/characters/lyney/lyney.go
++++ b/internal/characters/lyney/lyney.go
+@@ -31,16 +31,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
+ 	c.NormalCon = 3
+ 	c.HasArkhe = true
+ 
+-	c2Stacks, ok := p.Params["c2_stacks"]
+-	if !ok {
+-		c.c2Stacks = 0
+-	}
+-	if c2Stacks < 0 {
+-		c.c2Stacks = 0
+-	}
+-	if c2Stacks > 3 {
+-		c.c2Stacks = 3
+-	}
++	// kairi: an in-range c2_stacks (1-3) was never stored, so only values above 3 did anything.
++	c2Stacks := p.Params["c2_stacks"]
++	c.c2Stacks = max(0, min(c2Stacks, 3))
+ 
+ 	pyrotechnicTravel, ok := p.Params["pyrotechnic_travel"]
+ 	if ok {

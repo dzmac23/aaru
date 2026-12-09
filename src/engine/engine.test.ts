@@ -83,6 +83,21 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect(Math.abs(dps - 35126) / 35126).toBeLessThan(0.1);
   });
 
+  it('accepts starting stacks on weapon, set and character lines (team/startState.ts)', () => {
+    const lines = [
+      'mavuika char lvl=90/90 cons=0 talent=9,9,9;',
+      'mavuika add weapon="serpentspine" refine=1 lvl=90/90 +params=[stacks=5];',
+      'mavuika add set="huskofopulentdreams" count=4 +params=[stacks=4];',
+      'lyney char lvl=90/90 cons=2 talent=9,9,9 +params=[c2_stacks=3];',
+      'lyney add weapon="lostprayertothesacredwinds" refine=1 lvl=90/90 +params=[stacks=4];',
+      'options iteration=10 duration=20 swap_delay=12;',
+      'target lvl=100 resist=0.1;',
+      'active mavuika;',
+      'while 1 { mavuika attack:3; lyney attack:3; }',
+    ].join('\n');
+    expect(error(validateConfig(lines))).toBeUndefined();
+  });
+
   it('plays Realistic slower than frame-perfect, and frame-perfect exactly as before (patches/realistic.patch)', () => {
     const plan = { opener: '', loop: 'Neuvillette tE > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q > Neuvillette C tE Q C2' };
     const built = buildConfig(placeholderTeam(data), data, plan, table, DEFAULT_SETTINGS, 40);
