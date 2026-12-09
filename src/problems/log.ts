@@ -137,4 +137,4 @@ export function problemReport(p: Problem, withSetup = true): string {
   return lines.join('\n');
 }
 
-export const reportFileName = (p: Problem) => `kairi-problem-${p.time.slice(0, 19).replace(/[:T]/g, '-')}.txt`;
+export const reportFileName = (p: Problem) => `aaru-problem-${p.time.slice(0, 19).replace(/[:T]/g, '-')}.txt`;

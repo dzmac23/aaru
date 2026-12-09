@@ -3,6 +3,8 @@
 // If storage is unavailable (for example some private browsing modes), reads return undefined
 // and writes do nothing, so the app still works, it just doesn't remember.
 
+// Kept from before the app was renamed Aaru: renaming it would leave every device's saved runs,
+// teams and settings behind.
 const DB_NAME = 'kairi-calc';
 const STORE = 'kv';
 

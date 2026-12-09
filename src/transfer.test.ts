@@ -76,12 +76,12 @@ describe('team and backup files', () => {
   });
 
   it('names files by what they hold', () => {
-    expect(fileName(makeFile('runs', { runs: [run({ label: 'Skirk Freeze!' })] }), now)).toBe('kairi-run-skirk-freeze-2026-11-14.json');
-    expect(fileName(makeFile('runs', { runs: [run({ teamName: 'Mono Hydro' })] }), now)).toBe('kairi-run-mono-hydro-2026-11-14.json');
-    expect(fileName(makeFile('runs', { runs: [run(), run({ id: 'b' })] }), now)).toBe('kairi-runs-2-2026-11-14.json');
-    expect(fileName(makeFile('teams', { teams: [team()] }), now)).toBe('kairi-team-skirk-freeze-2026-11-14.json');
-    expect(fileName(makeFile('teams', { teams: [team(), team()] }), now)).toBe('kairi-teams-2-2026-11-14.json');
-    expect(fileName(makeFile('backup', {}), now)).toBe('kairi-backup-2026-11-14.json');
+    expect(fileName(makeFile('runs', { runs: [run({ label: 'Skirk Freeze!' })] }), now)).toBe('aaru-run-skirk-freeze-2026-11-14.json');
+    expect(fileName(makeFile('runs', { runs: [run({ teamName: 'Mono Hydro' })] }), now)).toBe('aaru-run-mono-hydro-2026-11-14.json');
+    expect(fileName(makeFile('runs', { runs: [run(), run({ id: 'b' })] }), now)).toBe('aaru-runs-2-2026-11-14.json');
+    expect(fileName(makeFile('teams', { teams: [team()] }), now)).toBe('aaru-team-skirk-freeze-2026-11-14.json');
+    expect(fileName(makeFile('teams', { teams: [team(), team()] }), now)).toBe('aaru-teams-2-2026-11-14.json');
+    expect(fileName(makeFile('backup', {}), now)).toBe('aaru-backup-2026-11-14.json');
   });
 });
 

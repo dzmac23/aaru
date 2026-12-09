@@ -1,4 +1,4 @@
-# Roadmap
+# Roadmap: Aaru
 
 Where the app has been and where it's going. Phases run roughly in order; the **ongoing track**
 (keeping up with the game) runs alongside all of them. PR numbers refer to merged pull requests.
@@ -77,7 +77,7 @@ Legend: ✔ done · ◐ in progress · ☐ planned
 
 ### Ideas, not scheduled
 - "Why this number?": tap a damage source in Results to see one hit taken apart from gcsim's fight log (stat, talent %, DMG Bonus, crit, resistance and DEF, active buffs)
-- In-app "Source code" link, "Powered by gcsim" credit and "not affiliated with HoYoverse" note, before promoting the app to others (working name: Aaru)
+- In-app "Source code" link, "Powered by gcsim" credit and "not affiliated with HoYoverse" note, before promoting the app to others
 
 ### Maybe, later
 - Builds and teams from external sites (their data mostly isn't open, so it's a risky source)
