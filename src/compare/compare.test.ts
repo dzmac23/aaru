@@ -111,7 +111,7 @@ describe('same team, tweaked', () => {
       'Traveler (Cryo): quest update (Hexerei, Stellar or Act VIII) on → off',
       'Traveler (Cryo): Aether → Lumine',
       "Mavuika's Fighting Spirit: starts full → starts empty",
-      'Serpent Spine: starts empty → starts full',
+      'Serpent Spine: starts at no stacks → starts at max stacks',
     ]);
   });
 

@@ -12,7 +12,7 @@ import { levelToGcsim as formatLevel } from '../team/level';
 import { ARTIFACT_STATS, TOTAL_STATS, type Slot } from '../team/model';
 import { rotationBoxes, rotationName } from '../rotation/notation';
 import { SKIRK_QUEST } from '../team/quests';
-import { START_RULES } from '../team/startState';
+import { START_RULES, startText } from '../team/startState';
 
 /** Scenario A compared with Scenario B. */
 type Verdict = 'a-better' | 'a-worse' | 'too-close';
@@ -223,8 +223,7 @@ function startChanges(a: string, b: string): string[] {
     const [va, vb] = [ra.get(id)!, rb.get(id)!];
     if (va === vb) continue;
     const rule = START_RULES.find((r) => r.id === id.split('|')[1])!;
-    const state = (v: number) => (v >= rule.full ? 'starts full' : v === 0 ? 'starts empty' : `starts at ${v}`);
-    out.push(`${rule.name}: ${state(va)} → ${state(vb)}`);
+    out.push(`${rule.name}: ${startText(rule, va)} → ${startText(rule, vb)}`);
   }
   return out;
 }

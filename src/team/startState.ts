@@ -28,20 +28,27 @@ export type StartRule = {
   gcsimDefault?: 'empty' | 'full';
   auto: 'always' | 'opener' | 'offfield' | 'never';
   minCons?: number;
-  /** What the stacks are, for the note under the checkbox. */
+  /**
+   * What starts full: stacks (Serpent Spine: "no stacks / max stacks"), a resource (Fighting
+   * Spirit: "empty / full"), or a state that's on or off (Yelan's Breakthrough: "with / without",
+   * named by `state`).
+   */
+  measure: 'stacks' | 'resource' | 'state';
+  state?: string;
+  /** How it builds up or what it does, for the note under the checkbox. */
   what: string;
 };
 
 export const START_RULES: StartRule[] = [
-  { id: 'serpentspine', kind: 'weapon', key: 'serpentspine', name: 'Serpent Spine', param: 'stacks', full: 5, auto: 'always', what: '5 stacks (one every 4 s on the field, one lost when hit; kept when swapping out)' },
-  { id: 'alleyhunter', kind: 'weapon', key: 'alleyhunter', name: 'Alley Hunter', param: 'stacks', full: 10, auto: 'always', what: '10 stacks (gained off the field, lost on it)' },
-  { id: 'sacrificialjade', kind: 'weapon', key: 'sacrificialjade', name: 'Sacrificial Jade', param: 'stacks', full: 1, auto: 'offfield', what: 'its buff (gained after 5 s off the field, kept 10 s after swapping in)' },
-  { id: 'lostprayer', kind: 'weapon', key: 'lostprayertothesacredwinds', name: 'Lost Prayer to the Sacred Winds', param: 'stacks', full: 4, auto: 'opener', what: '4 stacks (one every 4 s on the field, all lost on swapping out)' },
-  { id: 'husk', kind: 'set', key: 'huskofopulentdreams', name: 'Husk of Opulent Dreams', param: 'stacks', full: 4, auto: 'always', what: '4 Curiosity stacks (gained off the field too, and kept)' },
-  { id: 'mavuikaspirit', kind: 'character', key: 'mavuika', name: "Mavuika's Fighting Spirit", param: 'start_energy', full: 200, empty: 0, gcsimDefault: 'full', auto: 'never', what: 'full Fighting Spirit (200), so her first Burst is ready at once' },
-  { id: 'skirksubtlety', kind: 'character', key: 'skirk', name: "Skirk's Serpent's Subtlety", param: 'start_energy', full: 100, empty: 0, gcsimDefault: 'full', auto: 'never', what: "full Serpent's Subtlety (100), so her first Burst is ready at once" },
-  { id: 'yelanbreakthrough', kind: 'character', key: 'yelan', name: "Yelan's Breakthrough", param: 'breakthrough', full: 1, empty: 0, gcsimDefault: 'full', auto: 'never', what: 'Breakthrough ready, so her first Charged Attack is a Breakthrough Barb' },
-  { id: 'lyneyc2', kind: 'character', key: 'lyney', name: "Lyney's C2", param: 'c2_stacks', full: 3, auto: 'opener', minCons: 2, what: '3 stacks (one every 2 s on the field, all lost on swapping out)' },
+  { id: 'serpentspine', kind: 'weapon', key: 'serpentspine', name: 'Serpent Spine', param: 'stacks', full: 5, auto: 'always', measure: 'stacks', what: 'one every 4 s on the field, one lost when hit; kept when swapping out' },
+  { id: 'alleyhunter', kind: 'weapon', key: 'alleyhunter', name: 'Alley Hunter', param: 'stacks', full: 10, auto: 'always', measure: 'stacks', what: 'gained off the field, lost on it' },
+  { id: 'sacrificialjade', kind: 'weapon', key: 'sacrificialjade', name: 'Sacrificial Jade', param: 'stacks', full: 1, auto: 'offfield', measure: 'state', state: 'its buff', what: 'gained after 5 s off the field, kept 10 s after swapping in' },
+  { id: 'lostprayer', kind: 'weapon', key: 'lostprayertothesacredwinds', name: 'Lost Prayer to the Sacred Winds', param: 'stacks', full: 4, auto: 'opener', measure: 'stacks', what: 'one every 4 s on the field, all lost on swapping out' },
+  { id: 'husk', kind: 'set', key: 'huskofopulentdreams', name: 'Husk of Opulent Dreams', param: 'stacks', full: 4, auto: 'always', measure: 'stacks', what: 'Curiosity, gained off the field too, and kept' },
+  { id: 'mavuikaspirit', kind: 'character', key: 'mavuika', name: "Mavuika's Fighting Spirit", param: 'start_energy', full: 200, empty: 0, gcsimDefault: 'full', auto: 'never', measure: 'resource', what: 'so her first Burst is ready at once' },
+  { id: 'skirksubtlety', kind: 'character', key: 'skirk', name: "Skirk's Serpent's Subtlety", param: 'start_energy', full: 100, empty: 0, gcsimDefault: 'full', auto: 'never', measure: 'resource', what: 'so her first Burst is ready at once' },
+  { id: 'yelanbreakthrough', kind: 'character', key: 'yelan', name: "Yelan's Breakthrough", param: 'breakthrough', full: 1, empty: 0, gcsimDefault: 'full', auto: 'never', measure: 'state', state: 'Breakthrough ready', what: 'her first Charged Attack is a Breakthrough Barb' },
+  { id: 'lyneyc2', kind: 'character', key: 'lyney', name: "Lyney's C2", param: 'c2_stacks', full: 3, auto: 'opener', minCons: 2, measure: 'stacks', what: 'one every 2 s on the field, all lost on swapping out' },
 ];
 
 /** The starting-stacks rules that apply to a slot. */
@@ -74,7 +81,9 @@ export function startParams(slot: Slot, data: GameData, isOpener: boolean): Reco
 
 /** Why the checkbox is set the way it is, when the slot hasn't chosen. */
 export function startDefaultNote(rule: StartRule, isOpener: boolean, characterName: string): string {
-  if (rule.auto === 'never') return "Unticked by default: a real fight starts without it (gcsim would start it full). Tick it if you build it up before the fight.";
+  if (rule.auto === 'never') {
+    return `Unticked by default: a real fight ${startText(rule, 0)} (gcsim would ${startText(rule, rule.full).replace('starts', 'start')}). Tick it if you build it up before the fight.`;
+  }
   if (rule.auto === 'always') return 'Ticked by default: they build up outside combat and are kept, so you usually start with them.';
   if (rule.auto === 'offfield')
     return isOpener
@@ -83,4 +92,27 @@ export function startDefaultNote(rule: StartRule, isOpener: boolean, characterNa
   return isOpener
     ? `Ticked because ${characterName} opens the rotation (they're lost on swapping out, so only whoever starts on the field has them).`
     : `Unticked because ${characterName} doesn't open the rotation: they're lost on swapping out, so ${characterName} comes in without them.`;
+}
+
+/** "starts at max stacks", "starts full", "starts with Breakthrough ready": how a run starts (`value`: gcsim's starting value). */
+export function startText(rule: StartRule, value: number): string {
+  const full = value >= rule.full;
+  if (rule.measure === 'stacks') return full ? 'starts at max stacks' : value === 0 ? 'starts at no stacks' : `starts at ${value} stacks`;
+  if (rule.measure === 'resource') return full ? 'starts full' : value === 0 ? 'starts empty' : `starts at ${value}`;
+  const name = rule.state ?? 'it';
+  return full ? `starts with ${name}` : `starts without ${name.replace(/ ready$/, '')}`;
+}
+
+/** The checkbox: "start the fight at max stacks", "start the fight full", "start the fight with its buff". */
+export function startLabel(rule: StartRule): string {
+  return `start the fight ${rule.measure === 'stacks' ? 'at max stacks' : rule.measure === 'resource' ? 'full' : `with ${rule.state}`}`;
+}
+
+/** The note under the checkbox: what this start means. */
+export function startNote(rule: StartRule, full: boolean): string {
+  const text = startText(rule, full ? rule.full : 0);
+  const amount = rule.measure === 'stacks' ? ` (${rule.full})` : rule.measure === 'resource' ? ` (${rule.full})` : '';
+  const sentence = text.charAt(0).toUpperCase() + text.slice(1);
+  if (full) return `${sentence}${amount}: ${rule.what}.`;
+  return rule.gcsimDefault === 'full' ? `${sentence} and builds up during the fight.` : `${sentence} (gcsim's default) and builds up during the fight: ${rule.what}.`;
 }

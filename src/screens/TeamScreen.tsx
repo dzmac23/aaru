@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { isTravelerKey, travelerOf } from '../team/traveler';
 import { questDone, questFor, SKIRK_QUEST, skirkQuestDone } from '../team/quests';
-import { startDefaultNote, startRulesFor, startsFull } from '../team/startState';
+import { startDefaultNote, startLabel, startNote, startRulesFor, startsFull } from '../team/startState';
 import { experimentalUpdate, experimentalUpdateText } from '../team/experimental';
 import { NumberField, Segmented } from '../components/Fields';
 import Picker, { type PickerOption } from '../components/Picker';
@@ -152,10 +152,10 @@ function StartStacks({ slot, data, isOpener, onChange }: { slot: Slot; data: Gam
         return (
           <div key={r.id}>
             <label className="quest-check">
-              <input type="checkbox" checked={full} onChange={(e) => setChoice(r.id, e.target.checked)} /> {r.name}: start the fight {r.kind === 'character' && r.gcsimDefault === 'full' ? 'full' : 'with full stacks'}
+              <input type="checkbox" checked={full} onChange={(e) => setChoice(r.id, e.target.checked)} /> {r.name}: {startLabel(r)}
             </label>
             <p className="muted small">
-              {full ? `Starts with ${r.what}.` : `Starts at 0${r.gcsimDefault === 'full' ? '' : " (gcsim's default)"} and builds up during the fight.`}{' '}
+              {startNote(r, full)}{' '}
               {chosen === undefined ? (
                 startDefaultNote(r, isOpener, slot.character!)
               ) : (
