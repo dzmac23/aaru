@@ -38,13 +38,13 @@
   },
   "charlotte": {
    "special": "Tap and hold skills are different moves; the hold can be any length.",
-   "howTo": "tE or hE (the shortest hold) · longer: a time like hE(1.5s) · fE (full hold)",
+   "howTo": "tE or hE (the shortest hold) · hE(1.5s) (a 1.5-second hold) · fE (full hold)",
    "watch": [],
    "source": "charlotte/skill.go"
   },
   "chasca": {
    "special": "Skill starts her Nightsoul ride: aims become multi-bullet Shadowhunt Shells; skill again ends it.",
-   "howTo": "E Aim … E · bullet count: Aim(bullets=4)",
+   "howTo": "E Aim … E · Aim(bullets=4) (a set number of bullets)",
    "watch": [
     "Press E to end the ride before swapping, or gcsim waits (up to about 10 s).",
     "No jump during the ride: the run stops."
@@ -53,7 +53,7 @@
   },
   "chevreuse": {
    "special": "Tap and hold skills are different moves; the hold can be any length.",
-   "howTo": "tE or hE (the shortest hold) · longer: a time like hE(1.5s) · fE (full hold)",
+   "howTo": "tE or hE (the shortest hold) · hE(1.5s) (a 1.5-second hold) · fE (full hold)",
    "watch": [],
    "source": "chevreuse/skill.go"
   },
@@ -120,7 +120,7 @@
   },
   "fischl": {
    "special": "Oz can be re-summoned (recast) while he's out.",
-   "howTo": "recast: E(recast=1)",
+   "howTo": "E(recast=1) (recast)",
    "watch": [
     "A plain E while Oz is out makes gcsim wait until Oz leaves."
    ],
@@ -182,7 +182,7 @@
   },
   "jean": {
    "special": "Tap and hold skills; her C1 needs a hold of at least 1 second.",
-   "howTo": "tE or hE · for C1: hE(1s) or longer",
+   "howTo": "tE or hE · hE(1s) or longer (for C1)",
    "watch": [
     "At C1 or higher, hE alone (the shortest hold) doesn't trigger C1: hold at least 1 s."
    ],
@@ -224,7 +224,7 @@
   },
   "kirara": {
    "special": "Short hold is its own skill version (Flipclaw Strike); a hold can also be any length.",
-   "howTo": "sE (short hold) · tE · a longer hold: hE(2s) or fE",
+   "howTo": "sE (short hold) · tE · hE(2s) or fE (a longer hold)",
    "watch": [
     "hE alone is the shortest hold, not the short-hold version: use sE."
    ],
@@ -232,7 +232,7 @@
   },
   "lanyan": {
    "special": "Tap and hold skills are different moves; the hold can be any length.",
-   "howTo": "tE or hE (the shortest hold) · longer: a time like hE(1.5s) · fE (full hold)",
+   "howTo": "tE or hE (the shortest hold) · hE(1.5s) (a 1.5-second hold) · fE (full hold)",
    "watch": [],
    "source": "lanyan/skill.go"
   },
@@ -261,7 +261,7 @@
   },
   "lynette": {
    "special": "Tap and hold skills are different moves; the hold can be any length.",
-   "howTo": "tE or hE (the shortest hold) · longer: a time like hE(1.5s) · fE (full hold)",
+   "howTo": "tE or hE (the shortest hold) · hE(1.5s) (a 1.5-second hold) · fE (full hold)",
    "watch": [],
    "source": "lynette/skill.go"
   },
@@ -275,7 +275,7 @@
   },
   "mavuika": {
    "special": "Tap skill is the ring, hold is the bike; recast switches; the bike changes her attacks; burst needs 100 Fighting Spirit.",
-   "howTo": "tE / hE · recast: E(recast=1) · bike Charged Attacks: C3 F (F = Finisher), with dash cancels C D C D C F · Q",
+   "howTo": "tE / hE · E(recast=1) (recast) · C3 F (bike Charged Attacks, F = Finisher) · C D C D C F (with dash cancels) · Q",
    "watch": [
     "On the bike, a Charged Attack chain ends with the Finisher: write F to do it right away (C3 F). Stopping the chain any other way plays it by itself a moment later.",
     "On the bike, a D between two Charged Attacks is the dash cancel (C D C). For a plain dash there instead, write D(charge_cancel=0).",
@@ -303,19 +303,19 @@
   },
   "nahida": {
    "special": "Tap and hold skills are different moves; hE is the shortest hold.",
-   "howTo": "tE or hE (the shortest hold) · longer: a time like hE(1.5s) · fE (full hold)",
+   "howTo": "tE or hE (the shortest hold) · hE(1.5s) (a 1.5-second hold) · fE (full hold)",
    "watch": [],
    "source": "nahida/skill.go:89"
   },
   "navia": {
    "special": "Hold skill aims; hE is the shortest hold.",
-   "howTo": "tE or hE (the shortest hold) · longer: a time like hE(1.5s) · fE (full hold)",
+   "howTo": "tE or hE (the shortest hold) · hE(1.5s) (a 1.5-second hold) · fE (full hold)",
    "watch": [],
    "source": "navia/skill.go:117"
   },
   "nefer": {
    "special": "Charged Attack is Phantasm Performance when it's ready; a held Charged Attack is Slither.",
-   "howTo": "E C · held (Slither): hC, fC (full) or a time like hC(1s)",
+   "howTo": "E C · hC, fC (full) or hC(1s) (held, Slither)",
    "watch": [
     "Needs Verdant Dew.",
     "Swapping out clears Shadow Dance."
@@ -324,7 +324,7 @@
   },
   "neuvillette": {
    "special": "His held Charged Attack (Equitable Judgment) can be shortened; sC is an ordinary Charged Attack.",
-   "howTo": "C · sC · shorter: C(ticks=5)",
+   "howTo": "C · sC · C(ticks=5) (shorter)",
    "watch": [
     "After a shortened C, no Normal Attack, Charged Attack or walk next (use dash, jump, skill or burst)."
    ],
@@ -364,16 +364,16 @@
   },
   "sandrone": {
    "special": "Charged Attack fires beams, limited by her Decoding Power.",
-   "howTo": "C · beams: C(beams=2)",
+   "howTo": "C (as many beams as she can) · C(beams=2) (exactly 2 beams)",
    "watch": [
-    "Too many beams for her Decoding stops the run.",
+    "A plain C never stops the run; an exact C(beams=N) with more beams than her Decoding allows does.",
     "No walk or jump during her skill: the run stops."
    ],
    "source": "sandrone/charge.go:77-93, sandrone.go:71"
   },
   "sayu": {
    "special": "Short hold is its own skill version (one roll and the kick); a hold can also be any length.",
-   "howTo": "sE (short hold) · tE · a longer roll: hE(2s) or fE",
+   "howTo": "sE (short hold) · tE · hE(2s) or fE (a longer roll)",
    "watch": [
     "hE alone is the shortest hold, not the short-hold version: use sE."
    ],
@@ -397,7 +397,7 @@
   },
   "skirk": {
    "special": "Tap skill is Seven-Phase Flash: her attacks change and burst becomes Extinction. Hold skill absorbs Void Rifts without Flash.",
-   "howTo": "tE N… C… Q · hold: hE, fE (full hold) or a time like hE(2s)",
+   "howTo": "tE N… C… Q · hE, fE (full hold) or hE(2s) (a 2-second hold)",
    "watch": [
     "No second skill during Seven-Phase Flash: the run stops.",
     "Swapping out ends Flash."
@@ -447,7 +447,7 @@
   },
   "xianyun": {
    "special": "Skill gives up to 3 leaps, then plunge is Driftcloud Wave; her burst lets anyone jump and plunge.",
-   "howTo": "E P, E E P · after her burst: J P",
+   "howTo": "E P, E E P · J P (after her burst)",
    "watch": [
     "No Normal or Charged Attack during her skill: gcsim waits.",
     "Plunge only during her skill or while airborne."

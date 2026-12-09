@@ -29,6 +29,9 @@ Found while writing the Library details (data/library_details.json); each line i
   for each enemy hit).
 - Zhongli C6: the heal is capped at 8% of the healed character's Max HP, as the text says (gcsim used
   Zhongli's). Only matters in fights where enemies deal damage.
+- Sandrone: a Charged Attack with no beam count fires as many beams as her Decoding Power allows
+  (gcsim stopped the run when it was too high for 3, or 6 at C1). An exact C(beams=N) still stops
+  the run when it is too many, so a written count is never quietly changed.
 
 diff --git a/internal/characters/columbina/cons.go b/internal/characters/columbina/cons.go
 index 977d81b..4b7f989 100644
@@ -404,3 +407,21 @@ index 9238ea3..fc54e18 100644
  
  	pyrotechnicTravel, ok := p.Params["pyrotechnic_travel"]
  	if ok {
+diff --git a/internal/characters/sandrone/charge.go b/internal/characters/sandrone/charge.go
+index eca9859..1637f68 100644
+--- a/internal/characters/sandrone/charge.go
++++ b/internal/characters/sandrone/charge.go
+@@ -83,6 +83,13 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
+ 		c.caBeamsRemaining = math.MaxInt
+ 		c.Core.Tasks.Add(c.exitCA, windup+chargeFirstTick+c.caLength)
+ 	} else {
++		// kairi: with no beam count given, fire as many beams as her Decoding Power allows
++		// (instead of stopping the run when it is too high for the maximum).
++		if !okBeams {
++			for beams > 0 && maxDecode-decodeNeededForBeams[beams]/c.c1DecoderGainDiv() < c.decode {
++				beams--
++			}
++		}
+ 		// validate that the number of beams requested is possible given the current decode value
+ 		if beams > c.caMaxBeams {
+ 			return action.Info{}, fmt.Errorf("cannot set more than %v beams", c.caMaxBeams)

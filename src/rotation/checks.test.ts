@@ -170,6 +170,11 @@ describe('shorthand: options and statement codes', () => {
     expect(turn('Fischl E(recast=1)', ['Fischl']).statements).toEqual(['fischl skill[recast=1];']);
     expect(turn('Raiden N(5)', ['Raiden Shogun']).error).toMatch(/lone number only works on a code with one option/);
   });
+  it('rejects a stray word with a colon instead of passing it to gcsim as a move', () => {
+    expect(turn('Sandrone C beams: C(beams=2)', ['Sandrone']).error).toMatch(/"beams:" isn't a move.*C\(beams=2\)/);
+    expect(turn('Bennett skill[hold=1] attack:3', ['Bennett']).statements).toEqual(['bennett skill[hold=1], attack:3;']);
+    expect(turn('Bennett E burst', ['Bennett']).error).toBeUndefined();
+  });
   it('turns Fill (and the older L and M) into guarded gcsim loops, and the short holds into short_hold', () => {
     const fill = 'while .kinich.nightsoul.state && .kinich.nightsoul.points < 20 { kinich attack; }';
     // Before each skill, the automatic top-up (it does nothing when entering the grapple or on a full bar).
