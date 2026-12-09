@@ -1,7 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#1b1f2a"/>
-  <path d="M256 70 L400 256 L256 442 L112 256 Z" fill="none" stroke="#5ec8f2" stroke-width="28" stroke-linejoin="round"/>
-  <rect x="196" y="270" width="30" height="70" rx="6" fill="#f2c45e"/>
-  <rect x="241" y="220" width="30" height="120" rx="6" fill="#f2c45e"/>
-  <rect x="286" y="180" width="30" height="160" rx="6" fill="#f2c45e"/>
+<defs>
+ <radialGradient id="bga" cx="50%" cy="60%" r="75%"><stop offset="0" stop-color="#25324a"/><stop offset="1" stop-color="#141a26"/></radialGradient>
+ <linearGradient id="sta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd29a"/><stop offset="0.45" stop-color="#d4b273"/><stop offset="1" stop-color="#9e7340"/></linearGradient>
+ <linearGradient id="pya" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff0ff"/><stop offset="0.3" stop-color="#56b7fb"/><stop offset="1" stop-color="#2d73d2"/></linearGradient>
+ <linearGradient id="gema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc6ff"/><stop offset="1" stop-color="#407fe6"/></linearGradient>
+ <radialGradient id="haloa" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#56b7fb" stop-opacity="0.55"/><stop offset="1" stop-color="#56b7fb" stop-opacity="0"/></radialGradient>
+ <filter id="graina" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <clipPath id="pca"><polygon points="96,404 416,404 256,262"/></clipPath>
+ <clipPath id="sca"><polygon points="70,70 442,70 352,128 160,128"/><polygon points="160,128 352,128 300,170 212,170"/><rect x="232" y="170" width="48" height="26"/><rect x="84" y="404" width="344" height="18"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bga)"/>
+<ellipse cx="256" cy="350" rx="210" ry="120" fill="url(#haloa)"/>
+<g>
+<polygon points="70,70 442,70 352,128 160,128" fill="url(#sta)"/>
+<polygon points="160,128 352,128 300,170 212,170" fill="url(#sta)"/>
+<rect x="232" y="170" width="48" height="26" fill="#9e7340"/>
+<rect x="84" y="404" width="344" height="18" fill="url(#sta)"/>
+<g clip-path="url(#sca)">
+ <rect width="512" height="512" fill="#000" filter="url(#graina)"/>
+ <g stroke="#6e4d28" stroke-width="3.5" fill="none">
+  <line x1="60" y1="99" x2="460" y2="99"/>
+  <line x1="150" y1="70" x2="150" y2="99"/><line x1="256" y1="70" x2="256" y2="99"/><line x1="362" y1="70" x2="362" y2="99"/>
+  <line x1="203" y1="99" x2="203" y2="128"/><line x1="309" y1="99" x2="309" y2="128"/>
+  <line x1="150" y1="149" x2="360" y2="149"/>
+  <line x1="256" y1="128" x2="256" y2="149"/><line x1="222" y1="149" x2="222" y2="170"/><line x1="290" y1="149" x2="290" y2="170"/>
+  <line x1="170" y1="404" x2="170" y2="422"/><line x1="256" y1="404" x2="256" y2="422"/><line x1="342" y1="404" x2="342" y2="422"/>
+ </g>
+ <!-- chipped bevel highlights on top of each course -->
+ <g stroke="#fff2cc" stroke-width="3" stroke-opacity="0.7">
+  <line x1="76" y1="74" x2="436" y2="74"/><line x1="140" y1="102" x2="372" y2="102"/><line x1="162" y1="132" x2="350" y2="132"/><line x1="200" y1="152" x2="312" y2="152"/><line x1="88" y1="407" x2="424" y2="407"/>
+ </g>
+</g>
+<g fill="none" stroke="#f3d48a" stroke-width="6" stroke-linejoin="round">
+<polygon points="70,70 442,70 352,128 160,128"/><polygon points="160,128 352,128 300,170 212,170"/>
+</g>
+<rect x="232" y="170" width="48" height="26" fill="none" stroke="#f3d48a" stroke-width="5"/>
+<rect x="84" y="404" width="344" height="18" rx="3" fill="none" stroke="#f3d48a" stroke-width="5"/>
+</g>
+<polygon points="226,196 286,196 296,214 256,250 216,214" fill="url(#gema)" stroke="#d6f3ff" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="226,196 286,196 296,214 216,214" fill="#ffffff" fill-opacity="0.18"/>
+<rect x="250" y="250" width="12" height="16" fill="#e8fdff" fill-opacity="0.85"/>
+<polygon points="96,404 416,404 256,262" fill="url(#pya)" fill-opacity="0.92"/>
+<g clip-path="url(#pca)" fill="none" stroke="#c8f6ff" stroke-opacity="0.85" stroke-width="4" stroke-linejoin="round">
+ <polyline points="256,262 256,404"/>
+ <polyline points="236,300 236,330 214,330 214,360 190,360 190,404"/>
+ <polyline points="276,300 276,330 298,330 298,360 322,360 322,404"/>
+ <polyline points="226,316 206,316"/><polyline points="286,316 306,316"/>
+ <polyline points="160,404 160,384 140,384"/><polyline points="352,404 352,384 372,384"/>
+</g>
+<polygon points="96,404 416,404 256,262" fill="none" stroke="#c8f6ff" stroke-width="5" stroke-linejoin="round"/>
 </svg>
