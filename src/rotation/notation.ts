@@ -129,8 +129,12 @@ const isGcsimSyntax = (token: string) => {
   const outside = token.replace(/\([^)]*\)/g, '');
   return outside.includes(':') || outside.includes('[') || outside.includes('_');
 };
+/** gcsim's own action names (pkg/core/action/action.go). */
+const GCSIM_ACTIONS = new Set(['skill', 'burst', 'attack', 'charge', 'high_plunge', 'low_plunge', 'aim', 'dash', 'jump', 'swap', 'walk', 'wait', 'delay', 'special_skill']);
 /** Plain words of 4+ letters that aren't shorthand are gcsim actions too: "burst", "dash". */
-const isGcsimWord = (token: string) => /^[a-z]{4,}$/.test(token);
+const isGcsimWord = (token: string) => GCSIM_ACTIONS.has(token);
+/** Raw gcsim like "skill[hold=1]" or "attack:3", but only with a real gcsim action name. */
+const isGcsimAction = (token: string) => GCSIM_ACTIONS.has(token.match(/^[a-z_]*/)![0]);
 
 /** "skill[hold=1]" -> { action: "skill", params: { hold: 1 } }; "attack:3" -> count 3. */
 function parseAction(text: string): { action: string; params: Record<string, number>; count: number } {
@@ -245,7 +249,10 @@ export function translateCodes(token: string, codes: Map<string, string>): { act
   };
   const wait = waitFrames(token);
   if (wait) return wait.error ? { error: wait.error } : { actions: [`!wait(${wait.frames});`], moves: [{ action: 'wait', params: { frames: wait.frames! }, count: 1, code: 'Wait' }] };
-  if (isGcsimSyntax(token)) return passThrough();
+  if (isGcsimSyntax(token)) {
+    if (isGcsimAction(token)) return passThrough();
+    return { error: `"${token}" isn't a move. Options go in brackets right after the move, with no space: C(beams=2).` };
+  }
   const lower = token.toLowerCase();
   const sorted = [...codes.keys()].sort((a, b) => b.length - a.length);
   const actions: string[] = [];

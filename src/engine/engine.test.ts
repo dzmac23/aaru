@@ -198,6 +198,22 @@ describe.skipIf(!hasEngine)('app-built configs in the real gcsim engine', { time
     expect(result.incomplete_characters).toContain('vodyanitsa');
   });
 
+  it("fires as many beams as Sandrone can on a plain C, instead of stopping the run when her Decoding Power is high", () => {
+    const team = placeholderTeam(data);
+    const weapon = (key: string) => data.weapons.find((w) => w.gcsim_key === key)!.name;
+    team[2] = { ...team[2], character: 'Sandrone', weapon: weapon('wolfsgravestone'), sets: { mode: 'none' }, artifacts: { 'atk%': 50, cr: 60, cd: 120 } };
+    // Back-to-back Charged Attacks: the second starts with high Decoding Power, too high for 3 beams.
+    const loop = { opener: '', loop: 'Sandrone C C E C C Q > Kazuha tE P' };
+    const built = buildConfig(team, data, loop, table, DEFAULT_SETTINGS, 20);
+    expect(built.problems).toEqual([]);
+    expect(error(initializeAggregator(built.config!))).toBeUndefined();
+    expect(initializeWorker(built.config!)).toBeNull();
+    for (let i = 0; i < 20; i++) aggregate(simulate() as Uint8Array);
+    const result = JSON.parse((flush() as { result: string }).result);
+    const sandrone = result.character_details.findIndex((c: { name: string }) => c.name === 'sandrone');
+    expect(result.statistics.character_dps[sandrone].mean).toBeGreaterThan(0);
+  });
+
   it.skipIf(!enginePatches.includes('starsealed'))('simulates Starsealed Edict from patches/starsealed.patch', () => {
     const plan = { opener: '', loop: 'Neuvillette tE > Kazuha tE P > Furina tE d Q > Xilonen E N5 Q > Neuvillette C tE Q C2' };
     const run = (weapon: string) => {
