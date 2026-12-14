@@ -30,9 +30,11 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Aaru: All-Purpose Genshin Calculator',
+        // The installed app's name (computers use `name`, phones `short_name`): just Aaru. The full name
+        // is the page title and the subtitle inside the app.
+        name: 'Aaru',
         short_name: 'Aaru',
-        description: 'All-purpose Genshin Impact calculator: gcsim simulations of your teams, run on your device.',
+        description: 'Aaru: All-Purpose Genshin Calculator. gcsim simulations of your Genshin Impact teams, run on your device.',
         theme_color: '#1b1f2a',
         background_color: '#1b1f2a',
         display: 'standalone',
