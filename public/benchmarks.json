@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-16",
  "note": "Made by scripts/fetch_benchmarks.mjs from Lunaris (lunaris.moe). Do not edit by hand.",
  "source": "Lunaris (lunaris.moe)",
- "liveVersion": "7.2",
+ "liveVersion": "7.3",
  "abyss": [
   {
    "id": 111,
@@ -2277,6 +2277,101 @@
       "Vagrant Reverberation",
       "Unshakable Rock",
       "Radiant Cocoon"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5269014,
+   "version": "7.3",
+   "bosses": [
+    {
+     "name": "Chimeric Shellspinner",
+     "title": "Chimeric Shellspinner: Immutable Chitin",
+     "fearless": 15035628,
+     "dire": 44398720,
+     "recommended": [
+      {
+       "kind": "element",
+       "name": "Pyro"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Stellar Glimmer"
+      },
+      {
+       "kind": "mechanic",
+       "name": "High-Frequency DMG"
+      },
+      {
+       "kind": "mechanic",
+       "name": "Low-Frequency DMG"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Sturdy Shell: Reinforced",
+      "Multi-Stage Flip Response",
+      "Enraged State"
+     ]
+    },
+    {
+     "name": "Guardian Blade of Drifting Snow",
+     "title": "Guardian Blade of Drifting Snow: Endless Reverberation",
+     "fearless": 10335042,
+     "dire": 21871487,
+     "recommended": [
+      {
+       "kind": "mechanic",
+       "name": "Stellar Glimmer"
+      },
+      {
+       "kind": "element",
+       "name": "Cryo"
+      }
+     ],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.10000000149011612,
+      "cryo": 0.5,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Ice Coffin: Twinned Crystal Lattice",
+      "Ice Coffin: Warped Crystal Lattice"
+     ]
+    },
+    {
+     "name": "Battle-Hardened Glacial Wolf",
+     "title": "Battle-Hardened Glacial Wolf: Glacial Soul",
+     "fearless": 9996870,
+     "dire": 20201856,
+     "recommended": [],
+     "res": {
+      "pyro": 0.10000000149011612,
+      "hydro": 0.10000000149011612,
+      "dendro": 0.10000000149011612,
+      "electro": 0.10000000149011612,
+      "anemo": 0.5,
+      "cryo": 0.10000000149011612,
+      "geo": 0.10000000149011612,
+      "physical": 0.10000000149011612
+     },
+     "mechanics": [
+      "Ancestral Wolf Spirit: Manifestation"
      ]
     }
    ]
